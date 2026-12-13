@@ -6,6 +6,9 @@ on:
       - main
     paths-ignore:
       - 'builds/**'
+      - 'docs/**'
+      - 'README*.md'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Soundline — Нативный аудиоплеер SoundCloud для Windows</title>
+  <meta name="description" content="Быстрый автономный десктопный аудиоплеер для SoundCloud и локальных файлов на C++20 для Windows 10/11: WASAPI, 10-полосный эквалайзер, Anti-DPI DoH+SNI прокси и Discord RPC без рекламы и Electron." />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skipToMain">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Soundline">
+        <img class="brand-icon" src="assets/app-icon.png" alt="" width="28" height="28" />
+        <span class="brand-name">Soundline</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Основная навигация" data-i18n-aria="primaryNav">
+        <a class="nav-link" href="#engine" data-i18n="navEngine">Звук и DSP</a>
+        <a class="nav-link" href="#features" data-i18n="navFeatures">Возможности</a>
+        <a class="nav-link" href="#download" data-i18n="navDownload">Скачать</a>
+        <a class="nav-link" href="https://github.com/flirrder/SoundLine" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Язык страницы" data-i18n-aria="langGroupLabel">
+          <button class="lang-btn" id="btnLangRu" type="button" data-lang="ru" aria-pressed="true">RU</button>
+          <button class="lang-btn" id="btnLangEn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-compact btn-primary" href="https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe" download="Soundline.exe" data-i18n="headerDownload">Скачать .exe</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title" data-i18n="heroTitle">Нативный плеер SoundCloud для Windows</h1>
+          <p class="hero-sub" data-i18n="heroSub">Написан на C++20 с прямым выводом WASAPI, 10-полосным эквалайзером, поддержкой локальных файлов и встроенным DoH + SNI прокси. Без рекламы и Electron.</p>
+
+          <div class="hero-cta">
+            <a class="btn btn-large btn-accent" href="https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe" download="Soundline.exe">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span data-i18n="heroDownloadBtn">Скачать Soundline.exe</span>
+            </a>
+            <a class="btn btn-large btn-secondary" href="https://github.com/flirrder/SoundLine" target="_blank" rel="noopener noreferrer" data-i18n="heroRepoBtn">Исходный код на GitHub</a>
+          </div>
+
+          <dl class="hero-specs">
+            <div class="spec-item">
+              <dt data-i18n="specPlatformLabel">Платформа</dt>
+              <dd>Windows 10 / 11 x64</dd>
+            </div>
+            <div class="spec-item">
+              <dt data-i18n="specSizeLabel">Файл</dt>
+              <dd class="tabular">2.5 MB (.exe)</dd>
+            </div>
+            <div class="spec-item">
+              <dt data-i18n="specStackLabel">Движок</dt>
+              <dd>C++20 / WebView2 / WASAPI</dd>
+            </div>
+            <div class="spec-item">
+              <dt data-i18n="specLicenseLabel">Лицензия</dt>
+              <dd>MIT · v0.1.0</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-stage">
+          <div class="app-window" id="previewWindow" data-preview-theme="studio-warm" aria-label="Предпросмотр интерфейса Soundline" data-i18n-aria="previewWindowAria">
+            <div class="win-titlebar">
+              <div class="win-brand">
+                <span class="meter-mark" aria-hidden="true">
+                  <span class="bar-accent"></span>
+                  <span class="bar-accent"></span>
+                  <span class="bar-accent"></span>
+                  <span class="bar-ink"></span>
+                  <span class="bar-ink"></span>
+                </span>
+                <span>Soundline</span>
+              </div>
+              <div class="win-search" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span data-i18n="previewSearch">Поиск треков и миксов</span>
+              </div>
+              <div class="win-controls" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+            <div class="win-body">
+              <aside class="win-sidebar" aria-hidden="true">
+                <div class="win-nav-group">
+                  <div class="win-nav-item" data-i18n="previewNavHome">Главная</div>
+                  <div class="win-nav-item" data-i18n="previewNavDrops">Дропы и миксы</div>
+                  <div class="win-nav-item" data-i18n="previewNavMixLab">Подбор микса</div>
+                  <div class="win-nav-item active" data-i18n="previewNavWave">Моя волна</div>
+                </div>
+                <div class="win-nav-group">
+                  <div class="win-nav-item" data-i18n="previewNavLikes">Лайки</div>
+                  <div class="win-nav-item" data-i18n="previewNavPlaylists">Плейлисты</div>
+                  <div class="win-nav-item" data-i18n="previewNavLocal">Локальные файлы</div>
+                </div>
+              </aside>
+
+              <div class="win-content">
+                <div class="win-head">
+                  <div>
+                    <div class="win-title" data-i18n="previewWaveTitle">Моя волна</div>
+                    <div class="win-sub" data-i18n="previewWaveSub">По вкусу: лайки, история и статистика</div>
+                  </div>
+                  <span class="win-codec tabular">HLS AAC · 44.1 kHz</span>
+                </div>
+
+                <ul class="win-tracklist" id="previewTracklist">
+                  <li>
+                    <button class="win-track active" type="button" data-track-idx="0" aria-pressed="true">
+                      <span class="win-track-num tabular">01</span>
+                      <span class="win-track-meta">
+                        <span class="win-track-title">Late Night Tape Drift</span>
+                        <span class="win-track-artist">Kaito Takahashi</span>
+                      </span>
+                      <span class="win-track-dur tabular">03:42</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="win-track" type="button" data-track-idx="1" aria-pressed="false">
+                      <span class="win-track-num tabular">02</span>
+                      <span class="win-track-meta">
+                        <span class="win-track-title">Analog Rain Session</span>
+                        <span class="win-track-artist">Nora Lindqvist</span>
+                      </span>
+                      <span class="win-track-dur tabular">04:18</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="win-track" type="button" data-track-idx="2" aria-pressed="false">
+                      <span class="win-track-num tabular">03</span>
+                      <span class="win-track-meta">
+                        <span class="win-track-title">Substation Echoes</span>
+                        <span class="win-track-artist">Marek Kowalski</span>
+                      </span>
+                      <span class="win-track-dur tabular">02:56</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="win-track" type="button" data-track-idx="3" aria-pressed="false">
+                      <span class="win-track-num tabular">04</span>
+                      <span class="win-track-meta">
+                        <span class="win-track-title">Amber Console (Dub)</span>
+                        <span class="win-track-artist">Sora &amp; Field</span>
+                      </span>
+                      <span class="win-track-dur tabular">05:11</span>
+                    </button>
+                  </li>
+                </ul>
+
+                <div class="win-playerbar">
+                  <div class="win-now">
+                    <span class="win-now-title" id="previewNowTitle">Late Night Tape Drift</span>
+                    <span class="win-now-artist" id="previewNowArtist">Kaito Takahashi</span>
+                  </div>
+                  <div class="win-wave-wrap" aria-hidden="true">
+                    <span class="win-time tabular">01:24</span>
+                    <div class="win-waveform" id="previewWaveform"></div>
+                    <span class="win-time tabular" id="previewNowDur">03:42</span>
+                  </div>
+                  <span class="win-dsp-pill tabular">EQ · +100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-picker-wrap">
+            <span class="theme-picker-label" id="themePickerLabel" data-i18n="themePickerLabel">Тема интерфейса</span>
+            <div class="theme-tablist" role="tablist" aria-labelledby="themePickerLabel">
+              <button class="theme-tab" type="button" role="tab" aria-selected="true" data-theme-id="studio-warm">Studio Warm</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="obsidian">Obsidian</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="midnight-ink">Midnight Ink</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="forest-tape">Tape Moss</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="daylight">Daylight</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="rose-pink">Rose Pink</button>
+              <button class="theme-tab" type="button" role="tab" aria-selected="false" data-theme-id="monochrome">Monochrome</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="engine">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="engineTitle">Звуковой тракт и DSP</h2>
+          <p class="section-sub" data-i18n="engineSub">Собственный аудиоконвейер на C++20 без браузерных аудиокостылей: от потокового декодера до WASAPI.</p>
+        </div>
+
+        <div class="engine-layout">
+          <div class="panel dsp-panel">
+            <div class="pipeline-strip" aria-label="Цепочка обработки звука" data-i18n-aria="pipelineAria">
+              <div class="pipe-node">
+                <span class="pipe-step tabular">01</span>
+                <span class="pipe-name">StreamDecoder</span>
+                <span class="pipe-meta tabular">MP3 · HLS AAC · FLAC</span>
+              </div>
+              <div class="pipe-node">
+                <span class="pipe-step tabular">02</span>
+                <span class="pipe-name">TempoStretcher</span>
+                <span class="pipe-meta tabular">0.50x–1.50x WSOLA</span>
+              </div>
+              <div class="pipe-node pipe-node-accent">
+                <span class="pipe-step tabular">03</span>
+                <span class="pipe-name">AudioDsp</span>
+                <span class="pipe-meta tabular">10-band EQ · 0–600%</span>
+              </div>
+              <div class="pipe-node">
+                <span class="pipe-step tabular">04</span>
+                <span class="pipe-name">AudioEngine</span>
+                <span class="pipe-meta tabular">WASAPI · 0–8s xfade</span>
+              </div>
+            </div>
+
+            <div class="eq-toolbar">
+              <span class="eq-heading" data-i18n="eqPresetsHeading">Профили 10-полосного эквалайзера</span>
+              <div class="eq-presets" role="group" aria-label="Пресеты эквалайзера" data-i18n-aria="eqPresetsHeading">
+                <button class="preset-btn" type="button" data-eq-preset="default" aria-pressed="false">Default</button>
+                <button class="preset-btn" type="button" data-eq-preset="bass" aria-pressed="true">Bass</button>
+                <button class="preset-btn" type="button" data-eq-preset="voice" aria-pressed="false">Voice</button>
+                <button class="preset-btn" type="button" data-eq-preset="club" aria-pressed="false">Club</button>
+              </div>
+            </div>
+
+            <div class="eq-chart" id="eqChart" aria-live="polite"></div>
+
+            <dl class="dsp-metrics">
+              <div>
+                <dt data-i18n="dspBoostLabel">Усиление</dt>
+                <dd class="tabular">0 – 600%</dd>
+              </div>
+              <div>
+                <dt data-i18n="dspReverbLabel">Реверберация</dt>
+                <dd class="tabular">0 – 100%</dd>
+              </div>
+              <div>
+                <dt data-i18n="dspCrossfadeLabel">Кроссфейд</dt>
+                <dd class="tabular">0 – 8 s</dd>
+              </div>
+              <div>
+                <dt data-i18n="dspSpectrumLabel">Спектр</dt>
+                <dd class="tabular">64 bins · 44.1 kHz</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="engine-notes">
+            <article class="panel note-card">
+              <div class="note-head">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <h3 data-i18n="noteWasapiTitle">Переключение устройств на лету</h3>
+              </div>
+              <p data-i18n="noteWasapiDesc">Прямой вывод через miniaudio WASAPI позволяет менять наушники, ЦАП или динамики без остановки текущего трека и перезапуска приложения.</p>
+            </article>
+
+            <article class="panel note-card">
+              <div class="note-head">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+                <h3 data-i18n="noteLocalTitle">Локальные аудиофайлы</h3>
+              </div>
+              <p data-i18n="noteLocalDesc">Открывайте MP3, FLAC, WAV, M4A, AAC, OGG, Opus и WMA напрямую или через контекстное меню Windows «Открыть с помощью Soundline».</p>
+            </article>
+
+            <article class="panel note-card">
+              <div class="note-head">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <h3 data-i18n="noteTempoTitle">Скорость с сохранением тона</h3>
+              </div>
+              <p data-i18n="noteTempoDesc">Регулируйте темп от 0.50x до 1.50x в реальном времени через WSOLA без искажения тональности или переключайтесь в режим вариспида.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="featuresTitle">Сделано для ежедневного прослушивания</h2>
+          <p class="section-sub" data-i18n="featuresSub">Полный доступ к каталогу SoundCloud, локальные коллекции, обход сетевых ограничений и интеграция с Windows.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="panel feature-card feature-wide">
+            <div class="feature-head">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" />
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
+              </svg>
+              <h3 data-i18n="featScTitle">Моя волна, Mix Lab и каталог SoundCloud</h3>
+            </div>
+            <p data-i18n="featScDesc">Персональный поток «Моя волна» настраивается по источникам вкуса (лайки, история, статистика, свои миксы), а Mix Lab собирает подборки по выбранным референсам. Доступны Daily Drops, поиск, репосты, закреплённые плейлисты, комментарии с таймкодами и перенос лайков из профиля другого пользователя.</p>
+          </article>
+
+          <article class="panel feature-card feature-wide">
+            <div class="feature-head">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <h3 data-i18n="featProxyTitle">Встроенный DoH и Anti-DPI SNI прокси</h3>
+            </div>
+            <p data-i18n="featProxyDesc">Локальный прокси RuBypassProxy резолвит домены через DNS-over-HTTPS (8.8.8.8 / 1.1.1.1) и фрагментирует TLS ClientHello SNI. Режимы Auto, Bypass, Direct и CustomProxy позволяют слушать без сторонних VPN-клиентов.</p>
+          </article>
+
+          <article class="panel feature-card">
+            <div class="feature-head">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+              </svg>
+              <h3 data-i18n="featWinTitle">Windows SMTC и горячие клавиши</h3>
+            </div>
+            <p data-i18n="featWinDesc">Системный медиавиджет Windows, сворачивание в трей, компактный мини-плеер и свои глобальные комбинации поверх любых окон и игр.</p>
+            <div class="keycap-row" aria-label="Примеры комбинаций клавиш" data-i18n-aria="keycapsAria">
+              <span class="keycap-pair"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> <span data-i18n="keycapLike">Лайк</span></span>
+              <span class="keycap-pair"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> <span data-i18n="keycapMini">Мини-режим</span></span>
+            </div>
+          </article>
+
+          <article class="panel feature-card">
+            <div class="feature-head">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <h3 data-i18n="featDiscordTitle">Гибкий Discord Rich Presence</h3>
+            </div>
+            <p data-i18n="featDiscordDesc">Выбор заголовка статуса (приложение, артист или трек), шаблоны текста {track}, {artist}, {context}, управление обложкой, таймером и своим Application ID.</p>
+          </article>
+
+          <article class="panel feature-card">
+            <div class="feature-head">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+              <h3 data-i18n="featCustomTitle">Темы, шрифты, офлайн и статистика</h3>
+            </div>
+            <p data-i18n="featCustomDesc">7 тем и 5 стилей иконок, выбор системного шрифта, офлайн-кэш с экспортом в Музыка\Soundline, а также статистика прослушиваний за день, неделю, месяц и всё время.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="downloadTitle">Установка и сборка</h2>
+          <p class="section-sub" data-i18n="downloadSub">Один исполняемый файл без установщика: все ресурсы интерфейса уже встроены в Soundline.exe.</p>
+        </div>
+
+        <div class="download-grid">
+          <div class="panel download-card">
+            <div class="download-card-head">
+              <div>
+                <h3 data-i18n="dlBinTitle">Готовый запуск для Windows</h3>
+                <p class="download-meta tabular">v0.1.0 · Win64 Release · 2.5 MB</p>
+              </div>
+            </div>
+
+            <ul class="req-list">
+              <li data-i18n="reqOs">Windows 10 или Windows 11 (x64)</li>
+              <li data-i18n="reqWv2">Microsoft Edge WebView2 Runtime (предустановлен в Windows)</li>
+              <li data-i18n="reqPrivacy">Токены сессии, история и кэш хранятся только локально в %APPDATA%\Soundline</li>
+            </ul>
+
+            <div class="download-actions">
+              <a class="btn btn-large btn-primary" href="https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe" download="Soundline.exe">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span data-i18n="dlBinBtn">Скачать Soundline.exe</span>
+              </a>
+              <a class="btn btn-large btn-secondary" href="https://github.com/flirrder/SoundLine/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer" data-i18n="dlCiBtn">Сборки GitHub Actions</a>
+            </div>
+          </div>
+
+          <div class="panel build-card">
+            <div class="build-card-head">
+              <div>
+                <h3 data-i18n="buildTitle">Сборка из исходников</h3>
+                <p class="download-meta" data-i18n="buildMeta">Visual Studio 2022+ (MSVC C++20) · Windows SDK · CMake 3.24+</p>
+              </div>
+              <button class="btn btn-compact btn-secondary" id="btnCopyBuild" type="button" data-i18n="copyBtn">Копировать</button>
+            </div>
+
+            <pre class="code-block"><code id="buildCommands">git clone https://github.com/flirrder/SoundLine.git
+cd SoundLine
+cmake -S . -B build -A x64
+cmake --build build --config Release -j
+ctest --test-dir build -C Release --output-on-failure</code></pre>
+
+            <p class="build-note" data-i18n="buildDepsNote">Зависимости (nlohmann_json, miniaudio и WebView2 SDK) автоматически загружаются на этапе конфигурации CMake.</p>
+            <span class="sr-live" id="copyStatus" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">Soundline</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>MIT License © 2026 flirrder</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/flirrder/SoundLine" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/flirrder/SoundLine/blob/main/README.ru.md" target="_blank" rel="noopener noreferrer" data-i18n="footerDocs">Документация</a>
+        <a href="https://github.com/flirrder/SoundLine/issues" target="_blank" rel="noopener noreferrer" data-i18n="footerIssues">Сообщить об ошибке</a>
+      </div>
+    </div>
+    <div class="container footer-disclaimer">
+      <p data-i18n="footerDisclaimer">Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
