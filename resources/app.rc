@@ -1,0 +1,7 @@
+#include "resource.h"
+
+IDI_APP_ICON ICON "app.ico"
+
+IDR_UI_INDEX_HTML RCDATA "ui/index.html"
+IDR_UI_STYLES_CSS RCDATA "ui/styles.css"
+IDR_UI_APP_JS     RCDATA "ui/app.js"
