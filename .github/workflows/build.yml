@@ -7,6 +7,7 @@ on:
     paths-ignore:
       - 'builds/**'
       - 'docs/**'
+      - 'mobile/**'
       - 'README*.md'
       - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:

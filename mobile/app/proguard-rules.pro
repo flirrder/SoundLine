@@ -1,0 +1,7 @@
+-keepattributes *Annotation*
+-keep class kotlinx.serialization.** { *; }
+-keep class com.soundline.mobile.core.** { *; }
+-keep class com.soundline.mobile.network.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn androidx.media3.**

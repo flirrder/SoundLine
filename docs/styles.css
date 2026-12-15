@@ -1189,12 +1189,53 @@
     align-items: stretch;
   }
 
+  .build-card-wide {
+    grid-column: span 2;
+  }
+
   .download-card,
   .build-card {
     display: flex;
     flex-direction: column;
     gap: 20px;
     min-inline-size: 0;
+  }
+
+  .download-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .beta-badge {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 20px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-strong);
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+
+  .beta-badge-accent {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .mobile-beta-note {
+    padding: 12px 14px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--hairline);
+    background-color: var(--bg-deep);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-secondary);
   }
 
   .download-card-head h3,
@@ -1355,6 +1396,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .build-card-wide {
+    grid-column: auto;
+  }
+
   .feature-wide,
   .feature-card {
     grid-column: span 3;
@@ -1438,6 +1483,8 @@
   .eq-chart,
   .eq-rail,
   .code-block,
+  .beta-badge,
+  .mobile-beta-note,
   .keycap-pair kbd {
     border: 1px solid CanvasText;
   }

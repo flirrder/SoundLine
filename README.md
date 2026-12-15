@@ -46,10 +46,10 @@
 
 ## Quick Start
 
-A prebuilt standalone binary is included in the repository and automatically updated by GitHub Actions on every push to `main`:
+Prebuilt standalone binaries are included in the repository:
 
-- Download or run **`builds/Soundline.exe`** (all HTML/CSS/JS UI assets are embedded directly into the `.exe`).
-- Requires Windows 10/11 (x64) with the standard Edge WebView2 Runtime (preinstalled on modern Windows).
+- **Windows Desktop**: **`builds/Soundline.exe`** (automatically updated by GitHub Actions on every push to `main`; all UI assets are embedded directly into the `.exe`). Requires Windows 10/11 (x64) with Edge WebView2 Runtime.
+- **Android Mobile (Beta)**: **`builds/Soundline.apk`** (native Kotlin + Jetpack Compose + Media3 ExoPlayer client for Android 8.0+ / API 26+, see [`mobile/README.md`](mobile/README.md)).
 
 ## Building from Source
 
@@ -80,6 +80,8 @@ src/
 ├── audio/        # StreamDecoder (MP3/HLS/local), AudioDsp (EQ/boost/reverb), TempoStretcher, WASAPI AudioEngine
 └── ui/           # AppController and WebView2 host embedding resources/ui/
 resources/        # App icon, manifest, embedded HTML/CSS/JS frontend
+mobile/           # Android client (Beta): Kotlin, Jetpack Compose, Media3 ExoPlayer, DoH/SNI OkHttp
+docs/             # Static landing website for GitHub Pages
 tests/            # Unit & integration tests (CoreTests)
 ```
 

@@ -33,11 +33,23 @@
 *.a
 *.lib
 
-# Executables
+# Executables & packages
 *.exe
 !builds/*.exe
+*.apk
+!builds/*.apk
+*.aab
 *.out
 *.app
+
+# Android / Gradle / Kotlin
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+*.hprof
+captures/
 
 # Build directories
 [Bb]uild/

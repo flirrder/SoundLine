@@ -46,10 +46,10 @@
 
 ## Быстрый старт
 
-Готовый самодостаточный бинарник находится прямо в репозитории и автоматически обновляется через GitHub Actions при пуше в `main`:
+Готовые сборки находятся прямо в репозитории:
 
-- Запустите **`builds/Soundline.exe`** (все ресурсы интерфейса встроены внутрь `.exe`).
-- Требуется Windows 10/11 (x64) и стандартный Edge WebView2 Runtime (предустановлен в современных версиях Windows).
+- **Windows (десктоп)**: **`builds/Soundline.exe`** (автоматически обновляется через GitHub Actions при пуше в `main`; все ресурсы интерфейса встроены внутрь `.exe`). Требуется Windows 10/11 (x64) и стандартный Edge WebView2 Runtime.
+- **Android (мобильная версия · Beta)**: **`builds/Soundline.apk`** (нативный клиент на Kotlin + Jetpack Compose + Media3 ExoPlayer для Android 8.0+ / API 26+, подробнее в [`mobile/README.md`](mobile/README.md)).
 
 ## Сборка из исходников
 
@@ -80,6 +80,8 @@ src/
 ├── audio/        # StreamDecoder (MP3/HLS/файлы), AudioDsp (эквалайзер/усиление/реверб), TempoStretcher, WASAPI
 └── ui/           # Контроллер AppController и хост WebView2 со встроенным UI из resources/ui/
 resources/        # Иконка приложения, манифест, HTML/CSS/JS интерфейса
+mobile/           # Android-клиент (Beta): Kotlin, Jetpack Compose, Media3 ExoPlayer, DoH/SNI OkHttp
+docs/             # Статический сайт для GitHub Pages
 tests/            # Модульные и интеграционные тесты (CoreTests)
 ```
 
