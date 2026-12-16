@@ -5,10 +5,18 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <exception>
 #include <filesystem>
+#include <map>
+
+#include <windows.h>
+#include <shlwapi.h>
+#include <wincodec.h>
+#include <wrl/client.h>
 
 namespace our::ui {
 
@@ -54,6 +62,140 @@ std::string toLowerAscii(std::string_view s) {
 bool looksLikeSoundCloudUrl(std::string_view q) {
     const std::string lower = toLowerAscii(q);
     return lower.find("soundcloud.com/") != std::string::npos;
+}
+
+std::pair<std::string, std::string> extractAmbientPaletteFromBytes(const std::string& bytes) {
+    if (bytes.empty()) return {};
+    const HRESULT hrCo = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    const bool didInit = SUCCEEDED(hrCo);
+
+    struct PaletteBucket {
+        double w = 0.0;
+        double r = 0.0;
+        double g = 0.0;
+        double b = 0.0;
+    };
+    std::pair<std::string, std::string> result;
+
+    {
+        Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+        if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) && factory) {
+            Microsoft::WRL::ComPtr<IStream> stream;
+            stream.Attach(SHCreateMemStream(
+                reinterpret_cast<const BYTE*>(bytes.data()),
+                static_cast<UINT>(bytes.size())));
+            Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
+            if (stream && SUCCEEDED(factory->CreateDecoderFromStream(stream.Get(), nullptr, WICDecodeMetadataCacheOnDemand, &decoder))) {
+                Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
+                if (SUCCEEDED(decoder->GetFrame(0, &frame))) {
+                    constexpr UINT kSize = 16;
+                    Microsoft::WRL::ComPtr<IWICBitmapScaler> scaler;
+                    Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+                    if (SUCCEEDED(factory->CreateBitmapScaler(&scaler)) &&
+                        SUCCEEDED(scaler->Initialize(frame.Get(), kSize, kSize, WICBitmapInterpolationModeFant)) &&
+                        SUCCEEDED(factory->CreateFormatConverter(&converter)) &&
+                        SUCCEEDED(converter->Initialize(
+                            scaler.Get(),
+                            GUID_WICPixelFormat32bppBGRA,
+                            WICBitmapDitherTypeNone,
+                            nullptr,
+                            0.0,
+                            WICBitmapPaletteTypeCustom))) {
+                        std::array<BYTE, kSize * kSize * 4> pixels{};
+                        if (SUCCEEDED(converter->CopyPixels(nullptr, kSize * 4, static_cast<UINT>(pixels.size()), pixels.data()))) {
+                            std::map<std::array<int, 3>, PaletteBucket> chromBuckets;
+                            int chromPixels = 0;
+                            double lumSum = 0.0;
+                            double neutralR = 0.0, neutralG = 0.0, neutralB = 0.0;
+                            int neutralCount = 0;
+
+                            for (size_t i = 0; i < pixels.size(); i += 4) {
+                                const double b = pixels[i];
+                                const double g = pixels[i + 1];
+                                const double r = pixels[i + 2];
+                                const BYTE a = pixels[i + 3];
+                                if (a < 120) continue;
+
+                                const double maxC = std::max({r, g, b});
+                                const double minC = std::min({r, g, b});
+                                const double delta = maxC - minC;
+                                const double sat = (maxC > 0.0) ? (delta / maxC) : 0.0;
+                                const double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+                                lumSum += lum;
+                                neutralR += r;
+                                neutralG += g;
+                                neutralB += b;
+                                ++neutralCount;
+
+                                if (delta >= 18.0 && sat >= 0.14) {
+                                    ++chromPixels;
+                                    const double w = 1.0 + sat * 4.0 + ((lum > 35.0 && lum < 210.0) ? 1.0 : 0.0);
+                                    const std::array<int, 3> key{
+                                        static_cast<int>(std::round(r / 32.0)) * 32,
+                                        static_cast<int>(std::round(g / 32.0)) * 32,
+                                        static_cast<int>(std::round(b / 32.0)) * 32};
+                                    auto& bk = chromBuckets[key];
+                                    bk.w += w;
+                                    bk.r += r * w;
+                                    bk.g += g * w;
+                                    bk.b += b * w;
+                                }
+                            }
+
+                            auto fmtRgb = [](double r, double g, double b) -> std::string {
+                                const double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                                if (lum > 185.0 && lum > 1.0) {
+                                    const double s = 175.0 / lum;
+                                    r *= s; g *= s; b *= s;
+                                } else if (lum < 45.0) {
+                                    r = std::min(255.0, r + 32.0);
+                                    g = std::min(255.0, g + 32.0);
+                                    b = std::min(255.0, b + 32.0);
+                                }
+                                return "rgb(" +
+                                       std::to_string(std::clamp(static_cast<int>(std::round(r)), 0, 255)) + ", " +
+                                       std::to_string(std::clamp(static_cast<int>(std::round(g)), 0, 255)) + ", " +
+                                       std::to_string(std::clamp(static_cast<int>(std::round(b)), 0, 255)) + ")";
+                            };
+
+                            if (chromPixels >= 16 && !chromBuckets.empty()) {
+                                std::vector<PaletteBucket> ranked;
+                                ranked.reserve(chromBuckets.size());
+                                for (const auto& kv : chromBuckets) ranked.push_back(kv.second);
+                                std::sort(ranked.begin(), ranked.end(), [](const PaletteBucket& x, const PaletteBucket& y) {
+                                    return x.w > y.w;
+                                });
+                                result.first = fmtRgb(ranked[0].r / ranked[0].w, ranked[0].g / ranked[0].w, ranked[0].b / ranked[0].w);
+                                if (ranked.size() > 1) {
+                                    result.second = fmtRgb(ranked[1].r / ranked[1].w, ranked[1].g / ranked[1].w, ranked[1].b / ranked[1].w);
+                                } else {
+                                    result.second = result.first;
+                                }
+                            } else if (neutralCount > 0) {
+                                const double avgLum = lumSum / static_cast<double>(neutralCount);
+                                const double nr = neutralR / static_cast<double>(neutralCount);
+                                const double ng = neutralG / static_cast<double>(neutralCount);
+                                const double nb = neutralB / static_cast<double>(neutralCount);
+                                // Clean monochrome silver/slate matching light/dark B&W avatars
+                                const double targetLum = (avgLum >= 128.0) ? 198.0 : 126.0;
+                                const double curLum = std::max(1.0, 0.2126 * nr + 0.7152 * ng + 0.0722 * nb);
+                                const double k = targetLum / curLum;
+                                result.first = "rgb(" +
+                                    std::to_string(std::clamp(static_cast<int>(std::round(nr * k)), 90, 215)) + ", " +
+                                    std::to_string(std::clamp(static_cast<int>(std::round(ng * k)), 90, 218)) + ", " +
+                                    std::to_string(std::clamp(static_cast<int>(std::round(nb * k)), 95, 224)) + ")";
+                                result.second = "rgb(132, 138, 150)";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (didInit) CoUninitialize();
+    return result;
 }
 
 std::string repeatModeToString(core::RepeatMode mode) {
@@ -176,6 +318,7 @@ AppController::AppController()
         settings_.tasteUseHistory,
         settings_.tasteUseStats,
         settings_.tasteUseMixes,
+        settings_.waveMinPlays,
     });
 
     sessionStartEpochSec_ = std::chrono::duration_cast<std::chrono::seconds>(
@@ -1036,8 +1179,9 @@ void AppController::handleWebMessage(std::string_view rawJson) {
     } else if (action == "toggleLike") {
         const int64_t trackId = payload.value("trackId", int64_t{0});
         const bool like = payload.value("like", true);
+        const int64_t seq = payload.value("seq", int64_t{0});
         if (trackId > 0) {
-            postTask([this, trackId, like]() { handleToggleLike(trackId, like); });
+            postTask([this, trackId, like, seq]() { handleToggleLike(trackId, like, seq); });
         }
     } else if (action == "toggleFollowArtist") {
         const int64_t artistId = payload.value("userId", payload.value("artistId", int64_t{0}));
@@ -1062,6 +1206,13 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         const bool disliked = payload.value("disliked", true);
         if (trackId > 0) {
             postTask([this, trackId, disliked]() { handleDislikeTrack(trackId, disliked); });
+        }
+    } else if (action == "loadDislikedTracks") {
+        postTask([this]() { handleLoadDislikedTracks(); });
+    } else if (action == "loadImagePalette") {
+        const std::string url = payload.value("url", "");
+        if (!url.empty()) {
+            postTask([this, url]() { handleLoadImagePalette(url); });
         }
     } else if (action == "clearDisliked") {
         postTask([this]() { handleClearDisliked(); });
@@ -1510,6 +1661,7 @@ void AppController::handleBootstrap() {
             {"tasteUseHistory", s.tasteUseHistory},
             {"tasteUseStats", s.tasteUseStats},
             {"tasteUseMixes", s.tasteUseMixes},
+            {"waveMinPlays", s.waveMinPlays},
         }},
         {"audioDevices", std::move(devArr)},
         {"pinnedPlaylists", std::move(pinnedArr)},
@@ -2367,7 +2519,7 @@ void AppController::handleResolveUrl(const std::string& url) {
     }
 }
 
-void AppController::applyTrackLikedState(int64_t trackId, bool like) {
+void AppController::applyTrackLikedState(int64_t trackId, bool like, int64_t seq) {
     scClient_.markTrackLikedLocal(trackId, like);
     queue_.updateTrackLike(trackId, like);
     nlohmann::json trJson = nullptr;
@@ -2387,6 +2539,7 @@ void AppController::applyTrackLikedState(int64_t trackId, bool like) {
     emit("likeUpdated", {
         {"trackId", trackId},
         {"liked", like},
+        {"seq", seq},
         {"track", trJson},
     });
 }
@@ -2506,7 +2659,7 @@ void AppController::applyTrackOfflineState(int64_t trackId, bool offline) {
     }
 }
 
-void AppController::handleToggleLike(int64_t trackId, bool like) {
+void AppController::handleToggleLike(int64_t trackId, bool like, int64_t seq) {
     int64_t meId = 0;
     {
         std::scoped_lock lock(userMutex_);
@@ -2515,7 +2668,7 @@ void AppController::handleToggleLike(int64_t trackId, bool like) {
         }
     }
     if (meId <= 0) {
-        emit("likeFailed", {{"trackId", trackId}});
+        emit("likeFailed", {{"trackId", trackId}, {"seq", seq}});
         emitToast("info", settings().language == "ru" ? "Войдите в аккаунт SoundCloud, чтобы ставить лайки" : "Sign in to like tracks");
         return;
     }
@@ -2530,7 +2683,7 @@ void AppController::handleToggleLike(int64_t trackId, bool like) {
 
     if (apiFn) {
         apiFn(likeUrl, like ? "PUT" : "DELETE", token, "",
-            [this, trackId, like, likeUrl, token](int statusCode, const std::string& err, const std::string& /*challengeUrl*/, const std::string& /*respBody*/) {
+            [this, trackId, like, seq, likeUrl, token](int statusCode, const std::string& err, const std::string& /*challengeUrl*/, const std::string& /*respBody*/) {
                 if (statusCode >= 200 && statusCode < 300) {
                     {
                         std::scoped_lock lock(verifyMutex_);
@@ -2538,19 +2691,19 @@ void AppController::handleToggleLike(int64_t trackId, bool like) {
                             pendingVerifyLike_.reset();
                         }
                     }
-                    applyTrackLikedState(trackId, like);
+                    applyTrackLikedState(trackId, like, seq);
                 } else if (statusCode == 403) {
                     {
                         std::scoped_lock lock(verifyMutex_);
                         pendingVerifyLike_ = PendingLikeVerification{trackId, like, likeUrl, token};
                     }
-                    emit("likeFailed", {{"trackId", trackId}});
+                    emit("likeFailed", {{"trackId", trackId}, {"seq", seq}});
                     const std::string msg = settings().language == "ru"
                                                 ? "SoundCloud запросил проверку браузера. Нажмите «Проверить» для подтверждения лайка."
                                                 : "SoundCloud requested browser verification. Click Verify to complete your like.";
                     emitToast("error", msg, "https://soundcloud.com/discover");
                 } else {
-                    emit("likeFailed", {{"trackId", trackId}});
+                    emit("likeFailed", {{"trackId", trackId}, {"seq", seq}});
                     const std::string msg = err.empty() ? ("HTTP " + std::to_string(statusCode)) : err;
                     emitToast("error", msg);
                 }
@@ -2560,9 +2713,9 @@ void AppController::handleToggleLike(int64_t trackId, bool like) {
 
     std::string err;
     if (scClient_.setTrackLike(meId, trackId, like, &err)) {
-        applyTrackLikedState(trackId, like);
+        applyTrackLikedState(trackId, like, seq);
     } else {
-        emit("likeFailed", {{"trackId", trackId}});
+        emit("likeFailed", {{"trackId", trackId}, {"seq", seq}});
         emitToast("error", err.empty() ? "Failed to update like" : err);
     }
 }
@@ -3088,11 +3241,40 @@ void AppController::handleToggleRepost(int64_t trackId, bool repost) {
 }
 
 void AppController::handleDislikeTrack(int64_t trackId, bool disliked) {
-    scClient_.setTrackDisliked(trackId, disliked);
+    std::optional<core::Track> meta;
+    if (disliked) {
+        {
+            std::scoped_lock lock(activeTrackMutex_);
+            if (activeTrack_ && activeTrack_->id == trackId) {
+                meta = *activeTrack_;
+            }
+        }
+        if (!meta) {
+            const auto snap = queue_.snapshot();
+            for (const auto& qt : snap.tracks) {
+                if (qt.id == trackId) {
+                    meta = qt;
+                    break;
+                }
+            }
+        }
+        if (!meta) {
+            meta = scClient_.getCachedTrack(trackId);
+        }
+        if (!meta) {
+            meta = scClient_.fetchTrackDetail(trackId);
+        }
+    }
+    scClient_.setTrackDisliked(trackId, disliked, meta);
+    nlohmann::json trJson = nullptr;
+    if (meta && meta->id == trackId && !meta->title.empty()) {
+        trJson = core::trackToJson(*meta);
+    }
     emit("dislikeUpdated", {
         {"trackId", trackId},
         {"disliked", disliked},
         {"dislikedCount", scClient_.dislikedTracksCount()},
+        {"track", std::move(trJson)},
     });
 
     if (disliked) {
@@ -3133,6 +3315,54 @@ void AppController::handleDislikeTrack(int64_t trackId, bool disliked) {
     } else {
         emitToast("info", settings().language == "ru" ? "Ограничение для трека снято" : "Track unhidden");
     }
+}
+
+void AppController::handleLoadDislikedTracks() {
+    const auto list = scClient_.dislikedTracksSnapshot();
+    nlohmann::json tracks = nlohmann::json::array();
+    for (const auto& t : list) {
+        tracks.push_back(core::trackToJson(t));
+    }
+    emit("dislikedTracksLoaded", {
+        {"tracks", std::move(tracks)},
+        {"dislikedCount", list.size()},
+    });
+}
+
+void AppController::handleLoadImagePalette(const std::string& url) {
+    if (url.empty()) return;
+    {
+        std::scoped_lock lock(imagePaletteMutex_);
+        if (const auto it = imagePaletteCache_.find(url); it != imagePaletteCache_.end()) {
+            emit("imagePaletteLoaded", {
+                {"url", url},
+                {"c1", it->second.first},
+                {"c2", it->second.second},
+            });
+            return;
+        }
+    }
+
+    const auto resp = scClient_.http().get(url);
+    if (!resp.ok() || resp.body.empty()) {
+        return;
+    }
+    auto palette = extractAmbientPaletteFromBytes(resp.body);
+    if (palette.first.empty()) {
+        return;
+    }
+    {
+        std::scoped_lock lock(imagePaletteMutex_);
+        if (imagePaletteCache_.size() > 160) {
+            imagePaletteCache_.clear();
+        }
+        imagePaletteCache_[url] = palette;
+    }
+    emit("imagePaletteLoaded", {
+        {"url", url},
+        {"c1", palette.first},
+        {"c2", palette.second},
+    });
 }
 
 void AppController::handleClearDisliked() {
@@ -3570,6 +3800,7 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
     bool deviceChanged = false;
     bool networkChanged = false;
     bool tasteSourcesChanged = false;
+    bool waveFilterChanged = false;
     std::string newDeviceId;
     {
         std::scoped_lock lock(settingsMutex_);
@@ -3737,6 +3968,13 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
             !settings_.tasteUseStats && !settings_.tasteUseMixes) {
             settings_.tasteUseLikes = true;
         }
+        if (payload.contains("waveMinPlays") && payload["waveMinPlays"].is_number_integer()) {
+            const int mp = std::clamp(payload["waveMinPlays"].get<int>(), 0, 1000000);
+            if (mp != settings_.waveMinPlays) {
+                settings_.waveMinPlays = mp;
+                waveFilterChanged = true;
+            }
+        }
         settingsStore_.save(settings_);
     }
 
@@ -3745,14 +3983,15 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
     }
 
     const auto s = settings();
-    if (tasteSourcesChanged) {
+    if (tasteSourcesChanged || waveFilterChanged) {
         scClient_.setTasteSourceConfig({
             s.tasteUseLikes,
             s.tasteUseHistory,
             s.tasteUseStats,
             s.tasteUseMixes,
+            s.waveMinPlays,
         });
-        if (payload.value("refreshTaste", true)) {
+        if (tasteSourcesChanged && payload.value("refreshTaste", true)) {
             postTask([this]() { syncTasteAndEmit(true); });
         }
     }
@@ -3816,6 +4055,7 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         {"tasteUseHistory", s.tasteUseHistory},
         {"tasteUseStats", s.tasteUseStats},
         {"tasteUseMixes", s.tasteUseMixes},
+        {"waveMinPlays", s.waveMinPlays},
     });
     if (s.discordRpc) {
         const auto p = audio_.progress();

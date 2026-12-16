@@ -435,7 +435,41 @@ std::vector<int64_t> SessionStore::loadDislikedTrackIds() const {
     return ids;
 }
 
-void SessionStore::setTrackDisliked(int64_t trackId, bool disliked) {
+std::vector<core::Track> SessionStore::loadDislikedTracks() const {
+    std::scoped_lock lock(mutex_);
+    std::vector<core::Track> out;
+    const auto j = readWavePrefsObjectUnlocked(wavePrefsFile_);
+
+    std::unordered_map<int64_t, core::Track> metaById;
+    if (j.contains("dislikedTracks") && j["dislikedTracks"].is_array()) {
+        for (const auto& item : j["dislikedTracks"]) {
+            if (!item.is_object()) continue;
+            core::Track t = core::parseTrackJson(item);
+            if (t.id > 0) {
+                metaById[t.id] = std::move(t);
+            }
+        }
+    }
+
+    std::unordered_set<int64_t> seen;
+    if (j.contains("dislikedTrackIds") && j["dislikedTrackIds"].is_array()) {
+        for (const auto& item : j["dislikedTrackIds"]) {
+            if (!item.is_number_integer()) continue;
+            const int64_t id = item.get<int64_t>();
+            if (id <= 0 || !seen.insert(id).second) continue;
+            if (const auto it = metaById.find(id); it != metaById.end()) {
+                out.push_back(it->second);
+            } else {
+                core::Track stub;
+                stub.id = id;
+                out.push_back(std::move(stub));
+            }
+        }
+    }
+    return out;
+}
+
+void SessionStore::setTrackDisliked(int64_t trackId, bool disliked, const std::optional<core::Track>& track) {
     if (trackId <= 0 || wavePrefsFile_.empty()) {
         return;
     }
@@ -452,13 +486,68 @@ void SessionStore::setTrackDisliked(int64_t trackId, bool disliked) {
             }
         }
     }
+    std::unordered_map<int64_t, nlohmann::json> metaById;
+    if (j.contains("dislikedTracks") && j["dislikedTracks"].is_array()) {
+        for (const auto& item : j["dislikedTracks"]) {
+            if (item.is_object() && item.contains("id") && item["id"].is_number_integer()) {
+                const int64_t id = item["id"].get<int64_t>();
+                if (id > 0 && id != trackId) {
+                    metaById[id] = item;
+                }
+            }
+        }
+    }
     if (disliked) {
         ids.insert(ids.begin(), trackId);
         if (ids.size() > 1000) {
             ids.resize(1000);
         }
+        if (track && track->id == trackId && !track->title.empty()) {
+            metaById[trackId] = core::trackToStorageJson(*track);
+        }
+    }
+    nlohmann::json tracksArr = nlohmann::json::array();
+    for (int64_t id : ids) {
+        if (const auto it = metaById.find(id); it != metaById.end()) {
+            tracksArr.push_back(it->second);
+        }
     }
     j["dislikedTrackIds"] = std::move(ids);
+    j["dislikedTracks"] = std::move(tracksArr);
+    (void)atomicWriteJson(wavePrefsFile_, j);
+}
+
+void SessionStore::saveDislikedTracksMetadata(const std::vector<core::Track>& tracks) {
+    if (wavePrefsFile_.empty() || tracks.empty()) {
+        return;
+    }
+    std::scoped_lock lock(mutex_);
+    auto j = readWavePrefsObjectUnlocked(wavePrefsFile_);
+    std::unordered_map<int64_t, nlohmann::json> metaById;
+    if (j.contains("dislikedTracks") && j["dislikedTracks"].is_array()) {
+        for (const auto& item : j["dislikedTracks"]) {
+            if (item.is_object() && item.contains("id") && item["id"].is_number_integer()) {
+                const int64_t id = item["id"].get<int64_t>();
+                if (id > 0) metaById[id] = item;
+            }
+        }
+    }
+    for (const auto& t : tracks) {
+        if (t.id > 0 && !t.title.empty()) {
+            metaById[t.id] = core::trackToStorageJson(t);
+        }
+    }
+    nlohmann::json tracksArr = nlohmann::json::array();
+    if (j.contains("dislikedTrackIds") && j["dislikedTrackIds"].is_array()) {
+        for (const auto& item : j["dislikedTrackIds"]) {
+            if (!item.is_number_integer()) continue;
+            const int64_t id = item.get<int64_t>();
+            if (const auto it = metaById.find(id); it != metaById.end()) {
+                tracksArr.push_back(it->second);
+            }
+        }
+    }
+    j["dislikedTracks"] = std::move(tracksArr);
     (void)atomicWriteJson(wavePrefsFile_, j);
 }
 
@@ -474,6 +563,7 @@ void SessionStore::clearDislikedTrackIds() {
         return;
     }
     j["dislikedTrackIds"] = nlohmann::json::array();
+    j["dislikedTracks"] = nlohmann::json::array();
     (void)atomicWriteJson(wavePrefsFile_, j);
 }
 

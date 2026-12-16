@@ -616,15 +616,21 @@ void testDiskCacheAndSettings() {
     assert(sessStore.removeOfflineTrack(101));
     assert(!sessStore.findOfflineTrack(101).has_value());
 
-    sessStore.setTrackDisliked(101, true);
-    sessStore.setTrackDisliked(202, true);
+    sessStore.setTrackDisliked(101, true, qt1);
+    sessStore.setTrackDisliked(102, true, qt2);
     auto disliked = sessStore.loadDislikedTrackIds();
     assert(disliked.size() == 2);
-    assert(disliked[0] == 202);
-    sessStore.setTrackDisliked(202, false);
+    assert(disliked[0] == 102);
+    auto dislikedMeta = sessStore.loadDislikedTracks();
+    assert(dislikedMeta.size() == 2);
+    assert(dislikedMeta[0].id == 102 && dislikedMeta[0].title == qt2.title);
+    assert(dislikedMeta[1].id == 101 && dislikedMeta[1].title == qt1.title);
+    sessStore.setTrackDisliked(102, false);
     assert(sessStore.loadDislikedTrackIds().size() == 1);
+    assert(sessStore.loadDislikedTracks().size() == 1);
     sessStore.clearDislikedTrackIds();
     assert(sessStore.loadDislikedTrackIds().empty());
+    assert(sessStore.loadDislikedTracks().empty());
 
     soundcloud::SavedPlaybackState pb;
     core::Track st1; st1.id = 701; st1.title = "Saved 1"; st1.artistId = 9; st1.artistName = "Artist"; st1.liked = true; st1.reposted = true;
@@ -680,6 +686,7 @@ void testDiskCacheAndSettings() {
     s.tasteUseHistory = false;
     s.tasteUseStats = false;
     s.tasteUseMixes = true;
+    s.waveMinPlays = 5000;
     assert(store.save(s));
     const auto loaded = store.load();
     assert(std::abs(loaded.volume - 0.42f) < 0.001f);
@@ -712,6 +719,7 @@ void testDiskCacheAndSettings() {
     assert(loaded.tasteUseHistory == false);
     assert(loaded.tasteUseStats == false);
     assert(loaded.tasteUseMixes == true);
+    assert(loaded.waveMinPlays == 5000);
 
     s.theme = "monochrome";
     assert(store.save(s));

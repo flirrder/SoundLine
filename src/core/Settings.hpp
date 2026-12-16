@@ -47,6 +47,7 @@ struct AppSettings {
     bool tasteUseHistory = true;
     bool tasteUseStats = true;
     bool tasteUseMixes = true;
+    int waveMinPlays = 0;
     int windowWidth = 1280;
     int windowHeight = 820;
 };

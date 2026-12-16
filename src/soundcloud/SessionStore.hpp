@@ -163,7 +163,9 @@ public:
     bool removeOfflineTrack(int64_t trackId) const;
 
     [[nodiscard]] std::vector<int64_t> loadDislikedTrackIds() const;
-    void setTrackDisliked(int64_t trackId, bool disliked);
+    [[nodiscard]] std::vector<core::Track> loadDislikedTracks() const;
+    void setTrackDisliked(int64_t trackId, bool disliked, const std::optional<core::Track>& track = std::nullopt);
+    void saveDislikedTracksMetadata(const std::vector<core::Track>& tracks);
     void clearDislikedTrackIds();
 
     [[nodiscard]] TasteProfileSnapshot loadTasteProfile() const;

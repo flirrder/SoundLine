@@ -310,9 +310,12 @@
         <div class="dsp-module">
           <div class="dsp-mod-head">
             <span class="dsp-mod-label" data-i18n="dspBoostLabel">Усиление</span>
-            <span class="dsp-mod-val" id="dspBoostValue">100%</span>
+            <div class="dsp-mod-val-wrap" id="dspBoostValWrap">
+              <input id="dspBoostInput" class="dsp-num-input" type="number" min="0" max="600" step="1" value="100" aria-label="Gain boost percent" />
+              <span class="dsp-mod-unit">%</span>
+            </div>
           </div>
-          <input id="dspBoostSlider" class="dsp-slider" type="range" min="0" max="600" step="5" value="100" />
+          <input id="dspBoostSlider" class="dsp-slider" type="range" min="0" max="600" step="1" value="100" />
         </div>
 
         <div class="dsp-module">

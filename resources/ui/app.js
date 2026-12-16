@@ -286,6 +286,35 @@
       tasteSettingLabel: "Источники профиля вкуса",
       tasteSettingHint: "Какие данные учитываются в «Моей волне»",
       tasteMinOneToast: "Нужен хотя бы один источник вкуса",
+      waveMinPlaysLabel: "Порог прослушиваний в волне:",
+      waveMinPlaysAny: "Любые",
+      waveMinPlays1k: "от 1K",
+      waveMinPlays5k: "от 5K",
+      waveMinPlays25k: "от 25K",
+      waveMinPlaysFmt: "от {n} прослушиваний",
+      historyPlayedTab: "Прослушанные",
+      historyDislikedTab: "Не моё",
+      historyDislikedEmpty: "Список «Не моё» пуст — все треки доступны в рекомендациях",
+      historyDislikedHint: "Нажмите на значок «Не моё» на треке, чтобы вернуть его обратно в рекомендации",
+      restoreAllDisliked: "Восстановить все",
+      openDislikedListBtn: "Открыть список",
+      likesHeroKicker: "КОЛЛЕКЦИЯ · ЛЮБИМОЕ",
+      likesTopGenreLabel: "Топ-жанр:",
+      likesTopArtistLabel: "Частый артист:",
+      likesRadioBtn: "Радио по трекам",
+      likesSortLabel: "Сортировка:",
+      likesSortRecent: "Недавно добавленные",
+      likesSortPlays: "По популярности",
+      likesSortLikes: "По лайкам",
+      likesSortTitle: "По названию",
+      likesSortDuration: "По длительности",
+      likesAllGenres: "Все",
+      likesColTitle: "Название",
+      likesColGenre: "Жанр",
+      likesColPopularity: "Прослушивания",
+      likesColTime: "Время",
+      likesListMode: "Список",
+      likesGridMode: "Сетка",
       signInShort: "Войти",
       tokenShort: "Токен",
       about: "О программе",
@@ -661,6 +690,35 @@
       tasteSettingLabel: "Taste profile sources",
       tasteSettingHint: "Signals used to build My Wave",
       tasteMinOneToast: "Keep at least one taste source enabled",
+      waveMinPlaysLabel: "Minimum track plays in Wave:",
+      waveMinPlaysAny: "Any",
+      waveMinPlays1k: "1K+",
+      waveMinPlays5k: "5K+",
+      waveMinPlays25k: "25K+",
+      waveMinPlaysFmt: "{n}+ plays",
+      historyPlayedTab: "Recently played",
+      historyDislikedTab: "Disliked",
+      historyDislikedEmpty: "No hidden tracks — all tracks can appear in recommendations",
+      historyDislikedHint: "Click the dislike button on a track to bring it back to recommendations",
+      restoreAllDisliked: "Restore all",
+      openDislikedListBtn: "View list",
+      likesHeroKicker: "COLLECTION · FAVORITES",
+      likesTopGenreLabel: "Top genre:",
+      likesTopArtistLabel: "Top artist:",
+      likesRadioBtn: "Track radio",
+      likesSortLabel: "Sort:",
+      likesSortRecent: "Recently added",
+      likesSortPlays: "Most played",
+      likesSortLikes: "Most liked",
+      likesSortTitle: "Title (A–Z)",
+      likesSortDuration: "Duration",
+      likesAllGenres: "All",
+      likesColTitle: "Title",
+      likesColGenre: "Genre",
+      likesColPopularity: "Plays / Likes",
+      likesColTime: "Time",
+      likesListMode: "List",
+      likesGridMode: "Grid",
       signInShort: "Sign in",
       tokenShort: "Token",
       about: "About",
@@ -801,6 +859,7 @@
       tasteUseHistory: true,
       tasteUseStats: true,
       tasteUseMixes: true,
+      waveMinPlays: 0,
     },
     network: {
       mode: "auto",
@@ -828,6 +887,9 @@
     stream: { tracks: [], playlists: [], nextHref: "", loadedAt: 0, loading: false, error: "" },
     tasteDirty: false,
     likes: { tracks: [], nextHref: "", loading: false, error: "" },
+    likesSort: "recent",
+    likesGenre: "",
+    likesViewMode: "list",
     copyLikes: {
       open: false,
       targetInput: "",
@@ -843,6 +905,8 @@
     },
     library: { playlists: [], loading: false, error: "" },
     history: { tracks: [], loading: false, error: "" },
+    historyTab: "played",
+    dislikedList: { tracks: [], loading: false },
     offline: { tracks: [], totalBytes: 0, loading: false },
     stats: { totalPlays: 0, totalDurationMs: 0, uniqueTracks: 0, uniqueArtists: 0, topTracks: [], topArtists: [], topMixes: [], periods: null, loading: false },
     pinnedPlaylists: [],
@@ -883,6 +947,8 @@
     miniHoverRatio: null,
     draggingMiniWaveform: false,
     pendingLikes: new Set(),
+    likeRequests: new Map(),
+    avatarPaletteCache: new Map(),
     followedArtists: new Set(),
     repostedTracks: new Set(),
     dislikedTracks: new Set(),
@@ -925,23 +991,122 @@
     }
   }
 
+  function findTrackById(trackId) {
+    if (!trackId) return null;
+    if (state.nowPlaying && state.nowPlaying.id === trackId) return state.nowPlaying;
+    const lists = [
+      state.likes.tracks,
+      state.wave ? state.wave.tracks : null,
+      state.stream.tracks,
+      state.history.tracks,
+      state.dislikedList ? state.dislikedList.tracks : null,
+      state.discover.charts,
+      state.offline.tracks,
+      state.search.tracks,
+      state.related.tracks,
+      state.queue.tracks,
+      state.playlistDetail.data ? state.playlistDetail.data.tracks : null,
+      state.artistDetail.tracks,
+      state.artistDetail.likes,
+      state.artistDetail.reposts,
+      state.copyLikes ? state.copyLikes.tracks : null,
+    ];
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue;
+      const found = list.find((tr) => tr && tr.id === trackId);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function applyLocalLikeVisual(trackId, liked, trackObj = null) {
+    if (!trackId) return;
+    const flag = Boolean(liked);
+    updateAllTrackArrays(trackId, (tr) => {
+      tr.liked = flag;
+    });
+
+    if (flag) {
+      const candidate = (trackObj && trackObj.id === trackId) ? trackObj : findTrackById(trackId);
+      if (candidate && !state.likes.tracks.some((x) => x.id === trackId)) {
+        state.likes.tracks = [{ ...candidate, liked: true }, ...state.likes.tracks];
+      } else {
+        state.likes.tracks.forEach((tr) => {
+          if (tr.id === trackId) tr.liked = true;
+        });
+      }
+    } else {
+      state.likes.tracks = state.likes.tracks.filter((tItem) => tItem.id !== trackId);
+    }
+
+    state.tasteDirty = true;
+    updateSidebarCounts();
+    renderPlayerBar();
+    updateMiniDeck();
+    syncLikeStateInDom(trackId, flag);
+    if (state.view === "likes") renderMain();
+  }
+
   function clearLikePending(trackId) {
     state.pendingLikes.delete(trackId);
     syncLikePendingInDom(trackId, false);
   }
 
   function requestToggleLike(trackId, like) {
-    if (!trackId || state.pendingLikes.has(trackId)) {
+    if (!trackId) return;
+    const nextLiked = Boolean(like);
+    if (!state.user) {
+      send("toggleLike", { trackId, like: nextLiked, seq: 0 });
       return;
     }
-    state.pendingLikes.add(trackId);
-    syncLikePendingInDom(trackId, true);
-    send("toggleLike", { trackId, like });
-    setTimeout(() => {
-      if (state.pendingLikes.has(trackId)) {
-        clearLikePending(trackId);
-      }
-    }, 15000);
+
+    const existing = state.likeRequests.get(trackId);
+    const trObj = findTrackById(trackId);
+    const seq = (existing ? existing.seq : 0) + 1;
+    const rollbackLiked = existing ? existing.rollbackLiked : Boolean(trObj && trObj.liked);
+    state.likeRequests.set(trackId, { seq, rollbackLiked });
+
+    applyLocalLikeVisual(trackId, nextLiked, trObj);
+    send("toggleLike", { trackId, like: nextLiked, seq });
+  }
+
+  const pendingPaletteUrls = new Set();
+
+  function clearPageAmbient() {
+    const mainEl = document.getElementById("mainView");
+    if (!mainEl) return;
+    mainEl.classList.remove("has-ambient-tint");
+    mainEl.style.removeProperty("--page-ambient");
+    mainEl.style.removeProperty("--page-ambient-2");
+    delete mainEl.dataset.ambientUrl;
+  }
+
+  function applyPageAmbientPalette(mainEl, c1, c2) {
+    if (!mainEl) return;
+    if (c1) mainEl.style.setProperty("--page-ambient", c1);
+    else mainEl.style.removeProperty("--page-ambient");
+    if (c2) mainEl.style.setProperty("--page-ambient-2", c2);
+    else mainEl.style.removeProperty("--page-ambient-2");
+    mainEl.classList.add("has-ambient-tint");
+  }
+
+  function applyPageAmbientFromImage(imgUrl) {
+    const mainEl = document.getElementById("mainView");
+    if (!mainEl) return;
+    if (!imgUrl) {
+      clearPageAmbient();
+      return;
+    }
+    mainEl.dataset.ambientUrl = imgUrl;
+    const cached = state.avatarPaletteCache.get(imgUrl);
+    if (cached) {
+      applyPageAmbientPalette(mainEl, cached.c1, cached.c2);
+      return;
+    }
+    if (!pendingPaletteUrls.has(imgUrl)) {
+      pendingPaletteUrls.add(imgUrl);
+      send("loadImagePalette", { url: imgUrl });
+    }
   }
 
   function formatTrackCount(n) {
@@ -1642,8 +1807,15 @@
       state.library.loading = true;
       send("loadLibrary");
     } else if (route.view === "history") {
-      if (state.history.tracks.length === 0) state.history.loading = true;
-      send("loadHistory");
+      if (state.historyTab === "disliked") {
+        if (state.dislikedList.tracks.length === 0 && (state.dislikedCount || 0) > 0) {
+          state.dislikedList.loading = true;
+        }
+        send("loadDislikedTracks");
+      } else {
+        if (state.history.tracks.length === 0) state.history.loading = true;
+        send("loadHistory");
+      }
     } else if (route.view === "offline") {
       state.offline.loading = true;
       send("loadOffline");
@@ -2112,9 +2284,12 @@
     document.getElementById("dspBadgeText").textContent = badgeText;
     document.getElementById("dspChainSummary").textContent = summary;
 
-    const boostValEl = document.getElementById("dspBoostValue");
-    boostValEl.textContent = `${pct}%`;
-    boostValEl.classList.toggle("modified", pct !== 100);
+    const boostValWrap = document.getElementById("dspBoostValWrap");
+    if (boostValWrap) boostValWrap.classList.toggle("modified", pct !== 100);
+    const boostInput = document.getElementById("dspBoostInput");
+    if (boostInput && document.activeElement !== boostInput) {
+      boostInput.value = String(pct);
+    }
     const boostSlider = document.getElementById("dspBoostSlider");
     boostSlider.value = String(pct);
     setRangePct(boostSlider);
@@ -3579,6 +3754,7 @@
 
   function renderMain() {
     const root = document.getElementById("mainView");
+    clearPageAmbient();
 
     if (state.view === "discover") {
       renderDiscoverView(root);
@@ -3983,18 +4159,34 @@
           .filter((d) => state.settings[d.key] !== false)
           .map((d) => d.label);
         const allSourcesActive = activeTasteLabels.length === tasteSourceDefs.length;
+        const minPlaysVal = Number(state.settings.waveMinPlays || 0);
+        const minPlaysOpts = [
+          { val: 0, label: t("waveMinPlaysAny") },
+          { val: 1000, label: t("waveMinPlays1k") },
+          { val: 5000, label: t("waveMinPlays5k") },
+          { val: 25000, label: t("waveMinPlays25k") },
+        ];
+        const minPlaysActiveOpt = minPlaysOpts.find((o) => o.val === minPlaysVal);
+        const minPlaysBadge = minPlaysVal > 0
+          ? t("waveMinPlaysFmt").replace("{n}", minPlaysActiveOpt ? minPlaysActiveOpt.label : formatCompactNumber(minPlaysVal))
+          : "";
         const customBasisText = activeTasteLabels.length > 0
           ? t("tasteBasisCustomFmt").replace("{sources}", activeTasteLabels.join(", "))
           : t(basisSubKey);
-        const waveSubText = (state.wave.basis === "likes" || state.wave.basis === "likes_history" || state.wave.basis === "history") && !allSourcesActive
+        let waveSubText = (state.wave.basis === "likes" || state.wave.basis === "likes_history" || state.wave.basis === "history") && !allSourcesActive
           ? customBasisText
           : t(basisSubKey);
+        if (minPlaysBadge) {
+          waveSubText = `${waveSubText} · ${minPlaysBadge}`;
+        }
         const draft = state.tasteDraft || {
           tasteUseLikes: state.settings.tasteUseLikes !== false,
           tasteUseHistory: state.settings.tasteUseHistory !== false,
           tasteUseStats: state.settings.tasteUseStats !== false,
           tasteUseMixes: state.settings.tasteUseMixes !== false,
+          waveMinPlays: minPlaysVal,
         };
+        const draftMinPlays = Number(draft.waveMinPlays ?? minPlaysVal);
         const tasteChipsHtml = tasteTokens.length > 0
           ? `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span><span class="wave-taste-items">${tasteTokens.map((tok) => `<span class="wave-taste-item">${tok}</span>`).join(`<span class="wave-taste-sep">·</span>`)}</span></div>`
           : "";
@@ -4010,6 +4202,15 @@
                 const on = draft[item.key] !== false;
                 return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
               }).join("")}
+            </div>
+            <div class="taste-filter-group">
+              <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
+              <div class="taste-source-pills">
+                ${minPlaysOpts.map((opt) => {
+                  const active = draftMinPlays === opt.val;
+                  return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
+                }).join("")}
+              </div>
             </div>
             <div class="taste-config-actions">
               <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
@@ -4206,6 +4407,7 @@
               tasteUseHistory: state.settings.tasteUseHistory !== false,
               tasteUseStats: state.settings.tasteUseStats !== false,
               tasteUseMixes: state.settings.tasteUseMixes !== false,
+              waveMinPlays: Number(state.settings.waveMinPlays || 0),
             };
           } else {
             state.tasteDraft = null;
@@ -4231,6 +4433,7 @@
             tasteUseHistory: state.settings.tasteUseHistory !== false,
             tasteUseStats: state.settings.tasteUseStats !== false,
             tasteUseMixes: state.settings.tasteUseMixes !== false,
+            waveMinPlays: Number(state.settings.waveMinPlays || 0),
           };
           const nextVal = !(cur[key] !== false);
           const candidate = { ...cur, [key]: nextVal };
@@ -4242,14 +4445,30 @@
           renderMain();
         });
       });
+      root.querySelectorAll("[data-taste-min-plays]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = Number(btn.dataset.tasteMinPlays || 0);
+          const cur = state.tasteDraft || {
+            tasteUseLikes: state.settings.tasteUseLikes !== false,
+            tasteUseHistory: state.settings.tasteUseHistory !== false,
+            tasteUseStats: state.settings.tasteUseStats !== false,
+            tasteUseMixes: state.settings.tasteUseMixes !== false,
+            waveMinPlays: Number(state.settings.waveMinPlays || 0),
+          };
+          state.tasteDraft = { ...cur, waveMinPlays: val };
+          renderMain();
+        });
+      });
       const btnPresetLikes = document.getElementById("btnTastePresetLikesOnly");
       if (btnPresetLikes) {
         btnPresetLikes.addEventListener("click", () => {
+          const minPlays = Number((state.tasteDraft && state.tasteDraft.waveMinPlays) ?? state.settings.waveMinPlays ?? 0);
           applyTasteConfigAndRebuild({
             tasteUseLikes: true,
             tasteUseHistory: false,
             tasteUseStats: false,
             tasteUseMixes: false,
+            waveMinPlays: minPlays,
           });
         });
       }
@@ -4261,6 +4480,7 @@
             tasteUseHistory: state.settings.tasteUseHistory !== false,
             tasteUseStats: state.settings.tasteUseStats !== false,
             tasteUseMixes: state.settings.tasteUseMixes !== false,
+            waveMinPlays: Number(state.settings.waveMinPlays || 0),
           };
           applyTasteConfigAndRebuild(cur);
         });
@@ -4289,12 +4509,160 @@
 
     if (state.view === "likes") {
       const tracks = state.likes.tracks || [];
-      const visible = filterTracksByQuery(tracks, state.filters.likes);
       const likesCtx = { kind: "likes", id: 0, urn: "", title: t("likes"), permalinkUrl: "" };
       const cl = state.copyLikes;
       const copyToggleBtnHtml = state.user
         ? `<button class="btn-secondary btn-compact ${cl.open ? "active" : ""}" id="btnToggleCopyLikes" type="button">${renderIcon("copy", 14)}<span>${escapeHtml(t("copyLikesBtn"))}</span></button>`
         : "";
+
+      // Compute top genre, top artist, and genre pill tags from liked tracks
+      const genreCounts = new Map();
+      const artistCounts = new Map();
+      for (const tr of tracks) {
+        if (!tr) continue;
+        const gRaw = (tr.genre || "").trim();
+        if (gRaw && gRaw.length <= 36) {
+          const gKey = gRaw.toLowerCase();
+          const prev = genreCounts.get(gKey) || { label: gRaw, count: 0 };
+          prev.count += 1;
+          genreCounts.set(gKey, prev);
+        }
+        const aRaw = (tr.artistName || "").trim();
+        if (aRaw) {
+          const aKey = aRaw.toLowerCase();
+          const prevA = artistCounts.get(aKey) || { label: aRaw, count: 0 };
+          prevA.count += 1;
+          artistCounts.set(aKey, prevA);
+        }
+      }
+      const sortedGenres = Array.from(genreCounts.entries())
+        .sort((a, b) => b[1].count - a[1].count)
+        .map(([key, val]) => ({ key, label: val.label, count: val.count }));
+      const topGenre = sortedGenres[0] || null;
+      const sortedArtists = Array.from(artistCounts.values()).sort((a, b) => b.count - a.count);
+      const topArtist = sortedArtists[0] || null;
+      if (state.likesGenre && !genreCounts.has(state.likesGenre)) {
+        state.likesGenre = "";
+      }
+
+      const getFilteredSortedLikes = () => {
+        let out = filterTracksByQuery(tracks, state.filters.likes);
+        if (state.likesGenre) {
+          out = out.filter((tr) => ((tr && tr.genre) || "").trim().toLowerCase() === state.likesGenre);
+        }
+        const sortMode = state.likesSort || "recent";
+        if (sortMode !== "recent") {
+          out = [...out];
+          if (sortMode === "plays") {
+            out.sort((a, b) => (Number(b.playbackCount) || 0) - (Number(a.playbackCount) || 0));
+          } else if (sortMode === "likes") {
+            out.sort((a, b) => (Number(b.likesCount) || 0) - (Number(a.likesCount) || 0));
+          } else if (sortMode === "title") {
+            out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), state.lang || "ru"));
+          } else if (sortMode === "duration") {
+            out.sort((a, b) => (Number(b.durationMs) || 0) - (Number(a.durationMs) || 0));
+          }
+        }
+        return out;
+      };
+
+      const renderLikesTracksContent = (visibleList) => {
+        if (!visibleList || visibleList.length === 0) {
+          return `<p class="panel-empty-hint">${escapeHtml(t("noFilteredTracks"))}</p>`;
+        }
+        if (state.likesViewMode === "grid") {
+          const activeId = state.nowPlaying ? state.nowPlaying.id : 0;
+          const activePlay = isAudioActivelyPlaying();
+          return `
+            <div class="likes-card-grid" id="likesTrackGrid">
+              ${visibleList.map((tr, i) => {
+                const isPlaying = tr.id === activeId;
+                return `
+                  <article class="likes-grid-card ${isPlaying ? "playing" : ""}" data-track-idx="${i}" data-track-id="${tr.id}">
+                    <div class="likes-grid-art-wrap">
+                      ${PLACEHOLDER_DISC}
+                      ${imgTag(tr.artworkUrl, "track-thumb")}
+                      <button class="likes-grid-play" data-grid-play="${i}" type="button" aria-label="${escapeHtml(t("playAll"))}">
+                        ${isPlaying && activePlay ? PAUSE_SVG : PLAY_SVG}
+                      </button>
+                    </div>
+                    <div class="likes-grid-title">${escapeHtml(tr.title)}</div>
+                    <div class="likes-grid-artist">${escapeHtml(tr.artistName)}</div>
+                    <div class="likes-grid-foot">
+                      <span class="likes-grid-meta">${escapeHtml(tr.genre || formatTime((tr.durationMs || 0) / 1000))}</span>
+                      <button class="icon-btn ${tr.liked ? "active" : ""}" data-act="like" data-track-id="${tr.id}" data-liked="${tr.liked ? "1" : "0"}" type="button" title="${escapeHtml(t("like"))}">
+                        ${renderIcon("heart", 14, { filled: tr.liked })}
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+
+        const activeId = state.nowPlaying ? state.nowPlaying.id : 0;
+        const activePlay = isAudioActivelyPlaying();
+        return `
+          <div class="likes-table-head">
+            <span class="likes-table-head-num">#</span>
+            <span class="likes-table-head-title">${escapeHtml(t("likesColTitle"))}</span>
+            <span class="likes-table-head-genre">${escapeHtml(t("likesColGenre"))}</span>
+            <span class="likes-table-head-pop">${escapeHtml(t("likesColPopularity"))}</span>
+            <span class="likes-table-head-heart">${renderIcon("heart", 13, { filled: false })}</span>
+            <span class="likes-table-head-time">${escapeHtml(t("likesColTime"))}</span>
+          </div>
+          <div class="track-list" id="likesTrackList">
+            ${visibleList.map((tr, i) => {
+              const isPlaying = tr.id === activeId;
+              const playClass = isPlaying ? (activePlay ? "playing is-actively-playing" : "playing is-paused") : "";
+              const genreText = (tr.genre || "").trim();
+              return `
+                <div class="track-row likes-track-row ${playClass}" data-track-idx="${i}" data-track-id="${tr.id}">
+                  <div class="track-index-cell">
+                    <span class="track-index">${i + 1}</span>
+                    <span class="track-play-glyph" aria-hidden="true">${PLAY_SVG}</span>
+                    <span class="track-pause-glyph" aria-hidden="true">${PAUSE_SVG}</span>
+                    <span class="track-bars-glyph" aria-hidden="true">${PLAYING_BARS_SVG}</span>
+                  </div>
+                  <div class="track-thumb-wrap">
+                    ${PLACEHOLDER_DISC}
+                    ${imgTag(tr.artworkUrl, "track-thumb")}
+                  </div>
+                  <div class="track-main">
+                    <div class="track-name">${escapeHtml(tr.title)}</div>
+                    <div class="track-subline">
+                      <button class="track-artist-btn" data-artist-id="${tr.artistId}" type="button">${escapeHtml(tr.artistName)}</button>
+                    </div>
+                  </div>
+                  <div class="likes-genre-cell">
+                    ${genreText ? `<span class="likes-genre-badge" title="${escapeHtml(genreText)}">${escapeHtml(genreText)}</span>` : ""}
+                  </div>
+                  <div class="likes-pop-cell" title="${escapeHtml(`${formatNumber(tr.playbackCount)} ${t("playsWord")} · ${formatNumber(tr.likesCount)} ${t("likes").toLowerCase()}`)}">
+                    ${STAT_PLAY_SVG}
+                    <span>${formatCompactNumber(tr.playbackCount)} · ${formatCompactNumber(tr.likesCount)}</span>
+                  </div>
+                  <div class="track-actions">
+                    <button class="icon-btn ${tr.liked ? "active" : ""}" data-act="like" data-track-id="${tr.id}" data-liked="${tr.liked ? "1" : "0"}" type="button" title="${escapeHtml(t("like"))}">
+                      ${renderIcon("heart", 15, { filled: tr.liked })}
+                    </button>
+                    <button class="icon-btn btn-dislike ${state.dislikedTracks.has(tr.id) ? "active" : ""}" data-act="dislike" data-track-id="${tr.id}" type="button" title="${escapeHtml(t("dislikeTrack"))}">
+                      ${renderIcon("dislike", 15)}
+                    </button>
+                    <button class="icon-btn" data-act="more" data-track-idx="${i}" data-track-id="${tr.id}" type="button" title="${escapeHtml(t("moreActions"))}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                    </button>
+                  </div>
+                  <span class="track-duration">${formatTime((tr.durationMs || 0) / 1000)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      const visible = getFilteredSortedLikes();
+
       if (!state.user || (state.likes.loading && tracks.length === 0) || tracks.length === 0) {
         html += `
           <div class="page-header">
@@ -4305,14 +4673,43 @@
           </div>
         `;
       } else {
-        html += renderCollectionHero({
-          title: t("likes"),
-          kicker: t("navCollection"),
-          tracks,
-          fallbackKind: "playlists",
-          actionHtml: copyToggleBtnHtml,
-        });
+        const totalMs = tracks.reduce((acc, tr) => acc + (Number(tr && tr.durationMs) || 0), 0);
+        const heroMetaParts = [formatTrackCount(tracks.length)];
+        if (totalMs > 0) heroMetaParts.push(formatDurationVerbose(totalMs));
+        html += `
+          <section class="likes-hero">
+            <div class="likes-hero-left">
+              <div class="likes-cover-wrap">
+                ${renderMosaicCover(tracks, "playlists")}
+                <span class="likes-cover-badge" aria-hidden="true">${renderIcon("heart", 14, { filled: true })}</span>
+              </div>
+              <div class="likes-hero-copy">
+                <div class="likes-hero-kicker">${escapeHtml(t("likesHeroKicker"))}</div>
+                <h1 class="likes-hero-title">${escapeHtml(t("likes"))}</h1>
+                <div class="likes-hero-meta">${escapeHtml(heroMetaParts.join(" · "))}</div>
+              </div>
+            </div>
+            <div class="likes-hero-right">
+              <div class="likes-stat-pills">
+                ${topGenre ? `
+                  <div class="likes-stat-card">
+                    <div class="likes-stat-label">${escapeHtml(t("likesTopGenreLabel"))}</div>
+                    <div class="likes-stat-val">${escapeHtml(topGenre.label)} (${formatTrackCount(topGenre.count)})</div>
+                  </div>
+                ` : ""}
+                ${topArtist ? `
+                  <div class="likes-stat-card">
+                    <div class="likes-stat-label">${escapeHtml(t("likesTopArtistLabel"))}</div>
+                    <div class="likes-stat-val">${escapeHtml(topArtist.label)} (${topArtist.count})</div>
+                  </div>
+                ` : ""}
+              </div>
+              ${copyToggleBtnHtml}
+            </div>
+          </section>
+        `;
       }
+
       if (state.user && cl.open) {
         const clTracks = cl.tracks || [];
         const freshTracks = clTracks.filter((x) => !x.liked);
@@ -4387,14 +4784,62 @@
           `<button class="btn-accent" id="btnLikesGoDiscover" type="button">${escapeHtml(t("openDiscoverBtn"))}</button>`
         );
       } else {
-        html += renderCollectionToolbar("likes", tracks.length, "btnPlayLikesAll", "btnShuffleLikes", "filterLikesInput");
-        html += `<div id="likesTrackListWrap">${visible.length ? renderTrackList(visible, "likesTrackList") : `<p class="panel-empty-hint">${escapeHtml(t("noFilteredTracks"))}</p>`}</div>`;
+        const topGenreChips = sortedGenres.slice(0, 6);
+        const curSort = state.likesSort || "recent";
+        html += `
+          <div class="likes-actions-bar">
+            <div class="likes-actions-left">
+              <button class="btn-accent" id="btnPlayLikesAll" type="button">${PLAY_SVG}<span>${escapeHtml(t("playAll"))}</span></button>
+              <button class="btn-secondary" id="btnShuffleLikes" type="button">${escapeHtml(t("shufflePlay"))}</button>
+              <button class="btn-secondary" id="btnLikesRadio" type="button">${renderIcon("radio", 14)}<span>${escapeHtml(t("likesRadioBtn"))}</span></button>
+            </div>
+            <div class="likes-actions-right">
+              <div class="list-filter-box">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="filterLikesInput" class="list-filter-input" type="search" autocomplete="off" spellcheck="false" value="${escapeHtml(state.filters.likes || "")}" placeholder="${escapeHtml(t("filterPlaceholder"))}" />
+              </div>
+              <label class="likes-sort-wrap">
+                <span class="likes-sort-label">${escapeHtml(t("likesSortLabel"))}</span>
+                <select id="selLikesSort" class="select-input likes-sort-select">
+                  <option value="recent" ${curSort === "recent" ? "selected" : ""}>${escapeHtml(t("likesSortRecent"))}</option>
+                  <option value="plays" ${curSort === "plays" ? "selected" : ""}>${escapeHtml(t("likesSortPlays"))}</option>
+                  <option value="likes" ${curSort === "likes" ? "selected" : ""}>${escapeHtml(t("likesSortLikes"))}</option>
+                  <option value="title" ${curSort === "title" ? "selected" : ""}>${escapeHtml(t("likesSortTitle"))}</option>
+                  <option value="duration" ${curSort === "duration" ? "selected" : ""}>${escapeHtml(t("likesSortDuration"))}</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="likes-filter-strip">
+            <div class="likes-genre-pills">
+              <button class="likes-genre-pill ${!state.likesGenre ? "active" : ""}" data-likes-genre="" type="button">${escapeHtml(t("likesAllGenres"))}</button>
+              ${topGenreChips.map((g) => `
+                <button class="likes-genre-pill ${state.likesGenre === g.key ? "active" : ""}" data-likes-genre="${escapeHtml(g.key)}" type="button">${escapeHtml(g.label)}</button>
+              `).join("")}
+            </div>
+            <div class="likes-view-switch">
+              <button class="likes-view-btn ${state.likesViewMode !== "grid" ? "active" : ""}" data-likes-view="list" type="button" title="${escapeHtml(t("likesListMode"))}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+              </button>
+              <button class="likes-view-btn ${state.likesViewMode === "grid" ? "active" : ""}" data-likes-view="grid" type="button" title="${escapeHtml(t("likesGridMode"))}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="likesTrackListWrap">${renderLikesTracksContent(visible)}</div>
+        `;
         if (state.likes.nextHref) {
           html += `<div class="load-more-row"><button class="btn-secondary" id="btnLoadMoreLikes" type="button">${escapeHtml(t("loadMore"))}</button></div>`;
         }
       }
       html += "</div>";
       root.innerHTML = html;
+      const firstArtTrack = tracks.find((tr) => tr && tr.artworkUrl);
+      if (firstArtTrack && firstArtTrack.artworkUrl) {
+        applyPageAmbientFromImage(firstArtTrack.artworkUrl);
+      } else if (state.user && state.user.avatarUrl) {
+        applyPageAmbientFromImage(state.user.avatarUrl);
+      }
       bindAuthPrompt(root);
       const toggleCopyBtn = document.getElementById("btnToggleCopyLikes");
       if (toggleCopyBtn) toggleCopyBtn.addEventListener("click", () => {
@@ -4473,16 +4918,110 @@
       }
       const gd = document.getElementById("btnLikesGoDiscover");
       if (gd) gd.addEventListener("click", () => navigateTo("discover"));
-      mountCollectionControls({
-        filterKey: "likes",
-        inputId: "filterLikesInput",
-        wrapId: "likesTrackListWrap",
-        listId: "likesTrackList",
-        playAllId: "btnPlayLikesAll",
-        shuffleId: "btnShuffleLikes",
-        tracks,
-        ctx: likesCtx,
+
+      const bindLikesContent = (list) => {
+        const wrap = document.getElementById("likesTrackListWrap");
+        if (!wrap) return;
+        const listEl = document.getElementById("likesTrackList");
+        if (listEl) {
+          bindTrackListEvents(listEl, list, likesCtx);
+          return;
+        }
+        const gridEl = document.getElementById("likesTrackGrid");
+        if (gridEl) {
+          gridEl.querySelectorAll(".likes-grid-card").forEach((card) => {
+            card.addEventListener("click", (e) => {
+              if (e.target.closest('[data-act="like"]')) return;
+              const idx = Number(card.dataset.trackIdx);
+              const tid = Number(card.dataset.trackId || 0);
+              const activeId = state.nowPlaying ? state.nowPlaying.id : 0;
+              if (tid > 0 && tid === activeId) {
+                send("togglePlayPause");
+                return;
+              }
+              playTracks(list, idx, likesCtx);
+            });
+            card.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const tr = list[Number(card.dataset.trackIdx)];
+              if (tr) openTrackContextMenu(tr, null, 0, { x: e.clientX, y: e.clientY });
+            });
+          });
+          gridEl.querySelectorAll('[data-act="like"]').forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              requestToggleLike(Number(btn.dataset.trackId), btn.dataset.liked !== "1");
+            });
+          });
+        }
+      };
+
+      const redrawLikesContent = () => {
+        const wrap = document.getElementById("likesTrackListWrap");
+        if (!wrap) return;
+        const nextList = getFilteredSortedLikes();
+        wrap.innerHTML = renderLikesTracksContent(nextList);
+        bindLikesContent(nextList);
+      };
+
+      bindLikesContent(visible);
+
+      const playAllLikes = document.getElementById("btnPlayLikesAll");
+      if (playAllLikes) playAllLikes.addEventListener("click", () => {
+        const vis = getFilteredSortedLikes();
+        if (vis.length > 0) playTracks(vis, 0, likesCtx);
       });
+      const shufLikes = document.getElementById("btnShuffleLikes");
+      if (shufLikes) shufLikes.addEventListener("click", () => {
+        const vis = getFilteredSortedLikes();
+        if (vis.length > 0) {
+          if (!state.queue.shuffle) send("toggleShuffle");
+          playTracks(vis, Math.floor(Math.random() * vis.length), likesCtx);
+        }
+      });
+      const radioLikes = document.getElementById("btnLikesRadio");
+      if (radioLikes) radioLikes.addEventListener("click", () => {
+        const vis = getFilteredSortedLikes();
+        const pool = vis.length > 0 ? vis : tracks;
+        if (pool.length === 0) return;
+        const activeInPool = state.nowPlaying && pool.some((x) => x.id === state.nowPlaying.id) ? state.nowPlaying : null;
+        const seed = activeInPool || pool[Math.floor(Math.random() * Math.min(pool.length, 15))];
+        if (seed && seed.id > 0) {
+          send("startStation", { trackId: seed.id });
+        }
+      });
+      const inpFilter = document.getElementById("filterLikesInput");
+      if (inpFilter) inpFilter.addEventListener("input", (e) => {
+        state.filters.likes = e.target.value;
+        redrawLikesContent();
+      });
+      const selSort = document.getElementById("selLikesSort");
+      if (selSort) selSort.addEventListener("change", (e) => {
+        state.likesSort = e.target.value || "recent";
+        redrawLikesContent();
+      });
+      root.querySelectorAll("[data-likes-genre]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.likesGenre = btn.dataset.likesGenre || "";
+          root.querySelectorAll("[data-likes-genre]").forEach((pBtn) => {
+            pBtn.classList.toggle("active", (pBtn.dataset.likesGenre || "") === state.likesGenre);
+          });
+          redrawLikesContent();
+        });
+      });
+      root.querySelectorAll("[data-likes-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.dataset.likesView === "grid" ? "grid" : "list";
+          if (nextMode === state.likesViewMode) return;
+          state.likesViewMode = nextMode;
+          root.querySelectorAll("[data-likes-view]").forEach((vBtn) => {
+            vBtn.classList.toggle("active", (vBtn.dataset.likesView === "grid" ? "grid" : "list") === state.likesViewMode);
+          });
+          redrawLikesContent();
+        });
+      });
+
       const more = document.getElementById("btnLoadMoreLikes");
       if (more) more.addEventListener("click", () => send("loadLikes", { nextHref: state.likes.nextHref }));
       return;
@@ -4545,6 +5084,94 @@
     }
 
     if (state.view === "history") {
+      const isDislikedTab = state.historyTab === "disliked";
+      const tabRowHtml = `
+        <div class="tab-row">
+          <button class="tab-btn ${!isDislikedTab ? "active" : ""}" data-history-tab="played" type="button">${escapeHtml(t("historyPlayedTab"))}</button>
+          <button class="tab-btn ${isDislikedTab ? "active" : ""}" data-history-tab="disliked" type="button">${escapeHtml(t("historyDislikedTab"))}${state.dislikedCount ? ` (${state.dislikedCount})` : ""}</button>
+        </div>
+      `;
+
+      if (isDislikedTab) {
+        const dTracks = state.dislikedList.tracks || [];
+        const dVisible = filterTracksByQuery(dTracks, state.filters.history);
+        const disCtx = { kind: "history", id: 0, urn: "", title: t("historyDislikedTab"), permalinkUrl: "" };
+        const clearDisHtml = dTracks.length
+          ? `<button class="btn-secondary btn-compact" id="btnClearAllDisliked" type="button">${escapeHtml(t("restoreAllDisliked"))}</button>`
+          : "";
+        if ((state.dislikedList.loading && dTracks.length === 0) || dTracks.length === 0) {
+          html += `
+            <div class="page-header">
+              <div class="page-header-meta">
+                <h1 class="page-title">${escapeHtml(t("history"))}</h1>
+              </div>
+              ${clearDisHtml ? `<div class="page-actions">${clearDisHtml}</div>` : ""}
+            </div>
+            ${tabRowHtml}
+          `;
+        } else {
+          html += renderCollectionHero({
+            title: t("historyDislikedTab"),
+            kicker: t("history"),
+            tracks: dTracks,
+            fallbackKind: "history",
+            actionHtml: clearDisHtml,
+          });
+          html += tabRowHtml;
+        }
+        if (state.dislikedList.loading && dTracks.length === 0) {
+          html += renderTrackSkeletons(5);
+        } else if (dTracks.length === 0) {
+          html += renderStudioEmpty(
+            "history",
+            t("historyDislikedTab"),
+            t("historyDislikedEmpty"),
+            `<button class="btn-secondary" id="btnDislikedBackPlayed" type="button">${escapeHtml(t("historyPlayedTab"))}</button>`
+          );
+        } else {
+          html += `<p class="panel-empty-hint" style="margin:0 0 12px">${escapeHtml(t("historyDislikedHint"))}</p>`;
+          html += renderCollectionToolbar("history", dTracks.length, "btnPlayDislikedAll", "btnShuffleDisliked", "filterHistoryInput");
+          html += `<div id="dislikedTrackListWrap">${dVisible.length ? renderTrackList(dVisible, "dislikedTrackList") : `<p class="panel-empty-hint">${escapeHtml(t("noFilteredTracks"))}</p>`}</div>`;
+        }
+        html += "</div>";
+        root.innerHTML = html;
+        root.querySelectorAll("[data-history-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextTab = btn.dataset.historyTab || "played";
+            if (nextTab === state.historyTab) return;
+            state.historyTab = nextTab;
+            if (nextTab === "disliked") {
+              if (state.dislikedList.tracks.length === 0 && (state.dislikedCount || 0) > 0) {
+                state.dislikedList.loading = true;
+              }
+              send("loadDislikedTracks");
+            } else if (state.history.tracks.length === 0) {
+              state.history.loading = true;
+              send("loadHistory");
+            }
+            renderMain();
+          });
+        });
+        const clrDis = document.getElementById("btnClearAllDisliked");
+        if (clrDis) clrDis.addEventListener("click", () => send("clearDisliked"));
+        const backPlayed = document.getElementById("btnDislikedBackPlayed");
+        if (backPlayed) backPlayed.addEventListener("click", () => {
+          state.historyTab = "played";
+          renderMain();
+        });
+        mountCollectionControls({
+          filterKey: "history",
+          inputId: "filterHistoryInput",
+          wrapId: "dislikedTrackListWrap",
+          listId: "dislikedTrackList",
+          playAllId: "btnPlayDislikedAll",
+          shuffleId: "btnShuffleDisliked",
+          tracks: dTracks,
+          ctx: disCtx,
+        });
+        return;
+      }
+
       const tracks = state.history.tracks || [];
       const visible = filterTracksByQuery(tracks, state.filters.history);
       const histCtx = { kind: "history", id: 0, urn: "", title: t("history"), permalinkUrl: "" };
@@ -4558,6 +5185,7 @@
               <h1 class="page-title">${escapeHtml(t("history"))}</h1>
             </div>
           </div>
+          ${tabRowHtml}
         `;
       } else {
         html += renderCollectionHero({
@@ -4567,6 +5195,7 @@
           fallbackKind: "history",
           actionHtml: clearBtnHtml,
         });
+        html += tabRowHtml;
       }
       if (state.history.loading && tracks.length === 0) {
         html += renderTrackSkeletons(7);
@@ -4584,6 +5213,20 @@
       }
       html += "</div>";
       root.innerHTML = html;
+      root.querySelectorAll("[data-history-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextTab = btn.dataset.historyTab || "played";
+          if (nextTab === state.historyTab) return;
+          state.historyTab = nextTab;
+          if (nextTab === "disliked") {
+            if (state.dislikedList.tracks.length === 0 && (state.dislikedCount || 0) > 0) {
+              state.dislikedList.loading = true;
+            }
+            send("loadDislikedTracks");
+          }
+          renderMain();
+        });
+      });
       const clr = document.getElementById("btnClearHistory");
       if (clr) clr.addEventListener("click", () => send("clearHistory"));
       const hWave = document.getElementById("btnHistoryGoWave");
@@ -5109,30 +5752,31 @@
         }
 
         html += `
-          ${u.bannerUrl ? `<div class="artist-banner-wrap"><img class="artist-banner-img" src="${escapeHtml(u.bannerUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()" /></div>` : ""}
-          <div class="detail-hero">
-            <div class="detail-cover-wrap round">
-              ${PLACEHOLDER_DISC}
-              ${imgTag(u.avatarUrl, "detail-cover")}
-            </div>
-            <div class="detail-body">
-              <div class="detail-kind">${escapeHtml(t("artistLabel"))}${locationText ? ` · ${escapeHtml(locationText)}` : ""}</div>
-              <h1 class="detail-title">${escapeHtml(u.username)}${verifiedSvg}</h1>
-              <div class="artist-stats-line">
-                <span>${formatNumber(u.followersCount)} ${escapeHtml(t("profileFollowersWord"))}</span>
-                <span>${formatNumber(u.followingsCount)} ${escapeHtml(t("profileFollowingsWord"))}</span>
-                <span>${escapeHtml(formatTrackCount(u.trackCount))}</span>
-                ${u.likesCount ? `<span>${formatNumber(u.likesCount)} ${escapeHtml(t("profileLikesTab").toLowerCase())}</span>` : ""}
+          <section class="profile-hero-stage">
+            <div class="detail-hero">
+              <div class="detail-cover-wrap round">
+                ${PLACEHOLDER_DISC}
+                ${imgTag(u.avatarUrl, "detail-cover")}
               </div>
-              ${u.description ? `<p class="artist-bio">${escapeHtml(u.description)}</p>` : ""}
-              <div class="detail-actions">
-                <button class="btn-accent" id="btnPlayArtistAll" type="button" ${activeTracks.length ? "" : "disabled"}>${PLAY_SVG}<span>${escapeHtml(t("playAll"))}</span></button>
-                ${showFollow ? `<button class="btn-secondary ${(isArtistFollowed(u.id) || u.followed) ? "active" : ""}" id="btnArtistFollow" data-follow-artist="${u.id}" type="button">${escapeHtml((isArtistFollowed(u.id) || u.followed) ? t("followingBtn") : t("followBtn"))}</button>` : ""}
-                <button class="btn-secondary" id="btnRefreshArtist" type="button">${REFRESH_SVG}<span>${escapeHtml(t("profileRefreshBtn"))}</span></button>
-                ${u.permalinkUrl ? `<button class="btn-ghost" id="btnOpenArtistExt" type="button">${escapeHtml(t("openInBrowser"))}</button>` : ""}
+              <div class="detail-body">
+                <div class="detail-kind">${escapeHtml(t("artistLabel"))}${locationText ? ` · ${escapeHtml(locationText)}` : ""}</div>
+                <h1 class="detail-title">${escapeHtml(u.username)}${verifiedSvg}</h1>
+                <div class="artist-stats-line">
+                  <span>${formatNumber(u.followersCount)} ${escapeHtml(t("profileFollowersWord"))}</span>
+                  <span>${formatNumber(u.followingsCount)} ${escapeHtml(t("profileFollowingsWord"))}</span>
+                  <span>${escapeHtml(formatTrackCount(u.trackCount))}</span>
+                  ${u.likesCount ? `<span>${formatNumber(u.likesCount)} ${escapeHtml(t("profileLikesTab").toLowerCase())}</span>` : ""}
+                </div>
+                ${u.description ? `<p class="artist-bio">${escapeHtml(u.description)}</p>` : ""}
+                <div class="detail-actions">
+                  <button class="btn-accent" id="btnPlayArtistAll" type="button" ${activeTracks.length ? "" : "disabled"}>${PLAY_SVG}<span>${escapeHtml(t("playAll"))}</span></button>
+                  ${showFollow ? `<button class="btn-secondary ${(isArtistFollowed(u.id) || u.followed) ? "active" : ""}" id="btnArtistFollow" data-follow-artist="${u.id}" type="button">${escapeHtml((isArtistFollowed(u.id) || u.followed) ? t("followingBtn") : t("followBtn"))}</button>` : ""}
+                  <button class="btn-secondary" id="btnRefreshArtist" type="button">${REFRESH_SVG}<span>${escapeHtml(t("profileRefreshBtn"))}</span></button>
+                  ${u.permalinkUrl ? `<button class="btn-ghost" id="btnOpenArtistExt" type="button">${escapeHtml(t("openInBrowser"))}</button>` : ""}
+                </div>
               </div>
             </div>
-          </div>
+          </section>
           <div class="tab-row">
             ${availTabs.map((tb) => `<button class="tab-btn ${state.artistTab === tb.id ? "active" : ""}" data-artist-tab="${tb.id}" type="button">${escapeHtml(tb.label)}</button>`).join("")}
           </div>
@@ -5141,6 +5785,9 @@
       }
       html += "</div>";
       root.innerHTML = html;
+      if (u && u.avatarUrl) {
+        applyPageAmbientFromImage(u.avatarUrl);
+      }
       const artistCtx = u ? { kind: "artist", id: u.id, urn: "", title: u.username, permalinkUrl: u.permalinkUrl || "" } : null;
       const activeList = state.artistTab === "top"
         ? topPeriodTracks
@@ -5483,6 +6130,7 @@
                 <div class="field-hint">${escapeHtml(t("dislikedCountHint"))} ${state.dislikedCount || 0}</div>
               </div>
               <div class="field-control">
+                <button class="btn-ghost btn-compact" id="btnOpenDislikedList" type="button">${escapeHtml(t("openDislikedListBtn"))}</button>
                 <button class="btn-secondary btn-compact" id="btnClearDisliked" type="button" ${state.dislikedCount ? "" : "disabled"}>${escapeHtml(t("resetDisliked"))}</button>
               </div>
             </div>
@@ -5741,6 +6389,11 @@
       document.getElementById("btnCheckNetwork").addEventListener("click", () => send("checkNetwork"));
       document.getElementById("btnBrowserCheck").addEventListener("click", () => send("openBrowserCheck", { url: "https://soundcloud.com/discover" }));
       document.getElementById("btnClearCache").addEventListener("click", () => send("clearCache"));
+      const openDisBtn = document.getElementById("btnOpenDislikedList");
+      if (openDisBtn) openDisBtn.addEventListener("click", () => {
+        state.historyTab = "disliked";
+        navigateTo("history");
+      });
       const clrDisliked = document.getElementById("btnClearDisliked");
       if (clrDisliked) clrDisliked.addEventListener("click", () => send("clearDisliked"));
       root.querySelectorAll("[data-settings-taste-source]").forEach((btn) => {
@@ -6613,8 +7266,12 @@
             if (disliked) {
               state.dislikedTracks.add(tid);
               state.wave.tracks = state.wave.tracks.filter((x) => x.id !== tid);
+              if (p.track && p.track.id === tid && !state.dislikedList.tracks.some((x) => x.id === tid)) {
+                state.dislikedList.tracks = [p.track, ...state.dislikedList.tracks];
+              }
             } else {
               state.dislikedTracks.delete(tid);
+              state.dislikedList.tracks = state.dislikedList.tracks.filter((x) => x.id !== tid);
             }
             document.querySelectorAll(`.track-row [data-act="dislike"][data-track-id="${tid}"]`).forEach((btn) => {
               btn.classList.toggle("active", disliked);
@@ -6635,8 +7292,27 @@
           }
           if (state.view === "stream" && state.streamTab === "wave") {
             renderMain();
-          } else if (state.view === "settings") {
+          } else if (state.view === "settings" || (state.view === "history" && state.historyTab === "disliked")) {
             renderMain();
+          }
+          break;
+        }
+
+        case "dislikedTracksLoaded":
+          state.dislikedList = { tracks: Array.isArray(p.tracks) ? p.tracks : [], loading: false };
+          if (p.dislikedCount !== undefined) state.dislikedCount = Number(p.dislikedCount);
+          if (state.view === "history" && state.historyTab === "disliked") renderMain();
+          break;
+
+        case "imagePaletteLoaded": {
+          const u = p.url || "";
+          if (u) {
+            pendingPaletteUrls.delete(u);
+            state.avatarPaletteCache.set(u, { c1: p.c1 || "", c2: p.c2 || p.c1 || "" });
+            const mainEl = document.getElementById("mainView");
+            if (mainEl && mainEl.dataset.ambientUrl === u) {
+              applyPageAmbientPalette(mainEl, p.c1 || "", p.c2 || p.c1 || "");
+            }
           }
           break;
         }
@@ -6644,10 +7320,11 @@
         case "dislikedCleared":
           state.dislikedTracks = new Set();
           state.dislikedCount = 0;
+          state.dislikedList = { tracks: [], loading: false };
           document.querySelectorAll('.track-row [data-act="dislike"], #btnPlayerDislike, #btnMiniDislike, #btnNowDislike').forEach((btn) => {
             btn.classList.remove("active");
           });
-          if (state.view === "settings") renderMain();
+          if (state.view === "settings" || (state.view === "history" && state.historyTab === "disliked")) renderMain();
           break;
 
         case "likedIdsSynced": {
@@ -7089,35 +7766,31 @@
         }
 
         case "likeUpdated": {
-          const liked = Boolean(p.liked);
-          updateAllTrackArrays(p.trackId, (tr) => {
-            tr.liked = liked;
-          });
-
-          if (liked) {
-            if (p.track && !state.likes.tracks.some((x) => x.id === p.trackId)) {
-              state.likes.tracks = [{ ...p.track, liked: true }, ...state.likes.tracks];
-            } else {
-              state.likes.tracks.forEach((tr) => {
-                if (tr.id === p.trackId) tr.liked = true;
-              });
-            }
-          } else {
-            state.likes.tracks = state.likes.tracks.filter((tItem) => tItem.id !== p.trackId);
+          const tid = Number(p.trackId || 0);
+          const seq = Number(p.seq || 0);
+          const pendingReq = state.likeRequests.get(tid);
+          if (pendingReq && seq > 0 && seq < pendingReq.seq) {
+            break;
           }
-
-          if (state.view === "likes") renderMain();
-          updateSidebarCounts();
-          state.tasteDirty = true;
-          clearLikePending(p.trackId);
-          renderPlayerBar();
-          syncLikeStateInDom(p.trackId, liked);
+          if (pendingReq) state.likeRequests.delete(tid);
+          clearLikePending(tid);
+          applyLocalLikeVisual(tid, Boolean(p.liked), p.track || null);
           break;
         }
 
-        case "likeFailed":
-          if (p.trackId) clearLikePending(p.trackId);
+        case "likeFailed": {
+          const tid = Number(p.trackId || 0);
+          const seq = Number(p.seq || 0);
+          if (tid > 0) {
+            clearLikePending(tid);
+            const pendingReq = state.likeRequests.get(tid);
+            if (pendingReq && (seq === 0 || seq >= pendingReq.seq)) {
+              state.likeRequests.delete(tid);
+              applyLocalLikeVisual(tid, pendingReq.rollbackLiked, null);
+            }
+          }
           break;
+        }
 
         case "dspUpdated":
           state.settings.boostPercent = p.boostPercent ?? state.settings.boostPercent;
@@ -7564,9 +8237,47 @@
   document.getElementById("dspBoostSlider").addEventListener("input", (e) => {
     const pct = Number(e.target.value);
     state.settings.boostPercent = pct;
+    const boostInput = document.getElementById("dspBoostInput");
+    if (boostInput) boostInput.value = String(pct);
     updateDspUi();
     send("setAudioDsp", { boostPercent: pct });
   });
+  const dspBoostInp = document.getElementById("dspBoostInput");
+  if (dspBoostInp) {
+    const commitBoostInput = (commitStrict) => {
+      const raw = String(dspBoostInp.value || "").trim();
+      if (!raw) {
+        if (!commitStrict) return;
+        const fallback = 100;
+        dspBoostInp.value = String(fallback);
+        state.settings.boostPercent = fallback;
+        updateDspUi();
+        send("setAudioDsp", { boostPercent: fallback });
+        return;
+      }
+      const parsed = Math.round(Number(raw));
+      if (!Number.isFinite(parsed)) {
+        if (commitStrict) dspBoostInp.value = String(state.settings.boostPercent ?? 100);
+        return;
+      }
+      const clamped = Math.max(0, Math.min(600, parsed));
+      if (commitStrict) dspBoostInp.value = String(clamped);
+      if (clamped !== state.settings.boostPercent) {
+        state.settings.boostPercent = clamped;
+        updateDspUi();
+        send("setAudioDsp", { boostPercent: clamped });
+      }
+    };
+    dspBoostInp.addEventListener("input", () => commitBoostInput(false));
+    dspBoostInp.addEventListener("change", () => commitBoostInput(true));
+    dspBoostInp.addEventListener("blur", () => commitBoostInput(true));
+    dspBoostInp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        commitBoostInput(true);
+        dspBoostInp.blur();
+      }
+    });
+  }
   document.getElementById("dspReverbSlider").addEventListener("input", (e) => {
     const rev = Number(e.target.value);
     state.settings.reverbPercent = rev;

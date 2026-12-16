@@ -154,7 +154,7 @@ private:
     void handleLoadComments(int64_t trackId, const std::string& nextHref);
     void handleSearch(const std::string& query, const std::string& category, const std::string& nextHref);
     void handleResolveUrl(const std::string& url);
-    void handleToggleLike(int64_t trackId, bool like);
+    void handleToggleLike(int64_t trackId, bool like, int64_t seq = 0);
     void handleFetchUserLikes(const std::string& target);
     void handlePasteCopiedLikes(
         const std::vector<int64_t>& rawTrackIds,
@@ -165,6 +165,7 @@ private:
     void handleToggleFollow(int64_t artistId, bool follow);
     void handleToggleRepost(int64_t trackId, bool repost);
     void handleDislikeTrack(int64_t trackId, bool disliked);
+    void handleLoadDislikedTracks();
     void handleClearDisliked();
     void handlePostComment(int64_t trackId, const std::string& body, int64_t timestampMs);
     void handleDeleteComment(int64_t trackId, int64_t commentId);
@@ -197,6 +198,7 @@ private:
     void handleUpdateSettings(const nlohmann::json& payload);
     void handleSetAudioDsp(const nlohmann::json& payload);
     void handleReportUiContext(const nlohmann::json& payload);
+    void handleLoadImagePalette(const std::string& url);
     void handleOpenLocalFiles(const std::vector<std::string>& filePaths, bool autoPlay);
 
     void executeBrowserWrite(
@@ -216,7 +218,7 @@ private:
     void emitNetworkStatus(const soundcloud::NetworkStatus& st);
     void emitQueueState();
     void emitAuthState();
-    void applyTrackLikedState(int64_t trackId, bool like);
+    void applyTrackLikedState(int64_t trackId, bool like, int64_t seq = 0);
     void applyTrackRepostedState(int64_t trackId, bool repost);
     void applyTrackOfflineState(int64_t trackId, bool offline);
     void emitToast(std::string_view level, std::string_view message, std::string_view actionUrl = {});
@@ -286,6 +288,9 @@ private:
 
     std::mutex startupFilesMutex_;
     std::vector<std::string> pendingStartupFiles_;
+
+    mutable std::mutex imagePaletteMutex_;
+    std::unordered_map<std::string, std::pair<std::string, std::string>> imagePaletteCache_;
 
     mutable std::mutex verifyMutex_;
     std::optional<PendingLikeVerification> pendingVerifyLike_;

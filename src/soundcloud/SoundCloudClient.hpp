@@ -79,6 +79,7 @@ struct TasteSourceConfig {
     bool useHistory = true;
     bool useStats = true;
     bool useMixes = true;
+    int64_t minPlayCount = 0;
 };
 
 class SoundCloudClient {
@@ -233,10 +234,11 @@ public:
     [[nodiscard]] std::vector<int64_t> followedArtistIdsSnapshot() const;
 
     [[nodiscard]] bool isTrackDisliked(int64_t trackId) const;
-    void setTrackDisliked(int64_t trackId, bool disliked);
+    void setTrackDisliked(int64_t trackId, bool disliked, const std::optional<core::Track>& track = std::nullopt);
     void clearDislikedTracks();
     [[nodiscard]] size_t dislikedTracksCount() const;
     [[nodiscard]] std::vector<int64_t> dislikedTrackIdsSnapshot() const;
+    [[nodiscard]] std::vector<core::Track> dislikedTracksSnapshot();
 
     [[nodiscard]] bool sendJsonRequest(
         const std::string& method,

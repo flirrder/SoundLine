@@ -131,6 +131,7 @@ target_link_libraries(Soundline PRIVATE
     gdi32
     comctl32
     comdlg32
+    windowscodecs
 )
 
 set_target_properties(Soundline PROPERTIES

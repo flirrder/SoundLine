@@ -187,6 +187,10 @@ AppSettings SettingsStore::load() const {
         if (!s.tasteUseLikes && !s.tasteUseHistory && !s.tasteUseStats && !s.tasteUseMixes) {
             s.tasteUseLikes = true;
         }
+        if (j.contains("waveMinPlays") && j["waveMinPlays"].is_number_integer()) {
+            const int mp = j["waveMinPlays"].get<int>();
+            s.waveMinPlays = std::clamp(mp, 0, 1000000);
+        }
         if (j.contains("windowWidth") && j["windowWidth"].is_number_integer()) {
             s.windowWidth = std::clamp(j["windowWidth"].get<int>(), 900, 3840);
         }
@@ -249,6 +253,7 @@ bool SettingsStore::save(const AppSettings& settings) const {
         {"tasteUseHistory", settings.tasteUseHistory},
         {"tasteUseStats", settings.tasteUseStats},
         {"tasteUseMixes", settings.tasteUseMixes},
+        {"waveMinPlays", settings.waveMinPlays},
         {"windowWidth", settings.windowWidth},
         {"windowHeight", settings.windowHeight},
     };

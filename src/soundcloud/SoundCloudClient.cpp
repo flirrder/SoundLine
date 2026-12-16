@@ -1233,6 +1233,7 @@ void SoundCloudClient::setTasteSourceConfig(const TasteSourceConfig& cfg) {
     if (!sanitized.useLikes && !sanitized.useHistory && !sanitized.useStats && !sanitized.useMixes) {
         sanitized.useLikes = true;
     }
+    sanitized.minPlayCount = std::max<int64_t>(0, sanitized.minPlayCount);
     std::scoped_lock lock(tasteConfigMutex_);
     tasteSourceConfig_ = sanitized;
 }
@@ -1428,6 +1429,16 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
     const TasteSourceConfig srcCfg = tasteSourceConfig();
     TasteProfileSnapshot taste = refreshTasteProfile(forceRefresh);
 
+    auto passesWaveTrack = [&](const core::Track& t) -> bool {
+        if (t.id <= 0 || !t.isPlayable() || excluded.contains(t.id)) {
+            return false;
+        }
+        if (srcCfg.minPlayCount > 0 && t.playbackCount < srcCfg.minPlayCount) {
+            return false;
+        }
+        return true;
+    };
+
     std::vector<int64_t> seeds;
     std::unordered_set<int64_t> seenSeeds;
     std::vector<core::Track> bonusCandidates;
@@ -1523,15 +1534,16 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
             std::shuffle(uniqueArtists.begin() + 1, uniqueArtists.end(), rng);
         }
         const size_t artistTake = std::min<size_t>(uniqueArtists.size(), 3);
+        const int artistLimit = (srcCfg.minPlayCount > 0) ? 30 : 15;
         for (size_t i = 0; i < artistTake; ++i) {
-            const auto aResp = apiGet("/users/" + std::to_string(uniqueArtists[i]) + "/tracks?limit=15");
+            const auto aResp = apiGet("/users/" + std::to_string(uniqueArtists[i]) + "/tracks?limit=" + std::to_string(artistLimit));
             if (!aResp.ok()) continue;
             try {
                 auto aFc = core::parseCollectionJson(nlohmann::json::parse(aResp.body), "track");
                 std::shuffle(aFc.tracks.begin(), aFc.tracks.end(), rng);
                 std::vector<core::Track> artBucket;
                 for (auto& t : aFc.tracks) {
-                    if (t.id > 0 && t.isPlayable() && !excluded.contains(t.id)) {
+                    if (passesWaveTrack(t)) {
                         artBucket.push_back(std::move(t));
                     }
                 }
@@ -1547,15 +1559,24 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
     // 4) Targeted taste genre discovery search when genre preference is known
     if (!batch.tasteGenres.empty()) {
         const size_t gIdx = static_cast<size_t>(rng() % batch.tasteGenres.size());
+        const int gLimit = (srcCfg.minPlayCount > 0) ? 35 : 25;
         const int offset = forceRefresh ? static_cast<int>((rng() % 3) * 15) : 0;
         const auto gResp = apiGet(
             "/search/tracks?q=" + HttpClient::urlEncode(batch.tasteGenres[gIdx]) +
-            "&limit=25&offset=" + std::to_string(offset));
+            "&limit=" + std::to_string(gLimit) + "&offset=" + std::to_string(offset));
         if (gResp.ok()) {
             try {
                 auto gFc = core::parseCollectionJson(nlohmann::json::parse(gResp.body), "track");
                 std::shuffle(gFc.tracks.begin(), gFc.tracks.end(), rng);
-                buckets.push_back(std::move(gFc.tracks));
+                std::vector<core::Track> genreBucket;
+                for (auto& t : gFc.tracks) {
+                    if (passesWaveTrack(t)) {
+                        genreBucket.push_back(std::move(t));
+                    }
+                }
+                if (!genreBucket.empty()) {
+                    buckets.push_back(std::move(genreBucket));
+                }
             } catch (...) {
             }
         }
@@ -1582,7 +1603,7 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
                         addSeed(mixTracks[i].id);
                     }
                     for (auto& mt : mixTracks) {
-                        if (mt.id > 0 && mt.isPlayable() && !excluded.contains(mt.id)) {
+                        if (passesWaveTrack(mt)) {
                             bonusCandidates.push_back(std::move(mt));
                         }
                     }
@@ -1597,7 +1618,7 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
                 addSeed(chartPool[i].id);
             }
             for (auto& ct : chartPool) {
-                if (ct.id > 0 && ct.isPlayable() && !excluded.contains(ct.id)) {
+                if (passesWaveTrack(ct)) {
                     bonusCandidates.push_back(std::move(ct));
                 }
             }
@@ -1611,7 +1632,7 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
         if (!subFeed.tracks.empty()) {
             std::shuffle(subFeed.tracks.begin(), subFeed.tracks.end(), rng);
             for (size_t i = 0; i < subFeed.tracks.size() && i < 8; ++i) {
-                if (subFeed.tracks[i].isPlayable() && !excluded.contains(subFeed.tracks[i].id)) {
+                if (passesWaveTrack(subFeed.tracks[i])) {
                     bonusCandidates.push_back(std::move(subFeed.tracks[i]));
                 }
             }
@@ -1655,9 +1676,18 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
         std::string relErr;
         auto rel = fetchRelatedTracks(sid, &relErr);
         if (!rel.empty()) {
-            std::shuffle(rel.begin(), rel.end(), rng);
-            prioritizeTasteBucket(rel);
-            buckets.push_back(std::move(rel));
+            std::vector<core::Track> filteredRel;
+            filteredRel.reserve(rel.size());
+            for (auto& t : rel) {
+                if (passesWaveTrack(t)) {
+                    filteredRel.push_back(std::move(t));
+                }
+            }
+            if (!filteredRel.empty()) {
+                std::shuffle(filteredRel.begin(), filteredRel.end(), rng);
+                prioritizeTasteBucket(filteredRel);
+                buckets.push_back(std::move(filteredRel));
+            }
         } else if (!relErr.empty()) {
             lastErr = std::move(relErr);
         }
@@ -1673,9 +1703,28 @@ WaveBatch SoundCloudClient::fetchWaveBatch(
     constexpr size_t kBatchTarget = 25;
     interleaveDiverseTracks(buckets, pickedIds, kBatchTarget, batch.tracks, 2);
 
+    if (batch.tracks.size() < 8 && srcCfg.minPlayCount > 0) {
+        const auto discoverFallback = fetchDiscover(false);
+        std::vector<core::Track> extraPool = discoverFallback.chartTracks;
+        std::shuffle(extraPool.begin(), extraPool.end(), rng);
+        std::vector<core::Track> filteredExtra;
+        for (auto& t : extraPool) {
+            if (passesWaveTrack(t)) {
+                filteredExtra.push_back(std::move(t));
+            }
+        }
+        if (!filteredExtra.empty()) {
+            std::vector<std::vector<core::Track>> extraBuckets{std::move(filteredExtra)};
+            interleaveDiverseTracks(extraBuckets, pickedIds, kBatchTarget, batch.tracks, 2);
+        }
+    }
+
     if (batch.tracks.empty() && !lastErr.empty()) {
         batch.error = lastErr;
         if (outError) *outError = lastErr;
+    } else if (batch.tracks.empty() && srcCfg.minPlayCount > 0) {
+        batch.error = "No tracks match the minimum plays filter";
+        if (outError) *outError = batch.error;
     } else {
         applyLikedFlags(batch.tracks);
         cacheTracks(batch.tracks);
@@ -2676,8 +2725,14 @@ bool SoundCloudClient::isTrackDisliked(int64_t trackId) const {
     return std::find(ids.begin(), ids.end(), trackId) != ids.end();
 }
 
-void SoundCloudClient::setTrackDisliked(int64_t trackId, bool disliked) {
-    sessionStore_.setTrackDisliked(trackId, disliked);
+void SoundCloudClient::setTrackDisliked(int64_t trackId, bool disliked, const std::optional<core::Track>& track) {
+    std::optional<core::Track> meta = track;
+    if (disliked && (!meta || meta->title.empty())) {
+        if (auto cached = getCachedTrack(trackId)) {
+            meta = std::move(cached);
+        }
+    }
+    sessionStore_.setTrackDisliked(trackId, disliked, meta);
 }
 
 void SoundCloudClient::clearDislikedTracks() {
@@ -2690,6 +2745,54 @@ size_t SoundCloudClient::dislikedTracksCount() const {
 
 std::vector<int64_t> SoundCloudClient::dislikedTrackIdsSnapshot() const {
     return sessionStore_.loadDislikedTrackIds();
+}
+
+std::vector<core::Track> SoundCloudClient::dislikedTracksSnapshot() {
+    auto tracks = sessionStore_.loadDislikedTracks();
+    std::vector<int64_t> missingIds;
+    std::vector<core::Track> newlyResolved;
+
+    for (auto& tr : tracks) {
+        if (tr.id > 0 && tr.title.empty()) {
+            if (auto cached = getCachedTrack(tr.id)) {
+                tr = *cached;
+                newlyResolved.push_back(tr);
+            } else if (missingIds.size() < 50) {
+                missingIds.push_back(tr.id);
+            }
+        }
+    }
+
+    if (!missingIds.empty() && hasAuthToken()) {
+        const auto hydrated = hydrateTrackIds(missingIds);
+        std::unordered_map<int64_t, core::Track> byId;
+        for (const auto& ht : hydrated) {
+            if (ht.id > 0) {
+                byId[ht.id] = ht;
+                newlyResolved.push_back(ht);
+            }
+        }
+        for (auto& tr : tracks) {
+            if (tr.title.empty()) {
+                if (const auto it = byId.find(tr.id); it != byId.end()) {
+                    tr = it->second;
+                }
+            }
+        }
+    }
+
+    if (!newlyResolved.empty()) {
+        sessionStore_.saveDislikedTracksMetadata(newlyResolved);
+        cacheTracks(newlyResolved);
+    }
+
+    for (auto& tr : tracks) {
+        if (tr.title.empty()) {
+            tr.title = "Track #" + std::to_string(tr.id);
+        }
+    }
+    applyLikedFlags(tracks);
+    return tracks;
 }
 
 void SoundCloudClient::applyLikedFlags(std::vector<core::Track>& tracks) const {
