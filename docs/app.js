@@ -1,440 +1,229 @@
 (() => {
-  const I18N = {
-    ru: {
-      pageTitle: "Soundline — Нативный аудиоплеер SoundCloud для Windows и Android",
-      skipToMain: "Перейти к содержимому",
-      primaryNav: "Основная навигация",
-      langGroupLabel: "Язык страницы",
-      navEngine: "Звук и DSP",
-      navFeatures: "Возможности",
-      navDownload: "Скачать",
-      headerDownload: "Скачать .exe",
-      heroTitle: "Нативный плеер SoundCloud для Windows и Android",
-      heroSub: "Десктоп на C++20 с прямым выводом WASAPI и мобильное приложение на Kotlin + Media3. 10-полосный эквалайзер, локальные файлы и встроенный DoH + SNI прокси без рекламы.",
-      heroDownloadBtn: "Скачать для Windows",
-      heroAndroidBtn: "Android APK",
-      betaBadge: "Бета",
-      specPlatformLabel: "Платформы",
-      specPlatformVal: "Windows 10/11 · Android 8+ (Бета)",
-      specSizeLabel: "Сборки",
-      specStackLabel: "Движок",
-      specLicenseLabel: "Лицензия",
-      previewWindowAria: "Предпросмотр интерфейса Soundline",
-      previewSearch: "Поиск треков и миксов",
-      previewNavHome: "Главная",
-      previewNavDrops: "Дропы и миксы",
-      previewNavMixLab: "Подбор микса",
-      previewNavWave: "Моя волна",
-      previewNavLikes: "Лайки",
-      previewNavPlaylists: "Плейлисты",
-      previewNavLocal: "Локальные файлы",
-      previewWaveTitle: "Моя волна",
-      previewWaveSub: "По вкусу: лайки, история и статистика",
-      themePickerLabel: "Тема интерфейса",
-      engineTitle: "Звуковой тракт и DSP",
-      engineSub: "Собственный аудиоконвейер на C++20 без браузерных аудиокостылей: от потокового декодера до WASAPI.",
-      pipelineAria: "Цепочка обработки звука",
-      eqPresetsHeading: "Профили 10-полосного эквалайзера",
-      dspBoostLabel: "Усиление",
-      dspReverbLabel: "Реверберация",
-      dspCrossfadeLabel: "Кроссфейд",
-      dspSpectrumLabel: "Спектр",
-      noteWasapiTitle: "Переключение устройств на лету",
-      noteWasapiDesc: "Прямой вывод через miniaudio WASAPI позволяет менять наушники, ЦАП или динамики без остановки текущего трека и перезапуска приложения.",
-      noteLocalTitle: "Локальные аудиофайлы",
-      noteLocalDesc: "Открывайте MP3, FLAC, WAV, M4A, AAC, OGG, Opus и WMA напрямую или через контекстное меню Windows «Открыть с помощью Soundline».",
-      noteTempoTitle: "Скорость с сохранением тона",
-      noteTempoDesc: "Регулируйте темп от 0.50x до 1.50x в реальном времени через WSOLA без искажения тональности или переключайтесь в режим вариспида.",
-      featuresTitle: "Сделано для ежедневного прослушивания",
-      featuresSub: "Полный доступ к каталогу SoundCloud, локальные коллекции, обход сетевых ограничений и интеграция с Windows.",
-      featScTitle: "Моя волна, Mix Lab и каталог SoundCloud",
-      featScDesc: "Персональный поток «Моя волна» настраивается по источникам вкуса (лайки, история, статистика, свои миксы), а Mix Lab собирает подборки по выбранным референсам. Доступны Daily Drops, поиск, репосты, закреплённые плейлисты, комментарии с таймкодами и перенос лайков из профиля другого пользователя.",
-      featProxyTitle: "Встроенный DoH и Anti-DPI SNI прокси",
-      featProxyDesc: "Локальный прокси RuBypassProxy резолвит домены через DNS-over-HTTPS (8.8.8.8 / 1.1.1.1) и фрагментирует TLS ClientHello SNI. Режимы Auto, Bypass, Direct и CustomProxy позволяют слушать без сторонних VPN-клиентов.",
-      featWinTitle: "Windows SMTC и горячие клавиши",
-      featWinDesc: "Системный медиавиджет Windows, сворачивание в трей, компактный мини-плеер и свои глобальные комбинации поверх любых окон и игр.",
-      keycapsAria: "Примеры комбинаций клавиш",
-      keycapLike: "Лайк",
-      keycapMini: "Мини-режим",
-      featDiscordTitle: "Гибкий Discord Rich Presence",
-      featDiscordDesc: "Выбор заголовка статуса (приложение, артист или трек), шаблоны текста {track}, {artist}, {context}, управление обложкой, таймером и своим Application ID.",
-      featCustomTitle: "Темы, шрифты, офлайн и статистика",
-      featCustomDesc: "7 тем и 5 стилей иконок, выбор системного шрифта, офлайн-кэш с экспортом в Музыка\\Soundline, а также статистика прослушиваний за день, неделю, месяц и всё время.",
-      downloadTitle: "Установка и сборка",
-      downloadSub: "Готовые автономные сборки для Windows (.exe) и Android (.apk · Бета) без лишних зависимостей.",
-      dlBinTitle: "Версия для Windows",
-      reqOs: "Windows 10 или Windows 11 (x64)",
-      reqWv2: "Microsoft Edge WebView2 Runtime (предустановлен в Windows)",
-      reqPrivacy: "Токены сессии, история и кэш хранятся только локально в %APPDATA%\\Soundline",
-      dlBinBtn: "Скачать Soundline.exe",
-      dlCiBtn: "Сборки GitHub Actions",
-      dlMobileTitle: "Мобильная версия (Android)",
-      dlMobileMeta: "v0.1.0 Бета · Android 8.0+ (API 26+) · 2.7 MB",
-      dlMobileBetaNote: "Ранняя бета-версия: весь основной функционал перенесён на Kotlin, Jetpack Compose и Media3 ExoPlayer, но возможны мелкие шероховатости на отдельных устройствах.",
-      reqMobileDsp: "10-полосный эквалайзер, усиление 0–600%, Freeverb, WSOLA / вариспид и 24-полосный спектр",
-      reqMobileNet: "OkHttp с DoH (1.1.1.1 / 8.8.8.8) и фрагментацией TLS ClientHello SNI в режиме Anti-DPI",
-      reqMobileUi: "Все 7 тем оформления, Моя волна, Mix Lab, офлайн-кэш, локальные файлы и шторка MediaSession",
-      dlMobileBtn: "Скачать Soundline.apk",
-      dlMobileDocsBtn: "Подробнее (mobile/)",
-      buildTitle: "Сборка из исходников",
-      buildMeta: "Windows: Visual Studio 2022+ (C++20) · CMake 3.24+ | Android: Android Studio / Gradle 8.12",
-      copyBtn: "Копировать",
-      copiedBtn: "Скопировано",
-      copiedStatus: "Команды сборки скопированы в буфер обмена",
-      buildDepsNote: "Зависимости для Windows (nlohmann_json, miniaudio, WebView2 SDK) и Android (Compose, Media3, OkHttp, Coil) загружаются автоматически при сборке.",
-      footerDocs: "Документация",
-      footerIssues: "Сообщить об ошибке",
-      footerDisclaimer: "Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud.",
-    },
-    en: {
-      pageTitle: "Soundline — Native SoundCloud Player for Windows and Android",
-      skipToMain: "Skip to main content",
-      primaryNav: "Primary navigation",
-      langGroupLabel: "Page language",
-      navEngine: "Audio & DSP",
-      navFeatures: "Features",
-      navDownload: "Download",
-      headerDownload: "Download .exe",
-      heroTitle: "Native SoundCloud player for Windows and Android",
-      heroSub: "Desktop app in C++20 with direct WASAPI output and Android app in Kotlin + Media3. 10-band equalizer, local audio playback, and a built-in DoH + SNI proxy with zero ads.",
-      heroDownloadBtn: "Download for Windows",
-      heroAndroidBtn: "Android APK",
-      betaBadge: "Beta",
-      specPlatformLabel: "Platforms",
-      specPlatformVal: "Windows 10/11 · Android 8+ (Beta)",
-      specSizeLabel: "Binaries",
-      specStackLabel: "Engine",
-      specLicenseLabel: "License",
-      previewWindowAria: "Soundline interface preview",
-      previewSearch: "Search tracks and mixes",
-      previewNavHome: "Home",
-      previewNavDrops: "Drops & Mixes",
-      previewNavMixLab: "Mix Lab",
-      previewNavWave: "My Wave",
-      previewNavLikes: "Likes",
-      previewNavPlaylists: "Playlists",
-      previewNavLocal: "Local files",
-      previewWaveTitle: "My Wave",
-      previewWaveSub: "Taste profile: likes, history, and stats",
-      themePickerLabel: "Interface theme",
-      engineTitle: "Audio engine and DSP chain",
-      engineSub: "Custom C++20 signal pipeline without browser audio overhead: from stream decoder straight to WASAPI.",
-      pipelineAria: "Audio processing chain",
-      eqPresetsHeading: "10-band equalizer presets",
-      dspBoostLabel: "Gain boost",
-      dspReverbLabel: "Reverb",
-      dspCrossfadeLabel: "Crossfade",
-      dspSpectrumLabel: "Spectrum",
-      noteWasapiTitle: "Hot-swap audio devices",
-      noteWasapiDesc: "Direct miniaudio WASAPI output switches seamlessly across headphones, external DACs, and speakers without stopping the current track.",
-      noteLocalTitle: "Local audio files",
-      noteLocalDesc: "Open MP3, FLAC, WAV, M4A, AAC, OGG, Opus, and WMA files directly or via Windows \"Open with Soundline\" right-click menu.",
-      noteTempoTitle: "Pitch-preserving tempo",
-      noteTempoDesc: "Adjust playback speed from 0.50x to 1.50x in real time using WSOLA pitch preservation or switch to anti-aliased varispeed.",
-      featuresTitle: "Built for daily listening",
-      featuresSub: "Full SoundCloud catalog access, local collections, network bypass, and native Windows integration.",
-      featScTitle: "My Wave, Mix Lab, and SoundCloud catalog",
-      featScDesc: "Personalize My Wave using selectable taste sources (likes, history, stats, custom mixes) or build seed-based playlists in Mix Lab. Includes Daily Drops, search, reposts, pinned playlists, timestamped comments, and copying likes from another user.",
-      featProxyTitle: "Built-in DoH and Anti-DPI SNI proxy",
-      featProxyDesc: "The local RuBypassProxy resolves hosts via DNS-over-HTTPS (8.8.8.8 / 1.1.1.1) and splits TLS ClientHello SNI packets. Auto, Bypass, Direct, and CustomProxy modes work without external VPN tools.",
-      featWinTitle: "Windows SMTC and global hotkeys",
-      featWinDesc: "Native Windows media controls, minimize-to-tray, compact mini-player mode, and customizable global shortcuts over any app or game.",
-      keycapsAria: "Sample keyboard shortcuts",
-      keycapLike: "Like track",
-      keycapMini: "Mini mode",
-      featDiscordTitle: "Flexible Discord Rich Presence",
-      featDiscordDesc: "Choose the card header mode (app, artist, or track), custom templates ({track}, {artist}, {context}), artwork/timer/button toggles, and custom Application ID.",
-      featCustomTitle: "Themes, fonts, offline cache, and stats",
-      featCustomDesc: "7 themes, 5 icon styles, custom system font selection, offline track caching with Music\\Soundline export, and listening stats across day, week, month, and all time.",
-      downloadTitle: "Download and build",
-      downloadSub: "Standalone prebuilt packages for Windows (.exe) and Android (.apk · Beta) with no extra installers.",
-      dlBinTitle: "Windows Desktop",
-      reqOs: "Windows 10 or Windows 11 (x64)",
-      reqWv2: "Microsoft Edge WebView2 Runtime (preinstalled on Windows)",
-      reqPrivacy: "Session tokens, history, and cache stay strictly local in %APPDATA%\\Soundline",
-      dlBinBtn: "Download Soundline.exe",
-      dlCiBtn: "GitHub Actions builds",
-      dlMobileTitle: "Mobile Version (Android)",
-      dlMobileMeta: "v0.1.0 Beta · Android 8.0+ (API 26+) · 2.7 MB",
-      dlMobileBetaNote: "Early beta release: the core desktop experience is ported to Kotlin, Jetpack Compose, and Media3 ExoPlayer, though minor rough edges may remain on some devices.",
-      reqMobileDsp: "10-band EQ, 0–600% gain boost, Freeverb reverb, WSOLA / varispeed, and 24-band spectrum",
-      reqMobileNet: "OkHttp with DoH (1.1.1.1 / 8.8.8.8) and TLS ClientHello SNI splitting in Anti-DPI mode",
-      reqMobileUi: "All 7 themes, My Wave, Mix Lab, offline cache, local files, and MediaSession controls",
-      dlMobileBtn: "Download Soundline.apk",
-      dlMobileDocsBtn: "Details (mobile/)",
-      buildTitle: "Build from source",
-      buildMeta: "Windows: Visual Studio 2022+ (C++20) · CMake 3.24+ | Android: Android Studio / Gradle 8.12",
-      copyBtn: "Copy",
-      copiedBtn: "Copied",
-      copiedStatus: "Build commands copied to clipboard",
-      buildDepsNote: "Windows dependencies (nlohmann_json, miniaudio, WebView2 SDK) and Android dependencies (Compose, Media3, OkHttp, Coil) are fetched automatically during build.",
-      footerDocs: "Documentation",
-      footerIssues: "Report an issue",
-      footerDisclaimer: "Soundline is an unofficial SoundCloud client. All audio streams and metadata are loaded directly from SoundCloud servers.",
-    },
+  "use strict";
+
+  /* Russian is the source text in index.html; this table holds the English. */
+  const EN = {
+    skip: "Skip to content",
+    navAria: "Sections", navDemo: "Try it", navSound: "Sound", navFeatures: "Features", navAndroid: "Android", navFaq: "FAQ", langAria: "Language", navDownload: "Download",
+    heroTitle: "SoundCloud without ads. One file, 2.6&nbsp;MB.",
+    heroLead: "Soundline is a real C++20 application, not a wrapper around a website. Its own audio path, an equalizer, built-in block bypass and no Electron.",
+    ctaWin: "Download for Windows", ctaAndroid: "Android beta",
+    heroFine: "Windows 10 and 11, x64. Free, MIT license.",
+    stageNote: "<b>This is not a screenshot.</b> The app's own interface runs right here. Press play, open the equalizer with the button at the bottom right, switch the theme.",
+    stageNoteM: "This is how the app's interface looks. Open the site on a computer to click around, play sound and switch themes live.",
+    themesAria: "Theme", demoTitle: "Soundline interface",
+    stageFoot: "Tracks in the demo are made up, and the music comes from a small synthesizer in your browser. In the real app the sound comes from your SoundCloud.",
+    proof1: "<b>Nothing to install.</b> The whole interface is baked into one .exe. Run it and listen.",
+    proof2: "<b>No ads.</b> The player shows no ad inserts and doesn't drag a browser engine along.",
+    proof3: "<b>Your data stays with you.</b> The token, history and cache live in your Windows profile and go nowhere.",
+    soundTitle: "Sound runs through its own audio path, not an audio tag",
+    soundLead: "Every track passes four stages on separate threads. That's why the interface never stalls and you can swap headphones on the fly.",
+    pipe1: "Reads MP3, HLS (MP3 and AAC) and local files: mp3, wav, flac, m4a, aac, ogg, opus, wma.",
+    pipe2: "Changes speed from 0.50x to 1.50x. Pitch either stays put or moves with the speed, like on a record.",
+    pipe3: "Gain up to 600%, a 10-band equalizer from 31.25 Hz to 16 kHz, reverb, loudness normalization and a 64-band spectrum.",
+    pipe4: "Outputs through WASAPI, switches devices without stopping the track and blends tracks for up to 8 seconds.",
+    dspCap: "The sound panel in the app: presets, ten bands, speed, reverb and crossfade.",
+    spGain: "Gain", spEq: "Equalizer", spEqV: "10 bands", spTempo: "Speed", spXf: "Crossfade", spXfV: "0–8 s", spSpec: "Spectrum", spSpecV: "64 bands",
+    featTitle: "Everything you need for daily listening",
+    f1Title: "My Wave picks music to your taste",
+    f1Text: "The endless stream is built from your likes, history, stats and mixes. Switch any source off and hide tracks you don't like.",
+    f1Text2: "In Mix Lab you pick reference tracks and get a ready mix. Mixes are saved and the build history stays.",
+    f1a: "Search tracks, playlists, albums and artists", f1b: "Likes, reposts, follows, pinned playlists", f1c: "Comments tied to a moment in the track", f1d: "Copy another person's public likes",
+    f2Title: "Block bypass is built into the app",
+    f2Text: "Soundline starts a local proxy. It looks up addresses over DNS-over-HTTPS and splits the TLS handshake so your provider's filters don't see the site name.",
+    f2Text2: "No VPN needed. Results depend on your provider, so there are four modes: auto, bypass, direct and your own proxy.",
+    routeAria: "Route diagram", routeT: "Request route: Soundline, local proxy, DoH, SoundCloud", rLocal: "Local", rProxy: "proxy", rSni: "SNI in pieces", rDns: "addresses",
+    f3Title: "Lives in Windows like a native app",
+    f3Text: "System playback widget, media keys, a tray icon and a mini player you can keep on top. Shortcuts work even in games, and you can change them.",
+    kPlay: "Play and pause", kNext: "Next track", kLike: "Like", kMini: "Mini mode",
+    f3Text2: "Discord Rich Presence shows what you're listening to. The title and status text use templates you can edit.",
+    f4Title: "Your library, offline and stats",
+    f4Text: "Save tracks to the offline cache and export them to the Music\\Soundline folder. Listening stats are counted for a day, a week, a month and all time.",
+    f4Text2: "Seven themes, five icon sets and any system font. You can try the themes in the demo above.",
+    andTitle: "And in your pocket too. Android beta",
+    andLead: "A separate native app on Kotlin, Jetpack Compose and Media3 ExoPlayer. The same sound toolkit and the same block bypass.",
+    andBtn: "Download Soundline.apk", andFine: "Android 8.0 and newer, 2.7 MB. Beta: some devices may have rough edges.",
+    a1: "10-band equalizer, gain up to 600%, reverb, a 24-band spectrum", a2: "Speed with pitch preservation and a varispeed mode", a3: "DNS-over-HTTPS and SNI splitting built into the network layer", a4: "My Wave, Mix Lab, offline cache, local files, notification controls", a5: "All 7 themes",
+    dlTitle: "Download Soundline", dlLead: "One file, no installer. Version 0.1.0.",
+    dlWin: "Windows", dlWinMeta: "Soundline.exe, 2.6 MB, x64",
+    dlReq1: "Windows 10 or 11", dlReq2: "Microsoft Edge WebView2 Runtime. Modern Windows already has it.", dlReq3: "The token, history and cache live in %APPDATA%\\Soundline",
+    dlWinBtn: "Download Soundline.exe", dlAndMeta: "Soundline.apk, 2.7 MB, beta", dlAndReq1: "Android 8.0 and newer", dlAndReq2: "Allow installs from unknown sources for your browser or file manager", dlAndBtn: "Download Soundline.apk",
+    buildTitle: "Build from source", buildAria: "Build platform", copy: "Copy", copied: "Copied",
+    buildNote: "You need Visual Studio 2022 (C++20) and CMake 3.24 or newer. Dependencies download during the build.",
+    faqTitle: "Questions",
+    q1: "Is this the official SoundCloud app?", a1x: "No. Soundline is an independent open-source client. Tracks and data load straight from SoundCloud's servers.",
+    q2: "Why is the file so small?", a2x: "There's no Electron or Node.js inside. Audio, networking and logic are C++, and the interface is drawn by the system Edge WebView2 that Windows already has.",
+    q3: "How do I sign in?", a3x: "Through the built-in SoundCloud sign-in window or with an oauth token. The app checks the token's expiry itself.",
+    q4: "Where is my data stored?", a4x: "Only on your computer: settings, history, cache and session live in %APPDATA%\\Soundline. Nothing is in the repository or on a server.",
+    q5: "Will the bypass definitely work?", a5x: "We can't promise it. Providers block in different ways. That's why there are auto, bypass, direct and own-proxy modes, and a network check in settings.",
+    q6: "Where do I report bugs?", a6x: "The issues page on GitHub",
+    footLic: "MIT license, 2026, flirrder. Soundline is an unofficial SoundCloud client.", footAria: "Links", footDocs: "Documentation", footCi: "Builds", footIssues: "Report a bug",
+  };
+  const ALT = {
+    ru: { imgDsp: "Панель эквалайзера Soundline", imgWave: "Экран «Моя волна»", imgMini: "Мини-плеер Soundline", imgLikes: "Раздел «Лайки»", frameStatic: "Интерфейс Soundline: экран «Моя волна»" },
+    en: { imgDsp: "Soundline equalizer panel", imgWave: "My Wave screen", imgMini: "Soundline mini player", imgLikes: "Likes screen", frameStatic: "Soundline interface: My Wave screen" },
+  };
+  const TITLE = { ru: document.title, en: "Soundline: SoundCloud player without ads for Windows and Android" };
+  const THEMES = [
+    ["studio-warm", "#ff5500", "rounded", "Тёплая студия", "Studio Warm"],
+    ["obsidian", "#ff6b35", "sharp", "Графит", "Obsidian"],
+    ["midnight-ink", "#38bdf8", "duotone", "Ночные чернила", "Midnight Ink"],
+    ["forest-tape", "#4ade80", "minimal", "Плёночный мох", "Tape Moss"],
+    ["daylight", "#f2ece2", "solid", "Дневная бумага", "Daylight"],
+    ["rose-pink", "#f472b6", "duotone", "Розовая", "Rose Pink"],
+    ["monochrome", "#ffffff", "sharp", "Чёрно-белая", "Monochrome"],
+  ];
+  const BUILD = {
+    win: "git clone https://github.com/flirrder/SoundLine.git\ncd SoundLine\ncmake -S . -B build -A x64\ncmake --build build --config Release -j\nctest --test-dir build -C Release --output-on-failure",
+    android: "git clone https://github.com/flirrder/SoundLine.git\ncd SoundLine/mobile\ngradle assembleRelease",
   };
 
-  // Exact band frequencies and preset values from src/audio/AudioDsp.hpp & AudioDsp.cpp
-  const EQ_FREQS = ["31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
-  const EQ_PRESETS = {
-    default: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-    bass: [7.5, 8.5, 4.5, 1.0, 0.0, 0.0, 0.0, 0.5, 1.0, 1.5],
-    voice: [-6.0, -4.0, -1.5, 0.5, 1.5, 3.0, 5.5, 4.0, 2.5, 1.5],
-    club: [5.5, 7.5, 4.0, 0.0, -1.0, 0.0, 1.5, 3.0, 4.0, 4.0],
-  };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const ru = new Map();
+  $$("[data-i18n]").forEach((el) => ru.set(el, el.innerHTML));
+  const ruAttr = new Map();
+  $$("[data-i18n-aria],[data-i18n-title]").forEach((el) => ruAttr.set(el, { aria: el.getAttribute("aria-label"), title: el.getAttribute("title") }));
 
-  const PREVIEW_TRACKS = [
-    { title: "Late Night Tape Drift", artist: "Kaito Takahashi", dur: "03:42", playedRatio: 0.37 },
-    { title: "Analog Rain Session", artist: "Nora Lindqvist", dur: "04:18", playedRatio: 0.54 },
-    { title: "Substation Echoes", artist: "Marek Kowalski", dur: "02:56", playedRatio: 0.28 },
-    { title: "Amber Console (Dub)", artist: "Sora & Field", dur: "05:11", playedRatio: 0.68 },
-  ];
+  let lang = "ru", theme = "studio-warm", build = "win";
+  const frame = $("#demoFrame");
+  const wide = () => window.matchMedia("(min-width: 1001px)").matches;
+  const toDemo = (event, payload) => { if (frame.contentWindow) frame.contentWindow.postMessage({ slDemo: true, event, payload }, "*"); };
 
-  const WAVE_HEIGHTS = [
-    24, 38, 52, 44, 70, 86, 62, 48, 76, 92, 68, 40, 58, 82, 74, 50,
-    36, 64, 88, 96, 72, 46, 60, 78, 54, 42, 66, 84, 58, 34, 48, 72,
-    60, 40, 28, 50,
-  ];
-
-  let currentLang = "ru";
-
-  function applyLanguage(lang) {
-    currentLang = lang === "en" ? "en" : "ru";
-    const dict = I18N[currentLang];
-    document.documentElement.lang = currentLang;
-    document.title = dict.pageTitle;
-
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.dataset.i18n;
-      if (key && dict[key] !== undefined) {
-        el.textContent = dict[key];
-      }
+  /* ---------- language ---------- */
+  function setLang(next, persist) {
+    lang = next;
+    document.documentElement.lang = next;
+    document.title = TITLE[next];
+    $$("[data-i18n]").forEach((el) => {
+      const k = el.dataset.i18n;
+      el.innerHTML = next === "en" && EN[k] !== undefined ? EN[k] : ru.get(el);
     });
-
-    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-      const key = el.dataset.i18nAria;
-      if (key && dict[key] !== undefined) {
-        el.setAttribute("aria-label", dict[key]);
-      }
+    $$("[data-i18n-aria],[data-i18n-title]").forEach((el) => {
+      const o = ruAttr.get(el);
+      const ka = el.dataset.i18nAria, kt = el.dataset.i18nTitle;
+      if (ka) el.setAttribute("aria-label", next === "en" && EN[ka] ? EN[ka] : o.aria);
+      if (kt) el.setAttribute("title", next === "en" && EN[kt] ? EN[kt] : o.title);
     });
+    Object.entries(ALT[next]).forEach(([id, alt]) => { const el = document.getElementById(id); if (el) el.alt = alt; });
+    ["Dsp", "Wave", "Likes"].forEach((n) => { const el = $("#img" + n); if (el) el.src = `assets/shots/${n.toLowerCase()}-${next}.webp`; });
+    $("#imgMini").src = `assets/shots/mini-${next}.webp`;
+    $("#frameStatic").src = `assets/shots/wave-${next}.webp`;
+    $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === next)));
+    renderThemes();
+    toDemo("settingsUpdated", { language: next });
+    try { if (persist) localStorage.setItem("sl-lang", next); } catch (_) {}
+  }
 
-    document.getElementById("btnLangRu").setAttribute("aria-pressed", String(currentLang === "ru"));
-    document.getElementById("btnLangEn").setAttribute("aria-pressed", String(currentLang === "en"));
+  /* ---------- live demo ---------- */
+  function fit() {
+    const f = $("#frame");
+    f.style.setProperty("--s", (f.clientWidth / 1280).toFixed(4));
+  }
+  function loadDemo() {
+    if (!wide() || frame.getAttribute("src")) return;
+    frame.src = `demo/index.html?lang=${lang}`;
+  }
+  function renderThemes() {
+    const box = $("#themes");
+    box.innerHTML = "";
+    THEMES.forEach(([id, c, , nameRu, nameEn]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "theme";
+      b.setAttribute("aria-pressed", String(id === theme));
+      b.innerHTML = `<i style="--c:${c}"></i>${lang === "en" ? nameEn : nameRu}`;
+      b.addEventListener("click", () => {
+        theme = id;
+        toDemo("settingsUpdated", { theme: id, iconPack: THEMES.find((t) => t[0] === id)[2] });
+        $$(".theme", box).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      });
+      box.appendChild(b);
+    });
+  }
 
-    const docsLink = document.querySelector(".footer-links a[data-i18n='footerDocs']");
-    if (docsLink) {
-      docsLink.href = currentLang === "ru"
-        ? "https://github.com/flirrder/SoundLine/blob/main/README.ru.md"
-        : "https://github.com/flirrder/SoundLine/blob/main/README.md";
-    }
-
+  /* ---------- build commands ---------- */
+  function showBuild(k) {
+    build = k;
+    $("#buildCode").textContent = BUILD[k];
+    $$(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.build === k)));
+    $("#buildNote") && 0;
+  }
+  $$(".tabs button").forEach((b) => b.addEventListener("click", () => showBuild(b.dataset.build)));
+  $("#copyBtn").addEventListener("click", async () => {
+    const btn = $("#copyBtn"), status = $("#copyStatus");
     try {
-      localStorage.setItem("soundline_site_lang", currentLang);
-    } catch (_) {
-      // Ignore storage errors in restricted browsing contexts
-    }
-  }
+      await navigator.clipboard.writeText(BUILD[build]);
+      const old = btn.textContent; btn.textContent = lang === "en" ? EN.copied : "Скопировано"; status.textContent = btn.textContent;
+      setTimeout(() => { btn.textContent = old; status.textContent = ""; }, 1600);
+    } catch (_) { const r = document.createRange(); r.selectNodeContents($("#buildCode")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
 
-  function renderWaveform(playedRatio) {
-    const container = document.getElementById("previewWaveform");
-    if (!container) return;
-    if (!container.childElementCount) {
-      const frag = document.createDocumentFragment();
-      for (const h of WAVE_HEIGHTS) {
-        const bar = document.createElement("span");
-        bar.style.blockSize = `${Math.max(18, h)}%`;
-        frag.appendChild(bar);
+  $$(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+  window.addEventListener("resize", () => { fit(); loadDemo(); });
+
+  /* ---------- scroll effects ---------- */
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("fx");
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const bar = $("#progress"), top = $(".top"), title = $(".hero-title"), side = $(".hero-side"), stageFrame = $("#frame");
+    const pipe = $(".pipe"), steps = $$(".pipe li"), links = $$(".nav a"), secs = links.map((a) => $(a.getAttribute("href")));
+
+    // reveal on enter
+    const groups = [[".proof-grid p", "up"], [".sound-grid .shot", "img"], [".specs > div", "up"], [".row-text", "left"], [".row .shot, .row .route", "img"], [".android > *", "up"], [".android .ticks li", "up"], [".dl-card", "up"], [".build", "up"], [".faq details", "up"], [".sec-head", "up"]];
+    groups.forEach(([sel, kind]) => $$(sel).forEach((el, i) => {
+      if (el.closest(".stage")) return;
+      el.dataset.rv = kind;
+      el.style.setProperty("--d", `${Math.min(i % 6, 5) * 0.07}s`);
+    }));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+    $$("[data-rv]").forEach((el) => io.observe(el));
+
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const y = window.scrollY, vh = window.innerHeight, doc = document.documentElement;
+      bar.style.transform = `scaleX(${clamp(y / (doc.scrollHeight - vh))})`;
+      top.classList.toggle("scrolled", y > 8);
+
+      // hero: headline drifts up and fades while the live player grows into place
+      const hp = clamp(y / (vh * 0.8));
+      title.style.transform = `translateY(${(-hp * 60).toFixed(1)}px)`;
+      side.style.transform = `translateY(${(-hp * 30).toFixed(1)}px)`;
+      title.style.opacity = side.style.opacity = (1 - hp * 0.85).toFixed(3);
+      if (wide()) {
+        const r = stageFrame.getBoundingClientRect();
+        const p = clamp((vh - r.top) / (vh * 0.75));
+        stageFrame.style.setProperty("--k", (0.9 + 0.1 * p).toFixed(4));
+      } else stageFrame.style.removeProperty("--k");
+
+      // pipeline: line draws down with scroll, steps light up in turn
+      if (pipe) {
+        const r = pipe.getBoundingClientRect();
+        const p = clamp((vh * 0.7 - r.top) / r.height);
+        pipe.style.setProperty("--draw", p.toFixed(3));
+        steps.forEach((li) => li.classList.toggle("on", li.getBoundingClientRect().top < vh * 0.7));
       }
-      container.appendChild(frag);
+
+      // scrollspy
+      let cur = -1;
+      secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * 0.4) cur = i; });
+      links.forEach((a, i) => a.classList.toggle("active", i === cur));
     }
-    const cutoff = Math.round(WAVE_HEIGHTS.length * playedRatio);
-    Array.from(container.children).forEach((bar, idx) => {
-      bar.classList.toggle("played", idx < cutoff);
-    });
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", req, { passive: true });
+    window.addEventListener("resize", req);
+    update();
   }
 
-  function selectPreviewTrack(index) {
-    const track = PREVIEW_TRACKS[index] || PREVIEW_TRACKS[0];
-    const buttons = document.querySelectorAll("#previewTracklist .win-track");
-    buttons.forEach((btn, idx) => {
-      const active = idx === index;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-    document.getElementById("previewNowTitle").textContent = track.title;
-    document.getElementById("previewNowArtist").textContent = track.artist;
-    document.getElementById("previewNowDur").textContent = track.dur;
-    renderWaveform(track.playedRatio);
-  }
-
-  function initThemeTabs() {
-    const tablist = document.querySelector(".theme-tablist");
-    const tabs = Array.from(document.querySelectorAll(".theme-tab"));
-    const previewWindow = document.getElementById("previewWindow");
-    if (!tablist || !tabs.length || !previewWindow) return;
-
-    function activateTab(tab, focusTab) {
-      tabs.forEach((t) => {
-        const selected = t === tab;
-        t.setAttribute("aria-selected", String(selected));
-        t.tabIndex = selected ? 0 : -1;
-      });
-      previewWindow.dataset.previewTheme = tab.dataset.themeId || "studio-warm";
-      if (focusTab) {
-        tab.focus();
-      }
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-
-    tabs.forEach((tab, idx) => {
-      tab.tabIndex = idx === 0 ? 0 : -1;
-      tab.addEventListener("click", () => activateTab(tab, false));
-      tab.addEventListener("keydown", (e) => {
-        let nextIdx = -1;
-        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
-        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
-        else if (e.key === "Home") nextIdx = 0;
-        else if (e.key === "End") nextIdx = tabs.length - 1;
-        if (nextIdx !== -1) {
-          e.preventDefault();
-          activateTab(tabs[nextIdx], true);
-        }
-      });
-    });
-  }
-
-  function renderEqPreset(presetKey) {
-    const chart = document.getElementById("eqChart");
-    const values = EQ_PRESETS[presetKey] || EQ_PRESETS.bass;
-    if (!chart) return;
-
-    if (!chart.childElementCount) {
-      const frag = document.createDocumentFragment();
-      EQ_FREQS.forEach((freq) => {
-        const col = document.createElement("div");
-        col.className = "eq-band";
-
-        const db = document.createElement("span");
-        db.className = "eq-db";
-
-        const rail = document.createElement("div");
-        rail.className = "eq-rail";
-
-        const zero = document.createElement("span");
-        zero.className = "eq-zero-line";
-        zero.setAttribute("aria-hidden", "true");
-
-        const bar = document.createElement("span");
-        bar.className = "eq-bar";
-
-        rail.appendChild(zero);
-        rail.appendChild(bar);
-
-        const label = document.createElement("span");
-        label.className = "eq-freq";
-        label.textContent = freq;
-
-        col.appendChild(db);
-        col.appendChild(rail);
-        col.appendChild(label);
-        frag.appendChild(col);
-      });
-      chart.appendChild(frag);
-    }
-
-    const maxAbsDb = 10.0;
-    const cols = chart.querySelectorAll(".eq-band");
-    values.forEach((val, idx) => {
-      const col = cols[idx];
-      if (!col) return;
-      const dbEl = col.querySelector(".eq-db");
-      const barEl = col.querySelector(".eq-bar");
-      const prefix = val > 0 ? "+" : "";
-      dbEl.textContent = `${prefix}${val.toFixed(1)}`;
-
-      const pct = Math.min(46, (Math.abs(val) / maxAbsDb) * 46);
-      const minPct = Math.max(4, pct);
-      if (val >= 0) {
-        barEl.style.insetBlockStart = `${50 - minPct}%`;
-        barEl.style.blockSize = `${minPct}%`;
-        barEl.classList.toggle("is-boosted", val > 0.25);
-      } else {
-        barEl.style.insetBlockStart = "50%";
-        barEl.style.blockSize = `${minPct}%`;
-        barEl.classList.remove("is-boosted");
-      }
-    });
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.eqPreset === presetKey));
-    });
-  }
-
-  function initCopyButton() {
-    const btn = document.getElementById("btnCopyBuild");
-    const code = document.getElementById("buildCommands");
-    const status = document.getElementById("copyStatus");
-    if (!btn || !code) return;
-
-    btn.addEventListener("click", async () => {
-      const dict = I18N[currentLang];
-      try {
-        await navigator.clipboard.writeText(code.textContent || "");
-        btn.textContent = dict.copiedBtn;
-        if (status) status.textContent = dict.copiedStatus;
-        window.setTimeout(() => {
-          btn.textContent = I18N[currentLang].copyBtn;
-          if (status) status.textContent = "";
-        }, 1800);
-      } catch (_) {
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        const sel = window.getSelection();
-        if (sel) {
-          sel.removeAllRanges();
-          sel.addRange(range);
-        }
-      }
-    });
-  }
-
-  function init() {
-    let initialLang = "ru";
-    const urlLang = new URLSearchParams(window.location.search).get("lang");
-    if (urlLang === "en" || urlLang === "ru") {
-      initialLang = urlLang;
-    } else {
-      try {
-        const saved = localStorage.getItem("soundline_site_lang");
-        if (saved === "en" || saved === "ru") {
-          initialLang = saved;
-        } else if (navigator.language && !/^(ru|uk|be|kk)\b/i.test(navigator.language)) {
-          initialLang = "en";
-        }
-      } catch (_) {
-        // Fallback to default
-      }
-    }
-
-    applyLanguage(initialLang);
-
-    document.getElementById("btnLangRu").addEventListener("click", () => applyLanguage("ru"));
-    document.getElementById("btnLangEn").addEventListener("click", () => applyLanguage("en"));
-
-    document.querySelectorAll("#previewTracklist .win-track").forEach((btn, idx) => {
-      btn.addEventListener("click", () => selectPreviewTrack(idx));
-    });
-    selectPreviewTrack(0);
-
-    initThemeTabs();
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => renderEqPreset(btn.dataset.eqPreset || "bass"));
-    });
-    renderEqPreset("bass");
-
-    initCopyButton();
-  }
-
-  init();
+  /* ---------- init ---------- */
+  let saved = null;
+  try { saved = localStorage.getItem("sl-lang"); } catch (_) {}
+  const startLang = saved || ((navigator.language || "ru").toLowerCase().startsWith("ru") ? "ru" : "en");
+  renderThemes();
+  showBuild("win");
+  fit();
+  if (startLang === "en") setLang("en", false);
+  loadDemo();
+  frame.addEventListener("load", () => setTimeout(() => toDemo("settingsUpdated", { theme, iconPack: THEMES.find((t) => t[0] === theme)[2], language: lang }), 400));
 })();
