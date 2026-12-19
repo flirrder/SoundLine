@@ -33,6 +33,7 @@ public:
 
     void postEnvelopeToUi(std::string&& envelopeJson);
     void openAuthModal(std::string_view url = "https://soundcloud.com/signin");
+    void requestSilentAuthRefresh(bool forceSigninProbe = false);
     void clearSoundCloudCookies();
     void setGlobalMediaKeysEnabled(bool enabled);
     void setCustomHotkeys(const platform::CustomHotkeyBindings& bindings);
@@ -74,8 +75,11 @@ private:
     void initMainWebView();
     void initAuthWebView();
     void initApiBridgeWebView();
+    void resetApiBridge();
+    void runSilentAuthRefresh(bool forceSigninProbe);
+    void advanceSilentAuthRefresh();
     void dispatchPendingApiRequests();
-    void syncTokenFromApiBridge();
+    void syncTokenFromApiBridge(bool fromSilentRefresh = false);
     void openOAuthPopup(ICoreWebView2NewWindowRequestedEventArgs* args);
     void closeOAuthPopup();
     void handleAuthNavigationStarting(
@@ -141,6 +145,13 @@ private:
     Microsoft::WRL::ComPtr<ICoreWebView2> apiBridgeWebView_;
     bool apiBridgeInitStarted_ = false;
     bool apiBridgeReady_ = false;
+    bool apiBridgeOnSignin_ = false;
+    bool silentRefreshActive_ = false;
+    bool silentRefreshForceSignin_ = false;
+    bool silentRefreshTriedSignin_ = false;
+    bool silentRefreshPendingReload_ = false;
+    int silentRefreshPollAttempt_ = 0;
+    std::atomic<bool> pendingSilentForceSignin_{false};
     std::atomic<uint64_t> nextApiReqId_{1};
     std::mutex apiMutex_;
     std::deque<PendingApiReq> apiQueue_;

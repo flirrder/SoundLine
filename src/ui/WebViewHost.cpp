@@ -37,6 +37,7 @@ constexpr UINT WM_APP_AUTH_REDIRECT = WM_APP + 10;
 constexpr UINT WM_APP_TRAY_ICON = WM_APP + 11;
 constexpr UINT WM_APP_SET_HOTKEYS = WM_APP + 12;
 constexpr UINT WM_APP_PICK_FILES = WM_APP + 13;
+constexpr UINT WM_APP_SILENT_AUTH_REFRESH = WM_APP + 14;
 constexpr ULONG_PTR kCopyDataOpenFiles = 0x534C4F46;  // 'SLOF'
 constexpr UINT_PTR kAuthPollTimerId = 1;
 constexpr UINT_PTR kBridgeReadyTimerId = 2;
@@ -248,11 +249,7 @@ WebViewHost::~WebViewHost() {
     destroyAuthWindows();
     smtc_.shutdown();
     winIntegration_.detach();
-    if (apiBridgeController_) {
-        apiBridgeController_->Close();
-        apiBridgeController_.Reset();
-    }
-    apiBridgeWebView_.Reset();
+    resetApiBridge();
     if (mainController_) {
         mainController_->Close();
         mainController_.Reset();
@@ -490,6 +487,15 @@ void WebViewHost::openAuthModal(std::string_view url) {
     authCheckOnly_.store(pendingAuthUrl_.find("/signin") == std::string::npos);
     if (mainHwnd_) {
         PostMessageW(mainHwnd_, WM_APP_OPEN_AUTH, 0, 0);
+    }
+}
+
+void WebViewHost::requestSilentAuthRefresh(bool forceSigninProbe) {
+    if (forceSigninProbe) {
+        pendingSilentForceSignin_.store(true);
+    }
+    if (mainHwnd_ && IsWindow(mainHwnd_)) {
+        PostMessageW(mainHwnd_, WM_APP_SILENT_AUTH_REFRESH, forceSigninProbe ? 1 : 0, 0);
     }
 }
 
@@ -864,10 +870,16 @@ LRESULT WebViewHost::handleMainMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARA
             }
             if (wParam == kBridgeCookieSyncTimerId) {
                 KillTimer(hwnd, kBridgeCookieSyncTimerId);
-                syncTokenFromApiBridge();
+                syncTokenFromApiBridge(silentRefreshActive_);
                 return 0;
             }
             break;
+
+        case WM_APP_SILENT_AUTH_REFRESH: {
+            const bool forceSignin = pendingSilentForceSignin_.exchange(false) || (wParam != 0);
+            runSilentAuthRefresh(forceSignin);
+            return 0;
+        }
 
         case WM_APP_OPEN_AUTH:
             if (!authHwnd_) {
@@ -968,13 +980,7 @@ LRESULT WebViewHost::handleMainMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARA
                     }
                 }
             }
-            if (apiBridgeController_) {
-                apiBridgeController_->Close();
-                apiBridgeController_.Reset();
-            }
-            apiBridgeWebView_.Reset();
-            apiBridgeInitStarted_ = false;
-            apiBridgeReady_ = false;
+            resetApiBridge();
             return 0;
 
         case WM_CLOSE: {
@@ -1208,6 +1214,9 @@ void WebViewHost::initMainWebView() {
                                             } else if (uri.find(L"/app.js") != std::wstring::npos) {
                                                 resId = IDR_UI_APP_JS;
                                                 headers = L"Content-Type: application/javascript; charset=utf-8\r\nCache-Control: no-store";
+                                            } else if (uri.find(L"/app-icon.png") != std::wstring::npos) {
+                                                resId = IDR_APP_ICON_PNG;
+                                                headers = L"Content-Type: image/png\r\nCache-Control: max-age=86400";
                                             }
 
                                             const EmbeddedAsset asset = loadEmbeddedAsset(resId);
@@ -1273,10 +1282,145 @@ void WebViewHost::initMainWebView() {
             .Get());
 }
 
+void WebViewHost::resetApiBridge() {
+    if (mainHwnd_ && IsWindow(mainHwnd_)) {
+        KillTimer(mainHwnd_, kBridgeReadyTimerId);
+        KillTimer(mainHwnd_, kBridgeCookieSyncTimerId);
+    }
+    if (apiBridgeController_) {
+        apiBridgeController_->Close();
+        apiBridgeController_.Reset();
+    }
+    apiBridgeWebView_.Reset();
+    apiBridgeInitStarted_ = false;
+    apiBridgeReady_ = false;
+    apiBridgeOnSignin_ = false;
+    silentRefreshActive_ = false;
+    silentRefreshForceSignin_ = false;
+    silentRefreshTriedSignin_ = false;
+    silentRefreshPendingReload_ = false;
+    silentRefreshPollAttempt_ = 0;
+}
+
+void WebViewHost::runSilentAuthRefresh(bool forceSigninProbe) {
+    if (!mainHwnd_ || !IsWindow(mainHwnd_)) {
+        return;
+    }
+    if (!environment_) {
+        silentRefreshActive_ = true;
+        silentRefreshForceSignin_ = forceSigninProbe;
+        silentRefreshTriedSignin_ = false;
+        silentRefreshPendingReload_ = false;
+        silentRefreshPollAttempt_ = 0;
+        return;
+    }
+    if (silentRefreshActive_) {
+        if (forceSigninProbe) {
+            silentRefreshForceSignin_ = true;
+        }
+        if (apiBridgeInitStarted_ && apiBridgeReady_ && apiBridgeWebView_) {
+            return;
+        }
+        if (!apiBridgeInitStarted_) {
+            initApiBridgeWebView();
+        }
+        return;
+    }
+    silentRefreshActive_ = true;
+    silentRefreshForceSignin_ = forceSigninProbe;
+    silentRefreshTriedSignin_ = false;
+    silentRefreshPendingReload_ = true;
+    silentRefreshPollAttempt_ = 0;
+
+    KillTimer(mainHwnd_, kBridgeCookieSyncTimerId);
+
+    if (!apiBridgeInitStarted_) {
+        initApiBridgeWebView();
+        return;
+    }
+    if (apiBridgeWebView_ && apiBridgeReady_) {
+        syncTokenFromApiBridge(true);
+    }
+}
+
+void WebViewHost::advanceSilentAuthRefresh() {
+    if (!silentRefreshActive_ || !mainHwnd_ || !IsWindow(mainHwnd_)) {
+        return;
+    }
+    if (!apiBridgeWebView_) {
+        silentRefreshActive_ = false;
+        controller_.onSilentAuthRefreshFailed(false);
+        return;
+    }
+
+    if (!silentRefreshTriedSignin_) {
+        if (silentRefreshForceSignin_ && silentRefreshPollAttempt_ >= 1) {
+            silentRefreshTriedSignin_ = true;
+            silentRefreshPendingReload_ = false;
+            silentRefreshPollAttempt_ = 0;
+            apiBridgeOnSignin_ = true;
+            apiBridgeReady_ = false;
+            apiBridgeWebView_->Navigate(L"https://soundcloud.com/signin");
+            return;
+        }
+        if (silentRefreshPendingReload_) {
+            if (silentRefreshPollAttempt_ < 2) {
+                const UINT delayMs = 1000u + static_cast<UINT>(silentRefreshPollAttempt_) * 1000u;
+                ++silentRefreshPollAttempt_;
+                SetTimer(mainHwnd_, kBridgeCookieSyncTimerId, delayMs, nullptr);
+                return;
+            }
+            silentRefreshPendingReload_ = false;
+            silentRefreshPollAttempt_ = 0;
+            apiBridgeOnSignin_ = false;
+            apiBridgeReady_ = false;
+            apiBridgeWebView_->Navigate(L"https://soundcloud.com/discover");
+            return;
+        }
+        if (silentRefreshPollAttempt_ < 1) {
+            ++silentRefreshPollAttempt_;
+            SetTimer(mainHwnd_, kBridgeCookieSyncTimerId, 1500u, nullptr);
+            return;
+        }
+        silentRefreshTriedSignin_ = true;
+        silentRefreshPollAttempt_ = 0;
+        apiBridgeOnSignin_ = true;
+        apiBridgeReady_ = false;
+        apiBridgeWebView_->Navigate(L"https://soundcloud.com/signin");
+        return;
+    }
+
+    if (silentRefreshPollAttempt_ < 3) {
+        const UINT delayMs = 1200u + static_cast<UINT>(silentRefreshPollAttempt_) * 900u;
+        ++silentRefreshPollAttempt_;
+        SetTimer(mainHwnd_, kBridgeCookieSyncTimerId, delayMs, nullptr);
+        return;
+    }
+
+    silentRefreshActive_ = false;
+    silentRefreshForceSignin_ = false;
+    silentRefreshTriedSignin_ = false;
+    silentRefreshPendingReload_ = false;
+    silentRefreshPollAttempt_ = 0;
+    if (apiBridgeOnSignin_) {
+        apiBridgeOnSignin_ = false;
+        apiBridgeReady_ = false;
+        apiBridgeWebView_->Navigate(L"https://soundcloud.com/discover");
+    }
+    controller_.onSilentAuthRefreshFailed(true);
+}
+
 void WebViewHost::initApiBridgeWebView() {
     if (apiBridgeInitStarted_ || !environment_ || !mainHwnd_ || !IsWindow(mainHwnd_)) {
         return;
     }
+    if (apiBridgeController_) {
+        apiBridgeController_->Close();
+        apiBridgeController_.Reset();
+    }
+    apiBridgeWebView_.Reset();
+    apiBridgeReady_ = false;
+    apiBridgeOnSignin_ = false;
     apiBridgeInitStarted_ = true;
     environment_->CreateCoreWebView2Controller(
         mainHwnd_,
@@ -1314,7 +1458,7 @@ void WebViewHost::initApiBridgeWebView() {
 
                     // Ensure oauth_token cookie exists if user signed in by token, without overwriting existing/newer session cookies
                     const std::string tok = controller_.currentOAuthToken();
-                    if (!tok.empty() && !controller_.isCurrentOAuthTokenExpired()) {
+                    if (!tok.empty() && !controller_.isCurrentOAuthTokenExpired() && !controller_.isRejectedOAuthToken(tok)) {
                         ComPtr<ICoreWebView2_2> wv2;
                         if (SUCCEEDED(apiBridgeWebView_.As(&wv2)) && wv2) {
                             ComPtr<ICoreWebView2CookieManager> cookieMgr;
@@ -1389,14 +1533,21 @@ void WebViewHost::initApiBridgeWebView() {
                     EventRegistrationToken navTok{};
                     apiBridgeWebView_->add_NavigationCompleted(
                         Callback<ICoreWebView2NavigationCompletedEventHandler>(
-                            [this](ICoreWebView2* /*sender*/, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                            [this](ICoreWebView2* sender, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
                                 BOOL ok = FALSE;
+                                COREWEBVIEW2_WEB_ERROR_STATUS errStatus = COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
                                 if (args) {
                                     args->get_IsSuccess(&ok);
+                                    if (!ok) {
+                                        args->get_WebErrorStatus(&errStatus);
+                                    }
+                                }
+                                if (!ok && errStatus == COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED) {
+                                    return S_OK;
                                 }
                                 if (!ok) {
-                                    apiBridgeReady_ = false;
-                                    apiBridgeInitStarted_ = false;
+                                    const bool wasSilent = silentRefreshActive_;
+                                    resetApiBridge();
                                     std::deque<PendingApiReq> failed;
                                     {
                                         std::scoped_lock lock(apiMutex_);
@@ -1405,12 +1556,25 @@ void WebViewHost::initApiBridgeWebView() {
                                     for (auto& r : failed) {
                                         if (r.done) r.done(0, "SoundCloud bridge load failed", "", "");
                                     }
+                                    if (wasSilent) {
+                                        controller_.onSilentAuthRefreshFailed(false);
+                                    }
                                     return S_OK;
                                 }
-                                apiBridgeReady_ = true;
-                                dispatchPendingApiRequests();
-                                syncTokenFromApiBridge();
-                                if (mainHwnd_ && IsWindow(mainHwnd_)) {
+                                if (sender) {
+                                    LPWSTR rawUri = nullptr;
+                                    if (SUCCEEDED(sender->get_Source(&rawUri)) && rawUri) {
+                                        const std::wstring src(rawUri);
+                                        CoTaskMemFree(rawUri);
+                                        apiBridgeOnSignin_ = (src.find(L"/signin") != std::wstring::npos);
+                                    }
+                                }
+                                if (!apiBridgeOnSignin_) {
+                                    apiBridgeReady_ = true;
+                                    dispatchPendingApiRequests();
+                                }
+                                syncTokenFromApiBridge(silentRefreshActive_);
+                                if (!silentRefreshActive_ && mainHwnd_ && IsWindow(mainHwnd_)) {
                                     SetTimer(mainHwnd_, kBridgeCookieSyncTimerId, 2500, nullptr);
                                 }
                                 return S_OK;
@@ -1476,7 +1640,7 @@ void WebViewHost::dispatchPendingApiRequests() {
     }
 }
 
-void WebViewHost::syncTokenFromApiBridge() {
+void WebViewHost::syncTokenFromApiBridge(bool fromSilentRefresh) {
     if (!apiBridgeWebView_ || !mainHwnd_ || !IsWindow(mainHwnd_)) {
         return;
     }
@@ -1491,10 +1655,15 @@ void WebViewHost::syncTokenFromApiBridge() {
     cookieMgr->GetCookies(
         L"https://soundcloud.com",
         Callback<ICoreWebView2GetCookiesCompletedHandler>(
-            [this](HRESULT hr, ICoreWebView2CookieList* list) -> HRESULT {
+            [this, fromSilentRefresh](HRESULT hr, ICoreWebView2CookieList* list) -> HRESULT {
                 if (FAILED(hr) || !list) {
+                    if (fromSilentRefresh && silentRefreshActive_) {
+                        advanceSilentAuthRefresh();
+                    }
                     return S_OK;
                 }
+                std::string bestToken;
+                int64_t bestExp = -1;
                 UINT count = 0;
                 list->get_Count(&count);
                 for (UINT i = 0; i < count; ++i) {
@@ -1510,12 +1679,39 @@ void WebViewHost::syncTokenFromApiBridge() {
                         if (value) CoTaskMemFree(value);
                         if (wName == L"oauth_token" && !wVal.empty()) {
                             const std::string token = sanitizeCookieToken(wideToUtf8(wVal));
-                            if (!token.empty()) {
-                                controller_.onBridgeTokenRefreshed(token);
+                            if (token.empty() ||
+                                soundcloud::SoundCloudClient::isJwtTokenExpired(token) ||
+                                controller_.isRejectedOAuthToken(token)) {
+                                continue;
                             }
-                            break;
+                            const int64_t exp = soundcloud::SoundCloudClient::jwtTokenExpirySec(token);
+                            if (bestToken.empty() || exp > bestExp) {
+                                bestToken = token;
+                                bestExp = exp;
+                            }
                         }
                     }
+                }
+                if (!bestToken.empty()) {
+                    const bool wasSilent = silentRefreshActive_;
+                    if (wasSilent) {
+                        silentRefreshActive_ = false;
+                        silentRefreshForceSignin_ = false;
+                        silentRefreshTriedSignin_ = false;
+                        silentRefreshPendingReload_ = false;
+                        silentRefreshPollAttempt_ = 0;
+                        if (mainHwnd_ && IsWindow(mainHwnd_)) {
+                            KillTimer(mainHwnd_, kBridgeCookieSyncTimerId);
+                        }
+                        if (apiBridgeOnSignin_ && apiBridgeWebView_) {
+                            apiBridgeOnSignin_ = false;
+                            apiBridgeReady_ = false;
+                            apiBridgeWebView_->Navigate(L"https://soundcloud.com/discover");
+                        }
+                    }
+                    controller_.onBridgeTokenRefreshed(bestToken);
+                } else if (fromSilentRefresh && silentRefreshActive_) {
+                    advanceSilentAuthRefresh();
                 }
                 return S_OK;
             })
@@ -1902,13 +2098,7 @@ void WebViewHost::completeAuthOnMainLoop() {
     }
     destroyAuthWindows();
     // Reset API bridge so it picks up fresh cookies cleanly
-    if (apiBridgeController_) {
-        apiBridgeController_->Close();
-        apiBridgeController_.Reset();
-    }
-    apiBridgeWebView_.Reset();
-    apiBridgeInitStarted_ = false;
-    apiBridgeReady_ = false;
+    resetApiBridge();
 
     if (!token.empty()) {
         controller_.onAuthSuccess(token, {});

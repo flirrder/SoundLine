@@ -171,35 +171,53 @@ SoundCloudClient::SoundCloudClient(core::DiskCache& cache, SessionStore& session
     const SessionData saved = sessionStore_.loadSession();
     oauthToken_ = saved.oauthToken;
     clientId_ = saved.clientId;
+    hadAccount_ = saved.hadAccount || !saved.oauthToken.empty();
     refreshOfflineIds();
 }
 
 void SoundCloudClient::setSession(std::string oauthToken, std::string clientId) {
+    SessionData saved;
     {
         std::scoped_lock lock(authMutex_);
         oauthToken_ = std::move(oauthToken);
         if (!clientId.empty()) {
             clientId_ = std::move(clientId);
         }
+        if (!oauthToken_.empty()) {
+            hadAccount_ = true;
+        }
+        saved.oauthToken = oauthToken_;
+        saved.clientId = clientId_;
+        saved.hadAccount = hadAccount_;
     }
-    sessionStore_.saveSession(SessionData{this->oauthToken(), this->clientId()});
+    sessionStore_.saveSession(saved);
 }
 
-void SoundCloudClient::setSessionExpiredCallback(std::function<void()> cb) {
+void SoundCloudClient::setSessionExpiredCallback(std::function<void(const std::string& expiredToken)> cb) {
     std::scoped_lock lock(authMutex_);
     sessionExpiredCb_ = std::move(cb);
 }
 
 void SoundCloudClient::clearSession() {
-    (void)clearSessionReturningHadToken();
+    (void)clearSessionReturningHadToken(false, nullptr);
 }
 
-bool SoundCloudClient::clearSessionReturningHadToken() {
+void SoundCloudClient::clearExpiredToken() {
+    (void)clearSessionReturningHadToken(true, nullptr);
+}
+
+bool SoundCloudClient::clearSessionReturningHadToken(bool preserveHadAccount, std::string* outClearedToken) {
     bool hadToken = false;
     {
         std::scoped_lock lock(authMutex_);
         hadToken = !oauthToken_.empty();
+        if (outClearedToken) {
+            *outClearedToken = oauthToken_;
+        }
         oauthToken_.clear();
+        if (!preserveHadAccount) {
+            hadAccount_ = false;
+        }
     }
     meUserId_.store(0);
     likedIdsLoaded_.store(false);
@@ -218,27 +236,33 @@ bool SoundCloudClient::clearSessionReturningHadToken() {
             t.reposted = false;
         }
     }
-    sessionStore_.clearSession();
+    sessionStore_.clearSession(preserveHadAccount);
     return hadToken;
 }
 
 void SoundCloudClient::handleExpiredSession() {
-    if (!clearSessionReturningHadToken()) {
+    std::string clearedToken;
+    if (!clearSessionReturningHadToken(true, &clearedToken)) {
         return;
     }
-    std::function<void()> cb;
+    std::function<void(const std::string&)> cb;
     {
         std::scoped_lock lock(authMutex_);
         cb = sessionExpiredCb_;
     }
     if (cb) {
-        cb();
+        cb(clearedToken);
     }
 }
 
 bool SoundCloudClient::hasAuthToken() const {
     std::scoped_lock lock(authMutex_);
     return !oauthToken_.empty();
+}
+
+bool SoundCloudClient::hadAccount() const {
+    std::scoped_lock lock(authMutex_);
+    return hadAccount_;
 }
 
 std::string SoundCloudClient::oauthToken() const {
@@ -251,11 +275,11 @@ std::string SoundCloudClient::clientId() const {
     return clientId_;
 }
 
-bool SoundCloudClient::isJwtTokenExpired(std::string_view token, int64_t nowSec) {
+int64_t SoundCloudClient::jwtTokenExpirySec(std::string_view token) {
     const size_t dot1 = token.find('.');
-    if (dot1 == std::string_view::npos) return false;
+    if (dot1 == std::string_view::npos) return 0;
     const size_t dot2 = token.find('.', dot1 + 1);
-    if (dot2 == std::string_view::npos || dot2 <= dot1 + 1) return false;
+    if (dot2 == std::string_view::npos || dot2 <= dot1 + 1) return 0;
     const std::string_view payloadB64 = token.substr(dot1 + 1, dot2 - (dot1 + 1));
 
     // Base64url decode
@@ -271,7 +295,7 @@ bool SoundCloudClient::isJwtTokenExpired(std::string_view token, int64_t nowSec)
         else if (c >= '0' && c <= '9') d = c - '0' + 52;
         else if (c == '-' || c == '+') d = 62;
         else if (c == '_' || c == '/') d = 63;
-        else return false;
+        else return 0;
         val = (val << 6) + d;
         valb += 6;
         if (valb >= 0) {
@@ -282,18 +306,26 @@ bool SoundCloudClient::isJwtTokenExpired(std::string_view token, int64_t nowSec)
     try {
         const auto j = nlohmann::json::parse(decoded);
         if (!j.is_object() || !j.contains("exp") || !j["exp"].is_number_integer()) {
-            return false;
+            return 0;
         }
         const int64_t exp = j["exp"].get<int64_t>();
-        const int64_t cur = nowSec > 0
-            ? nowSec
-            : std::chrono::duration_cast<std::chrono::seconds>(
-                  std::chrono::system_clock::now().time_since_epoch())
-                  .count();
-        return exp > 0 && cur >= (exp - 30);
+        return exp > 0 ? exp : 0;
     } catch (...) {
+        return 0;
+    }
+}
+
+bool SoundCloudClient::isJwtTokenExpiringSoon(std::string_view token, int64_t marginSec, int64_t nowSec) {
+    const int64_t exp = jwtTokenExpirySec(token);
+    if (exp <= 0) {
         return false;
     }
+    const int64_t cur = nowSec > 0 ? nowSec : nowEpochSec();
+    return cur >= (exp - std::max<int64_t>(0, marginSec));
+}
+
+bool SoundCloudClient::isJwtTokenExpired(std::string_view token, int64_t nowSec) {
+    return isJwtTokenExpiringSoon(token, 30, nowSec);
 }
 
 bool SoundCloudClient::ensureClientId(bool forceRefresh) {
@@ -330,7 +362,7 @@ bool SoundCloudClient::ensureClientId(bool forceRefresh) {
                 std::scoped_lock lock(authMutex_);
                 clientId_ = found;
             }
-            sessionStore_.saveSession(SessionData{oauthToken(), found});
+            sessionStore_.saveSession(SessionData{oauthToken(), found, hadAccount()});
             return true;
         }
     }

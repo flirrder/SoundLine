@@ -333,23 +333,25 @@ AppController::AppController()
         settings_.customProxy);
     bypassProxy_.setStatusCallback([this](const soundcloud::NetworkStatus& st) {
         emitNetworkStatus(st);
-        if (st.apiOk && sessionRestorePending_.load() && !explicitSignOut_.load() && scClient_.hasAuthToken()) {
-            tryRecoverSessionAsync();
+        if (st.apiOk && sessionRestorePending_.load() && !explicitSignOut_.load()) {
+            if (scClient_.hasAuthToken() && !isCurrentOAuthTokenExpired()) {
+                tryRecoverSessionAsync();
+            } else if (scClient_.hadAccount() && !autoLoginModalOpenedThisEpisode_.load()) {
+                requestSilentAuthRefreshAsync(false);
+            }
         }
     });
-    scClient_.setSessionExpiredCallback([this]() {
-        bool hadUser = false;
-        {
-            std::scoped_lock lock(userMutex_);
-            hadUser = currentUser_.has_value();
-            currentUser_.reset();
+    scClient_.setSessionExpiredCallback([this](const std::string& expiredToken) {
+        if (shuttingDown_.load() || explicitSignOut_.load()) {
+            return;
         }
-        if (hadUser || bootstrapped_.load()) {
-            emitAuthState();
-            const bool ru = (settings().language == "ru");
-            emitToast("info", ru
-                ? "Сессия SoundCloud истекла — переключено в гостевой режим. Войдите заново для доступа к лайкам и ленте."
-                : "SoundCloud session expired — switched to guest mode. Sign in again for likes and feed.");
+        if (!expiredToken.empty()) {
+            std::scoped_lock lock(rejectedTokenMutex_);
+            lastRejectedToken_ = expiredToken;
+        }
+        sessionRestorePending_.store(true);
+        if (bootstrapped_.load()) {
+            requestSilentAuthRefreshAsync(false);
         }
     });
 
@@ -445,7 +447,8 @@ void AppController::setCallbacks(
     WindowCmdFn windowCmd,
     CopyTextFn copyText,
     CustomHotkeysFn customHotkeys,
-    PickFilesFn pickFiles) {
+    PickFilesFn pickFiles,
+    SilentAuthRefreshFn silentAuthRefresh) {
     std::scoped_lock lock(cbMutex_);
     emitEnvelope_ = std::move(emitEnvelope);
     openAuth_ = std::move(openAuth);
@@ -459,6 +462,7 @@ void AppController::setCallbacks(
     copyText_ = std::move(copyText);
     customHotkeys_ = std::move(customHotkeys);
     pickFiles_ = std::move(pickFiles);
+    silentAuthRefresh_ = std::move(silentAuthRefresh);
 }
 
 core::AppSettings AppController::settings() const {
@@ -579,9 +583,23 @@ void AppController::progressLoop() {
                 if (p.state == audio::PlaybackState::Playing && (tickCount % (inNow ? 140 : 45)) == 0) {
                     persistPlaybackState();
                 }
-                if (sessionRestorePending_.load() && !explicitSignOut_.load() &&
-                    (tickCount % (inNow ? 90 : 30)) == 0 && scClient_.hasAuthToken()) {
-                    tryRecoverSessionAsync();
+                if (!explicitSignOut_.load() && (tickCount % (inNow ? 90 : 30)) == 0) {
+                    if (sessionRestorePending_.load()) {
+                        if (scClient_.hasAuthToken() && !isCurrentOAuthTokenExpired()) {
+                            tryRecoverSessionAsync();
+                        } else if (scClient_.hadAccount() && !autoLoginModalOpenedThisEpisode_.load()) {
+                            requestSilentAuthRefreshAsync(false);
+                        }
+                    } else if (scClient_.hasAuthToken()) {
+                        const std::string tok = scClient_.oauthToken();
+                        if (soundcloud::SoundCloudClient::isJwtTokenExpiringSoon(tok, 600)) {
+                            const int64_t lastPro = lastProactiveRefreshAttemptSec_.load();
+                            if (nowSec - lastPro >= 180) {
+                                lastProactiveRefreshAttemptSec_.store(nowSec);
+                                requestSilentAuthRefreshAsync(false);
+                            }
+                        }
+                    }
                 }
             }
             if (inNow) {
@@ -731,6 +749,7 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         postTask([this]() { handleBootstrap(); });
     } else if (action == "signIn") {
         explicitSignOut_.store(false);
+        autoLoginModalOpenedThisEpisode_.store(false);
         emit("authModalState", {{"open", true}});
         OpenAuthFn fn;
         {
@@ -752,6 +771,7 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         handleReportUiContext(payload);
     } else if (action == "signInWithToken") {
         explicitSignOut_.store(false);
+        autoLoginModalOpenedThisEpisode_.store(false);
         std::string token = payload.value("token", "");
         while (!token.empty() && (token.front() == ' ' || token.front() == '"' || token.front() == '\r' || token.front() == '\n')) {
             token.erase(token.begin());
@@ -767,6 +787,12 @@ void AppController::handleWebMessage(std::string_view rawJson) {
     } else if (action == "signOut") {
         explicitSignOut_.store(true);
         sessionRestorePending_.store(false);
+        silentAuthRefreshBusy_.store(false);
+        autoLoginModalOpenedThisEpisode_.store(false);
+        {
+            std::scoped_lock lock(rejectedTokenMutex_);
+            lastRejectedToken_.clear();
+        }
         postTask([this]() {
             scClient_.clearSession();
             {
@@ -1394,6 +1420,41 @@ void AppController::handleWebMessage(std::string_view rawJson) {
     }
 }
 
+bool AppController::isRejectedOAuthToken(std::string_view token) const {
+    if (token.empty()) {
+        return false;
+    }
+    std::scoped_lock lock(rejectedTokenMutex_);
+    return !lastRejectedToken_.empty() && lastRejectedToken_ == token;
+}
+
+void AppController::requestSilentAuthRefreshAsync(bool forceSigninProbe) {
+    if (shuttingDown_.load() || explicitSignOut_.load()) {
+        return;
+    }
+    const int64_t nowSec = std::chrono::duration_cast<std::chrono::seconds>(
+                               std::chrono::system_clock::now().time_since_epoch())
+                               .count();
+    if (silentAuthRefreshBusy_.load()) {
+        return;
+    }
+    const int64_t lastSec = lastSilentRefreshAttemptSec_.load();
+    if (!forceSigninProbe && lastSec > 0 && (nowSec - lastSec) < 20) {
+        return;
+    }
+    SilentAuthRefreshFn fn;
+    {
+        std::scoped_lock lock(cbMutex_);
+        fn = silentAuthRefresh_;
+    }
+    if (!fn) {
+        return;
+    }
+    lastSilentRefreshAttemptSec_.store(nowSec);
+    silentAuthRefreshBusy_.store(true);
+    fn(forceSigninProbe);
+}
+
 void AppController::onAuthSuccess(const std::string& oauthToken, const std::string& clientId) {
     emit("authModalState", {{"open", false}});
     if (oauthToken.empty()) {
@@ -1401,8 +1462,14 @@ void AppController::onAuthSuccess(const std::string& oauthToken, const std::stri
     }
     explicitSignOut_.store(false);
     sessionRestorePending_.store(false);
+    silentAuthRefreshBusy_.store(false);
+    autoLoginModalOpenedThisEpisode_.store(false);
+    {
+        std::scoped_lock lock(rejectedTokenMutex_);
+        lastRejectedToken_.clear();
+    }
     scClient_.setSession(oauthToken, clientId);
-    postTask([this]() {
+    postTask([this, attemptedToken = oauthToken]() {
         (void)scClient_.ensureClientId(false);
         std::string err;
         auto me = scClient_.fetchMe(&err);
@@ -1423,7 +1490,11 @@ void AppController::onAuthSuccess(const std::string& oauthToken, const std::stri
             });
         } else {
             if (err == "Session expired") {
-                scClient_.clearSession();
+                {
+                    std::scoped_lock lock(rejectedTokenMutex_);
+                    lastRejectedToken_ = attemptedToken;
+                }
+                scClient_.clearExpiredToken();
                 {
                     std::scoped_lock lock(userMutex_);
                     currentUser_.reset();
@@ -1442,6 +1513,9 @@ void AppController::onBridgeTokenRefreshed(const std::string& oauthToken) {
     if (soundcloud::SoundCloudClient::isJwtTokenExpired(oauthToken)) {
         return;
     }
+    if (isRejectedOAuthToken(oauthToken)) {
+        return;
+    }
     const bool sameToken = (oauthToken == scClient_.oauthToken());
     bool hasUser = false;
     {
@@ -1449,13 +1523,51 @@ void AppController::onBridgeTokenRefreshed(const std::string& oauthToken) {
         hasUser = currentUser_.has_value();
     }
     if (sameToken && hasUser) {
+        silentAuthRefreshBusy_.store(false);
         return;
     }
     if (!sameToken) {
         scClient_.setSession(oauthToken, {});
     }
+    silentAuthRefreshBusy_.store(false);
+    autoLoginModalOpenedThisEpisode_.store(false);
     sessionRestorePending_.store(true);
     tryRecoverSessionAsync();
+}
+
+void AppController::onSilentAuthRefreshFailed(bool confirmedSignedOut) {
+    silentAuthRefreshBusy_.store(false);
+    if (shuttingDown_.load() || explicitSignOut_.load()) {
+        return;
+    }
+    sessionRestorePending_.store(true);
+    if (!confirmedSignedOut) {
+        return;
+    }
+    bool hadUser = false;
+    {
+        std::scoped_lock lock(userMutex_);
+        hadUser = currentUser_.has_value();
+        currentUser_.reset();
+    }
+    if (hadUser) {
+        emitAuthState();
+    }
+    if (scClient_.hadAccount() && !autoLoginModalOpenedThisEpisode_.exchange(true)) {
+        emit("authModalState", {{"open", true}});
+        const bool ru = (settings().language == "ru");
+        emitToast("info", ru
+            ? "Сессия SoundCloud истекла — открываю окно входа"
+            : "SoundCloud session expired — opening sign-in");
+        OpenAuthFn fn;
+        {
+            std::scoped_lock lock(cbMutex_);
+            fn = openAuth_;
+        }
+        if (fn) {
+            fn("https://soundcloud.com/signin");
+        }
+    }
 }
 
 void AppController::tryRecoverSessionAsync() {
@@ -1474,11 +1586,28 @@ void AppController::tryRecoverSessionAsync() {
         if (shuttingDown_.load() || explicitSignOut_.load() || !scClient_.hasAuthToken()) {
             return;
         }
+        const std::string attemptedToken = scClient_.oauthToken();
+        if (soundcloud::SoundCloudClient::isJwtTokenExpired(attemptedToken)) {
+            {
+                std::scoped_lock lock(rejectedTokenMutex_);
+                lastRejectedToken_ = attemptedToken;
+            }
+            scClient_.clearExpiredToken();
+            sessionRestorePending_.store(true);
+            requestSilentAuthRefreshAsync(false);
+            return;
+        }
         (void)scClient_.ensureClientId(false);
         std::string err;
         auto me = scClient_.fetchMe(&err);
         if (me) {
             sessionRestorePending_.store(false);
+            silentAuthRefreshBusy_.store(false);
+            autoLoginModalOpenedThisEpisode_.store(false);
+            {
+                std::scoped_lock lock(rejectedTokenMutex_);
+                lastRejectedToken_.clear();
+            }
             {
                 std::scoped_lock lock(userMutex_);
                 currentUser_ = me;
@@ -1494,13 +1623,13 @@ void AppController::tryRecoverSessionAsync() {
             });
             handleDiscover(false);
         } else if (err == "Session expired") {
-            sessionRestorePending_.store(false);
-            scClient_.clearSession();
             {
-                std::scoped_lock lock(userMutex_);
-                currentUser_.reset();
+                std::scoped_lock lock(rejectedTokenMutex_);
+                lastRejectedToken_ = attemptedToken;
             }
-            emitAuthState();
+            sessionRestorePending_.store(true);
+            scClient_.clearExpiredToken();
+            requestSilentAuthRefreshAsync(false);
         }
     });
 }
@@ -1697,47 +1826,70 @@ void AppController::handleBootstrap() {
 
     (void)scClient_.ensureClientId(false);
     if (scClient_.hasAuthToken()) {
-        std::string err;
-        auto me = scClient_.fetchMe(&err);
-        if (me) {
+        const std::string bootToken = scClient_.oauthToken();
+        if (soundcloud::SoundCloudClient::isJwtTokenExpired(bootToken)) {
             {
-                std::scoped_lock lock(userMutex_);
-                currentUser_ = me;
+                std::scoped_lock lock(rejectedTokenMutex_);
+                lastRejectedToken_ = bootToken;
             }
-            emitAuthState();
-            scClient_.refreshLikedIds();
-            scClient_.refreshFollowedArtistIds();
-            scClient_.refreshRepostedTrackIds();
-            emit("likedIdsSynced", {{"ids", scClient_.likedTrackIdsSnapshot()}});
-            emit("socialIdsSynced", {
-                {"followedArtistIds", scClient_.followedArtistIdsSnapshot()},
-                {"repostedTrackIds", scClient_.repostedTrackIdsSnapshot()},
-            });
-            {
-                std::optional<core::Track> restored;
-                {
-                    std::scoped_lock lock(activeTrackMutex_);
-                    if (activeTrack_) {
-                        activeTrack_->liked = scClient_.isTrackLikedLocal(activeTrack_->id);
-                        activeTrack_->reposted = scClient_.isTrackRepostedLocal(activeTrack_->id);
-                        restored = activeTrack_;
-                    }
-                }
-                if (restored) {
-                    emit("likeUpdated", {{"trackId", restored->id}, {"liked", restored->liked}, {"track", core::trackToJson(*restored)}});
-                    emit("repostUpdated", {{"trackId", restored->id}, {"reposted", restored->reposted}});
-                }
-            }
-            handleDiscover(false);
-        } else if (err == "Session expired") {
-            sessionRestorePending_.store(false);
-            scClient_.clearSession();
-            emitAuthState();
+            sessionRestorePending_.store(true);
+            scClient_.clearExpiredToken();
+            requestSilentAuthRefreshAsync(false);
             handleDiscover(false);
         } else {
-            sessionRestorePending_.store(true);
-            handleDiscover(false);
+            std::string err;
+            auto me = scClient_.fetchMe(&err);
+            if (me) {
+                {
+                    std::scoped_lock lock(userMutex_);
+                    currentUser_ = me;
+                }
+                emitAuthState();
+                scClient_.refreshLikedIds();
+                scClient_.refreshFollowedArtistIds();
+                scClient_.refreshRepostedTrackIds();
+                emit("likedIdsSynced", {{"ids", scClient_.likedTrackIdsSnapshot()}});
+                emit("socialIdsSynced", {
+                    {"followedArtistIds", scClient_.followedArtistIdsSnapshot()},
+                    {"repostedTrackIds", scClient_.repostedTrackIdsSnapshot()},
+                });
+                {
+                    std::optional<core::Track> restored;
+                    {
+                        std::scoped_lock lock(activeTrackMutex_);
+                        if (activeTrack_) {
+                            activeTrack_->liked = scClient_.isTrackLikedLocal(activeTrack_->id);
+                            activeTrack_->reposted = scClient_.isTrackRepostedLocal(activeTrack_->id);
+                            restored = activeTrack_;
+                        }
+                    }
+                    if (restored) {
+                        emit("likeUpdated", {{"trackId", restored->id}, {"liked", restored->liked}, {"track", core::trackToJson(*restored)}});
+                        emit("repostUpdated", {{"trackId", restored->id}, {"reposted", restored->reposted}});
+                    }
+                }
+                if (soundcloud::SoundCloudClient::isJwtTokenExpiringSoon(bootToken, 600)) {
+                    requestSilentAuthRefreshAsync(false);
+                }
+                handleDiscover(false);
+            } else if (err == "Session expired") {
+                {
+                    std::scoped_lock lock(rejectedTokenMutex_);
+                    lastRejectedToken_ = bootToken;
+                }
+                sessionRestorePending_.store(true);
+                scClient_.clearExpiredToken();
+                requestSilentAuthRefreshAsync(false);
+                handleDiscover(false);
+            } else {
+                sessionRestorePending_.store(true);
+                handleDiscover(false);
+            }
         }
+    } else if (scClient_.hadAccount() && !explicitSignOut_.load()) {
+        sessionRestorePending_.store(true);
+        requestSilentAuthRefreshAsync(false);
+        handleDiscover(false);
     } else {
         handleDiscover(false);
     }
@@ -3151,13 +3303,28 @@ void AppController::executeBrowserWrite(
 
     if (apiFn) {
         apiFn(url, method, token, body,
-            [this, onSuccess = std::move(onSuccess), onError = std::move(onError), suppressErrorToast](
+            [this, token, onSuccess = std::move(onSuccess), onError = std::move(onError), suppressErrorToast](
                 int statusCode,
                 const std::string& err,
                 const std::string& /*challengeUrl*/,
                 const std::string& respBody) {
                 if (statusCode >= 200 && statusCode < 300) {
                     if (onSuccess) onSuccess(respBody);
+                } else if (statusCode == 401 && !explicitSignOut_.load()) {
+                    if (!token.empty()) {
+                        std::scoped_lock lock(rejectedTokenMutex_);
+                        lastRejectedToken_ = token;
+                    }
+                    sessionRestorePending_.store(true);
+                    scClient_.clearExpiredToken();
+                    requestSilentAuthRefreshAsync(false);
+                    const std::string msg = settings().language == "ru"
+                                                ? "Обновляю сессию SoundCloud, повторите действие через пару секунд."
+                                                : "Refreshing SoundCloud session, please retry in a moment.";
+                    if (onError) onError(statusCode, msg);
+                    if (!suppressErrorToast) {
+                        emitToast("info", msg);
+                    }
                 } else if (statusCode == 403) {
                     if (onError) onError(statusCode, err);
                     if (!suppressErrorToast) {

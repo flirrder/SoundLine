@@ -159,6 +159,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, PWSTR pCmd
         },
         [&host]() {
             host.openLocalFilePicker();
+        },
+        [&host](bool forceSigninProbe) {
+            host.requestSilentAuthRefresh(forceSigninProbe);
         });
 
     if (!host.createAndShow(hInstance, nCmdShow)) {

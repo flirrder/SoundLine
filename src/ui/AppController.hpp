@@ -69,6 +69,7 @@ public:
     using CopyTextFn = std::function<void(std::string_view text)>;
     using CustomHotkeysFn = std::function<void(const platform::CustomHotkeyBindings& bindings)>;
     using PickFilesFn = std::function<void()>;
+    using SilentAuthRefreshFn = std::function<void(bool forceSigninProbe)>;
     using BrowserApiFn = std::function<void(
         const std::string& url,
         const std::string& method,
@@ -98,12 +99,14 @@ public:
         WindowCmdFn windowCmd = {},
         CopyTextFn copyText = {},
         CustomHotkeysFn customHotkeys = {},
-        PickFilesFn pickFiles = {});
+        PickFilesFn pickFiles = {},
+        SilentAuthRefreshFn silentAuthRefresh = {});
 
     void handleWebMessage(std::string_view rawJson);
     void openLocalFiles(const std::vector<std::string>& filePaths, bool autoPlay = true);
     void onAuthSuccess(const std::string& oauthToken, const std::string& clientId);
     void onBridgeTokenRefreshed(const std::string& oauthToken);
+    void onSilentAuthRefreshFailed(bool confirmedSignedOut);
     void onAuthCancelled();
     void onMediaAction(platform::MediaAction action);
     void onNavAction(std::string_view direction);
@@ -123,6 +126,7 @@ public:
         const auto tok = scClient_.oauthToken();
         return !tok.empty() && soundcloud::SoundCloudClient::isJwtTokenExpired(tok);
     }
+    [[nodiscard]] bool isRejectedOAuthToken(std::string_view token) const;
 
 private:
     void postTask(std::function<void()> task);
@@ -131,6 +135,7 @@ private:
 
     void handleBootstrap();
     void tryRecoverSessionAsync();
+    void requestSilentAuthRefreshAsync(bool forceSigninProbe);
     void handleDiscover(bool forceRefresh);
     void handleStream(const std::string& nextHref, bool forceRefresh = false);
     void handleLoadWave(
@@ -258,6 +263,12 @@ private:
     std::atomic<bool> explicitSignOut_{false};
     std::atomic<bool> sessionRestorePending_{false};
     std::atomic<bool> authRecoveryBusy_{false};
+    std::atomic<bool> silentAuthRefreshBusy_{false};
+    std::atomic<bool> autoLoginModalOpenedThisEpisode_{false};
+    std::atomic<int64_t> lastSilentRefreshAttemptSec_{0};
+    std::atomic<int64_t> lastProactiveRefreshAttemptSec_{0};
+    mutable std::mutex rejectedTokenMutex_;
+    std::string lastRejectedToken_;
     std::atomic<bool> uiInNowView_{false};
     std::atomic<bool> waveRefillBusy_{false};
     std::atomic<bool> tasteSyncBusy_{false};
@@ -284,6 +295,7 @@ private:
     CopyTextFn copyText_;
     CustomHotkeysFn customHotkeys_;
     PickFilesFn pickFiles_;
+    SilentAuthRefreshFn silentAuthRefresh_;
     std::mutex cbMutex_;
 
     std::mutex startupFilesMutex_;

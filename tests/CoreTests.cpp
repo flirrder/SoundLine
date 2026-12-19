@@ -1128,19 +1128,61 @@ void testSessionJwtAndPersistence() {
     CHECK(our::soundcloud::SoundCloudClient::isJwtTokenExpired(validJwt, 1999999980LL));  // within 30s grace
     CHECK(our::soundcloud::SoundCloudClient::isJwtTokenExpired(expiredJwt, 1700000000LL));
     CHECK(!our::soundcloud::SoundCloudClient::isJwtTokenExpired(opaqueTok, 1700000000LL));
+    CHECK(our::soundcloud::SoundCloudClient::jwtTokenExpirySec(validJwt) == 2000000000LL);
+    CHECK(our::soundcloud::SoundCloudClient::jwtTokenExpirySec(opaqueTok) == 0LL);
+    CHECK(!our::soundcloud::SoundCloudClient::isJwtTokenExpiringSoon(validJwt, 600, 1999999000LL));
+    CHECK(our::soundcloud::SoundCloudClient::isJwtTokenExpiringSoon(validJwt, 600, 1999999450LL));
+    CHECK(!our::soundcloud::SoundCloudClient::isJwtTokenExpiringSoon(opaqueTok, 600, 1700000000LL));
 
     std::error_code ec;
     const auto tempDir = std::filesystem::temp_directory_path() / "soundline_session_persist_test";
     std::filesystem::remove_all(tempDir, ec);
+    std::filesystem::create_directories(tempDir, ec);
+    {
+        // Legacy session.json without hadAccount field should infer hadAccount from non-empty oauthToken
+        std::ofstream ofs(tempDir / "session.json", std::ios::binary | std::ios::trunc);
+        ofs << R"({"oauthToken":"legacy-tok","clientId":"legacy-cid"})";
+    }
     our::soundcloud::SessionStore sessStore(tempDir / "session.json", tempDir / "history.json");
-    CHECK(sessStore.saveSession({"tok-abc", "cid-123"}));
     auto loaded = sessStore.loadSession();
+    CHECK(loaded.oauthToken == "legacy-tok");
+    CHECK(loaded.clientId == "legacy-cid");
+    CHECK(loaded.hadAccount == true);
+
+    CHECK(sessStore.saveSession({"tok-abc", "cid-123", true}));
+    loaded = sessStore.loadSession();
     CHECK(loaded.oauthToken == "tok-abc");
     CHECK(loaded.clientId == "cid-123");
-    sessStore.clearSession();
+    CHECK(loaded.hadAccount == true);
+
+    // Expiring token clears oauthToken but preserves hadAccount for silent auto-relogin
+    sessStore.clearSession(true);
     loaded = sessStore.loadSession();
     CHECK(loaded.oauthToken.empty());
     CHECK(loaded.clientId == "cid-123");
+    CHECK(loaded.hadAccount == true);
+
+    // Explicit sign-out clears both oauthToken and hadAccount
+    sessStore.clearSession(false);
+    loaded = sessStore.loadSession();
+    CHECK(loaded.oauthToken.empty());
+    CHECK(loaded.clientId == "cid-123");
+    CHECK(loaded.hadAccount == false);
+
+    // SoundCloudClient::clearExpiredToken vs clearSession
+    our::core::DiskCache cache(tempDir / "cache", 1024 * 1024);
+    our::soundcloud::SoundCloudClient client(cache, sessStore);
+    CHECK(!client.hadAccount());
+    client.setSession("tok-live", "cid-live");
+    CHECK(client.hasAuthToken());
+    CHECK(client.hadAccount());
+    client.clearExpiredToken();
+    CHECK(!client.hasAuthToken());
+    CHECK(client.hadAccount());
+    client.setSession("tok-live-2", "cid-live");
+    client.clearSession();
+    CHECK(!client.hasAuthToken());
+    CHECK(!client.hadAccount());
     std::filesystem::remove_all(tempDir, ec);
 }
 

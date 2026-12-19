@@ -87,12 +87,16 @@ public:
     SoundCloudClient(core::DiskCache& cache, SessionStore& sessionStore, RuBypassProxy* bypassProxy = nullptr);
 
     void setSession(std::string oauthToken, std::string clientId = {});
-    void setSessionExpiredCallback(std::function<void()> cb);
+    void setSessionExpiredCallback(std::function<void(const std::string& expiredToken)> cb);
     void clearSession();
+    void clearExpiredToken();
     [[nodiscard]] bool hasAuthToken() const;
+    [[nodiscard]] bool hadAccount() const;
     [[nodiscard]] std::string oauthToken() const;
     [[nodiscard]] std::string clientId() const;
+    [[nodiscard]] static int64_t jwtTokenExpirySec(std::string_view token);
     [[nodiscard]] static bool isJwtTokenExpired(std::string_view token, int64_t nowSec = 0);
+    [[nodiscard]] static bool isJwtTokenExpiringSoon(std::string_view token, int64_t marginSec = 300, int64_t nowSec = 0);
 
     [[nodiscard]] bool ensureClientId(bool forceRefresh = false);
 
@@ -254,7 +258,7 @@ public:
     [[nodiscard]] SessionStore& sessionStoreMut() noexcept { return sessionStore_; }
 
 private:
-    bool clearSessionReturningHadToken();
+    bool clearSessionReturningHadToken(bool preserveHadAccount, std::string* outClearedToken = nullptr);
     void handleExpiredSession();
 
     HttpResponse apiGet(std::string_view pathOrUrl, bool allowClientIdRetry = true, const std::atomic<bool>* cancelFlag = nullptr);
@@ -278,7 +282,8 @@ private:
     std::string oauthToken_;
     std::string clientId_;
     std::string appVersion_;
-    std::function<void()> sessionExpiredCb_;
+    bool hadAccount_ = false;
+    std::function<void(const std::string& expiredToken)> sessionExpiredCb_;
     std::atomic<int64_t> meUserId_{0};
 
     mutable std::mutex likesMutex_;

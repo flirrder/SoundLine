@@ -127,6 +127,11 @@ SessionData SessionStore::loadSession() const {
             if (j.contains("clientId") && j["clientId"].is_string()) {
                 data.clientId = j["clientId"].get<std::string>();
             }
+            if (j.contains("hadAccount") && j["hadAccount"].is_boolean()) {
+                data.hadAccount = j["hadAccount"].get<bool>();
+            } else {
+                data.hadAccount = !data.oauthToken.empty();
+            }
         }
     } catch (...) {
         return {};
@@ -139,10 +144,11 @@ bool SessionStore::saveSession(const SessionData& session) const {
     return atomicWriteJson(sessionFile_, nlohmann::json{
         {"oauthToken", session.oauthToken},
         {"clientId", session.clientId},
+        {"hadAccount", session.hadAccount || !session.oauthToken.empty()},
     });
 }
 
-void SessionStore::clearSession() const {
+void SessionStore::clearSession(bool preserveHadAccount) const {
     std::scoped_lock lock(mutex_);
     auto data = SessionData{};
     if (std::filesystem::exists(sessionFile_)) {
@@ -150,8 +156,17 @@ void SessionStore::clearSession() const {
         try {
             nlohmann::json j;
             ifs >> j;
-            if (j.is_object() && j.contains("clientId") && j["clientId"].is_string()) {
-                data.clientId = j["clientId"].get<std::string>();
+            if (j.is_object()) {
+                if (j.contains("clientId") && j["clientId"].is_string()) {
+                    data.clientId = j["clientId"].get<std::string>();
+                }
+                if (preserveHadAccount) {
+                    if (j.contains("hadAccount") && j["hadAccount"].is_boolean()) {
+                        data.hadAccount = j["hadAccount"].get<bool>();
+                    } else if (j.contains("oauthToken") && j["oauthToken"].is_string()) {
+                        data.hadAccount = !j["oauthToken"].get<std::string>().empty();
+                    }
+                }
             }
         } catch (...) {
         }
@@ -159,6 +174,7 @@ void SessionStore::clearSession() const {
     nlohmann::json j{
         {"oauthToken", ""},
         {"clientId", data.clientId},
+        {"hadAccount", preserveHadAccount ? data.hadAccount : false},
     };
     (void)atomicWriteJson(sessionFile_, j);
 }

@@ -14,6 +14,7 @@ namespace our::soundcloud {
 struct SessionData {
     std::string oauthToken;
     std::string clientId;
+    bool hadAccount = false;
 };
 
 struct PersistedQueueData {
@@ -136,7 +137,7 @@ public:
 
     [[nodiscard]] SessionData loadSession() const;
     bool saveSession(const SessionData& session) const;
-    void clearSession() const;
+    void clearSession(bool preserveHadAccount = false) const;
 
     [[nodiscard]] std::vector<core::Track> loadLocalHistory() const;
     void recordLocalPlay(const core::Track& track);

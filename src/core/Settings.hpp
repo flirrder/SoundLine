@@ -21,7 +21,7 @@ struct AppSettings {
     std::string language = "ru";     // "ru" or "en"
     std::string theme = "studio-warm";
     std::string iconPack = "auto";
-    std::string fontFamily = "segoe";
+    std::string fontFamily = "mono";
     std::string customFontName;
     int cacheMaxMb = 128;
     bool globalMediaKeys = true;

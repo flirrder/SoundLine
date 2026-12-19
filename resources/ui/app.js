@@ -145,6 +145,9 @@
       waveKicker: "Бесконечный поток по вашим интересам",
       wavePlayingTag: "В эфире · Бесконечный поток",
       waveTitle: "Моя волна",
+      waveUpNextTitle: "Далее в волне",
+      waveDislikeHint: "«Не моё» скрывает трек из подборки",
+      tasteSourcesGroupLabel: "Источники вкуса",
       startWaveBtn: "Запустить волну",
       waveBasisLikes: "Подобрано на основе ваших лайков, истории и миксов",
       waveBasisHistory: "Подобрано на основе недавно прослушанных треков",
@@ -205,6 +208,16 @@
       statsTotalPlays: "Всего прослушиваний",
       statsTotalTime: "Время в плеере",
       statsUniqueLabel: "Треков / артистов",
+      statsUniqueTracksLabel: "Уникальных треков",
+      statsUniqueArtistsLabel: "Артистов",
+      statsAvgPlaysFmt: "в среднем {n} на трек",
+      statsPeriodDay: "День",
+      statsPeriodWeek: "Неделя",
+      statsPeriodMonth: "Месяц",
+      statsPeriodAll: "Всё время",
+      statsSpotlightTrack: "Топ-1 трек",
+      statsSpotlightArtist: "Топ-1 артист",
+      statsPeriodEmpty: "За выбранный период пока нет прослушиваний",
       statsTopTracks: "Топ треков",
       statsTopArtists: "Топ артистов",
       statsTopMixes: "Топ миксов и плейлистов",
@@ -318,25 +331,38 @@
       signInShort: "Войти",
       tokenShort: "Токен",
       about: "О программе",
-      aboutTagline: "Быстрый десктопный клиент для SoundCloud на нативном C++20 без рекламы, лишнего визуального шума и Electron.",
+      aboutTagline: "Быстрый нативный плеер для SoundCloud на C++20 без рекламы, Electron и лишнего визуального шума.",
       aboutGithubBtn: "Открыть на GitHub",
+      aboutSiteBtn: "Сайт проекта",
       aboutCopyInfoBtn: "Скопировать о сборке",
       aboutInfoCopied: "Информация о сборке скопирована",
-      aboutAuthorsTitle: "Автор и проект",
+      aboutAuthorsTitle: "Проект и ссылки",
       aboutAuthorsLabel: "Автор",
       aboutVersionLabel: "Версия",
       aboutBuildLabel: "Сборка",
       aboutRepoLabel: "GitHub",
-      aboutLicenseLabel: "Лицензия и статус",
-      aboutLicenseVal: "Open Source · Unofficial Client",
-      aboutFeaturesTitle: "Что внутри",
-      aboutFeat1: "Потоковое аудио HLS (fMP4 AAC) и прогрессивный MP3 через WASAPI",
-      aboutFeat2: "«Моя волна» и «Подбор микса» — умные подборки по вкусу и трекам",
-      aboutFeat3: "10-полосный эквалайзер, Bass Boost 0–600%, нормализация и кроссфейд",
-      aboutFeat4: "Встроенный DoH + Anti-DPI SNI-прокси для работы без стороннего VPN",
-      aboutFeat5: "Windows SMTC, глобальные медиаклавиши, локальные файлы и Discord RPC",
-      aboutStackTitle: "Спецификация и хранение",
-      aboutDisclaimer: "Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, история и кэш хранятся локально только в вашем профиле Windows (%APPDATA%\\Soundline).",
+      aboutSiteLabel: "Сайт",
+      aboutStorageLabel: "Данные и кэш",
+      aboutLicenseLabel: "Лицензия",
+      aboutLicenseVal: "MIT License · Open Source",
+      aboutStatPlatformLabel: "Платформа",
+      aboutStatPlatformVal: "Windows 10/11 x64",
+      aboutStatEngineLabel: "Движок",
+      aboutStatEngineVal: "C++20 · Native",
+      aboutStatLicenseLabel: "Лицензия",
+      aboutStatLicenseVal: "MIT License",
+      aboutStatMobileLabel: "Мобильная версия",
+      aboutStatMobileVal: "Android 8+ (Beta)",
+      aboutCardAudioTitle: "Звук и DSP",
+      aboutCardAudioDesc: "HLS (fMP4 AAC), прогрессивный MP3 и локальные файлы через WASAPI. Усиление 0–600%, 10-полосный EQ, реверберация, нормализация, WSOLA-скорость и кроссфейд.",
+      aboutCardCloudTitle: "SoundCloud и рекомендации",
+      aboutCardCloudDesc: "«Моя волна» с фильтрами вкуса, «Подбор микса», дизлайки и восстановление скрытых треков, копирование лайков и комментарии по таймкодам.",
+      aboutCardNetTitle: "Авто-вход и стабильная сеть",
+      aboutCardNetDesc: "Тихое авто-продление сессии без повторного входа, экран загрузки с проверкой соединения и встроенный DoH + Anti-DPI SNI-прокси без VPN.",
+      aboutCardDeskTitle: "Система и кастомизация",
+      aboutCardDeskDesc: "7 тем, 5 наборов иконок, свои шрифты, мини-плеер, трей, глобальные хоткеи, Windows SMTC, Discord Rich Presence и офлайн-экспорт.",
+      aboutStackTitle: "Технологии",
+      aboutDisclaimer: "Soundline — неофициальный клиент SoundCloud. Треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, настройки, история и кэш хранятся локально в %APPDATA%\\Soundline.",
       settingsAppearance: "Оформление и шрифт",
       themeLabel: "Тема интерфейса",
       themeHint: "Палитра поверхностей, акцент и стиль иконок",
@@ -405,6 +431,20 @@
       copyLikesProgressFmt: "Добавляем в ваши лайки: {done} из {total} (успешно: {added})",
       copyLikesEmptyUser: "У этого пользователя нет открытых лайков",
       copyLikesFromProfileBtn: "Скопировать лайки себе",
+      splashConnecting: "Подключаемся к SoundCloud...",
+      splashLoadingHome: "Загружаем главную...",
+      splashLoadingCovers: "Подгружаем обложки...",
+      splashRetrying: "Повторяем подключение...",
+      splashSlowTitle: "Что-то долго грузится",
+      splashSlowText: "Проверьте интернет-соединение, VPN или режим обхода РФ в настройках.",
+      splashTimeoutTitle: "Превышено время ожидания",
+      splashTimeoutText: "SoundCloud не отвечает. Проверьте соединение или попробуйте снова.",
+      splashErrorTitle: "Не удалось загрузить SoundCloud",
+      splashErrorFallback: "Проверьте интернет-соединение или настройки сети.",
+      splashSkipBtn: "Открыть плеер",
+      splashWinMinTitle: "Свернуть",
+      splashWinMaxTitle: "Развернуть",
+      splashWinCloseTitle: "Закрыть",
     },
     en: {
       navCollection: "Library",
@@ -549,6 +589,9 @@
       waveKicker: "Infinite personalized stream",
       wavePlayingTag: "Live • Infinite stream",
       waveTitle: "My Wave",
+      waveUpNextTitle: "Up next",
+      waveDislikeHint: "Dislike hides a track from the wave",
+      tasteSourcesGroupLabel: "Taste sources",
       startWaveBtn: "Start Wave",
       waveBasisLikes: "Tuned to your likes, history, and mixes",
       waveBasisHistory: "Tuned to your recently played tracks",
@@ -609,6 +652,16 @@
       statsTotalPlays: "Total plays",
       statsTotalTime: "Time listened",
       statsUniqueLabel: "Tracks / artists",
+      statsUniqueTracksLabel: "Unique tracks",
+      statsUniqueArtistsLabel: "Artists",
+      statsAvgPlaysFmt: "avg {n} per track",
+      statsPeriodDay: "Day",
+      statsPeriodWeek: "Week",
+      statsPeriodMonth: "Month",
+      statsPeriodAll: "All time",
+      statsSpotlightTrack: "#1 Track",
+      statsSpotlightArtist: "#1 Artist",
+      statsPeriodEmpty: "No plays recorded for this period yet",
       statsTopTracks: "Top tracks",
       statsTopArtists: "Top artists",
       statsTopMixes: "Top mixes & playlists",
@@ -724,23 +777,36 @@
       about: "About",
       aboutTagline: "Fast native C++20 desktop player for SoundCloud with zero ads, minimal clutter, and no Electron overhead.",
       aboutGithubBtn: "Open on GitHub",
+      aboutSiteBtn: "Website",
       aboutCopyInfoBtn: "Copy build info",
       aboutInfoCopied: "Build info copied to clipboard",
-      aboutAuthorsTitle: "Author & Project",
+      aboutAuthorsTitle: "Project & Links",
       aboutAuthorsLabel: "Author",
       aboutVersionLabel: "Version",
       aboutBuildLabel: "Build",
       aboutRepoLabel: "GitHub",
-      aboutLicenseLabel: "Project status",
-      aboutLicenseVal: "Open Source · Unofficial Client",
-      aboutFeaturesTitle: "Highlights",
-      aboutFeat1: "Direct HLS (fMP4 AAC) and progressive MP3 streaming via WASAPI",
-      aboutFeat2: "My Wave & Mix Lab — smart streams and track-seeded style mixes",
-      aboutFeat3: "10-band equalizer, 0–600% Bass Boost, loudness normalization, and crossfade",
-      aboutFeat4: "Built-in DoH + Anti-DPI SNI proxy without requiring external VPNs",
-      aboutFeat5: "Windows SMTC media overlay, global hotkeys, local files, and Discord RPC",
-      aboutStackTitle: "Stack & Storage",
-      aboutDisclaimer: "Soundline is an unofficial SoundCloud desktop client. Audio streams and metadata are fetched directly from SoundCloud. Session tokens, local history, and cache stay strictly on your PC in %APPDATA%\\Soundline.",
+      aboutSiteLabel: "Website",
+      aboutStorageLabel: "Local storage",
+      aboutLicenseLabel: "License",
+      aboutLicenseVal: "MIT License · Open Source",
+      aboutStatPlatformLabel: "Platform",
+      aboutStatPlatformVal: "Windows 10/11 x64",
+      aboutStatEngineLabel: "Engine",
+      aboutStatEngineVal: "C++20 · Native",
+      aboutStatLicenseLabel: "License",
+      aboutStatLicenseVal: "MIT License",
+      aboutStatMobileLabel: "Mobile",
+      aboutStatMobileVal: "Android 8+ (Beta)",
+      aboutCardAudioTitle: "Audio & DSP",
+      aboutCardAudioDesc: "HLS (fMP4 AAC), progressive MP3, and local files over WASAPI. 0–600% boost, 10-band EQ, reverb, loudness normalization, WSOLA speed, and crossfade.",
+      aboutCardCloudTitle: "SoundCloud & Discovery",
+      aboutCardCloudDesc: "My Wave with taste filters, Mix Lab, dislikes with restore support, copying public likes from other profiles, and timestamped comments.",
+      aboutCardNetTitle: "Auto-login & Network",
+      aboutCardNetDesc: "Seamless silent session renewal without re-clicking Sign In, connection-aware loading screen, and built-in DoH + Anti-DPI SNI proxy without VPNs.",
+      aboutCardDeskTitle: "Desktop & Customization",
+      aboutCardDeskDesc: "7 themes, 5 icon packs, custom fonts, mini-player, tray mode, global hotkeys, Windows SMTC, Discord Rich Presence, and offline export.",
+      aboutStackTitle: "Tech Stack",
+      aboutDisclaimer: "Soundline is an unofficial SoundCloud client. Audio streams and metadata are fetched directly from SoundCloud. Session tokens, settings, history, and cache stay strictly local in %APPDATA%\\Soundline.",
       settingsAppearance: "Appearance & Font",
       themeLabel: "Color theme",
       themeHint: "Surface palette, accent color, and matched icon style",
@@ -809,6 +875,20 @@
       copyLikesProgressFmt: "Adding to your likes: {done} of {total} (added: {added})",
       copyLikesEmptyUser: "This user has no public likes",
       copyLikesFromProfileBtn: "Copy likes to mine",
+      splashConnecting: "Connecting to SoundCloud...",
+      splashLoadingHome: "Loading home...",
+      splashLoadingCovers: "Loading artwork...",
+      splashRetrying: "Reconnecting...",
+      splashSlowTitle: "Taking longer than expected",
+      splashSlowText: "Check your internet connection, VPN, or proxy settings.",
+      splashTimeoutTitle: "Connection timed out",
+      splashTimeoutText: "SoundCloud isn't responding. Check your connection or try again.",
+      splashErrorTitle: "Couldn't load SoundCloud",
+      splashErrorFallback: "Check your internet connection or network settings.",
+      splashSkipBtn: "Continue",
+      splashWinMinTitle: "Minimize",
+      splashWinMaxTitle: "Maximize",
+      splashWinCloseTitle: "Close",
     },
   };
 
@@ -833,7 +913,7 @@
       language: "ru",
       theme: "studio-warm",
       iconPack: "auto",
-      fontFamily: "segoe",
+      fontFamily: "mono",
       customFontName: "",
       cacheMaxMb: 128,
       globalMediaKeys: true,
@@ -909,6 +989,7 @@
     dislikedList: { tracks: [], loading: false },
     offline: { tracks: [], totalBytes: 0, loading: false },
     stats: { totalPlays: 0, totalDurationMs: 0, uniqueTracks: 0, uniqueArtists: 0, topTracks: [], topArtists: [], topMixes: [], periods: null, loading: false },
+    statsPeriod: "all",
     pinnedPlaylists: [],
     profileTopPeriod: "day",
     search: { query: "", category: "tracks", tracks: [], playlists: [], users: [], nextHref: "", loading: false, error: "" },
@@ -1477,15 +1558,13 @@
     }
   }
 
-  function renderBrandMark(size = 18) {
-    const pack = getEffectiveIconPack();
-    const rx = pack === "sharp" ? "0" : pack === "minimal" ? "0.6" : "1";
-    return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
-      <rect class="brand-bar-accent" x="1.7" y="7" width="2.2" height="6" rx="${rx}" />
-      <rect class="brand-bar-accent" x="5.3" y="4.5" width="2.2" height="11" rx="${rx}" />
-      <rect class="brand-bar-accent" x="8.9" y="2" width="2.2" height="16" rx="${rx}" />
-      <rect class="brand-bar-ink" x="12.5" y="5" width="2.2" height="10" rx="${rx}" />
-      <rect class="brand-bar-ink" x="16.1" y="3.5" width="2.2" height="13" rx="${rx}" />
+  function renderBrandMark(size = 20) {
+    return `<svg class="brand-icon-svg" width="${size}" height="${size}" viewBox="30 34 198 188" fill="none">
+      <rect class="brand-bar-accent" x="35" y="93" width="24" height="71" />
+      <rect class="brand-bar-accent" x="76" y="65" width="24" height="127" />
+      <rect class="brand-bar-accent" x="116" y="42" width="25" height="173" />
+      <rect class="brand-bar-ink" x="157" y="75" width="25" height="107" />
+      <rect class="brand-bar-ink" x="198" y="57" width="25" height="143" />
     </svg>`;
   }
 
@@ -1500,7 +1579,7 @@
 
   function syncStaticIcons() {
     document.querySelectorAll("[data-brand-mark]").forEach((el) => {
-      el.innerHTML = renderBrandMark(Number(el.dataset.brandSize || 18));
+      el.innerHTML = renderBrandMark(Number(el.dataset.brandSize || 20));
     });
     document.querySelectorAll("[data-icon]").forEach((el) => {
       const iconName = el.dataset.icon;
@@ -1520,7 +1599,7 @@
     root.dataset.theme = themeId;
     root.dataset.iconPack = pack;
 
-    const fontKey = FONT_PRESETS[state.settings.fontFamily] ? state.settings.fontFamily : "segoe";
+    const fontKey = FONT_PRESETS[state.settings.fontFamily] ? state.settings.fontFamily : "mono";
     let sansFont = FONT_PRESETS[fontKey].sans;
     let displayFont = FONT_PRESETS[fontKey].display;
     if (fontKey === "custom") {
@@ -3813,19 +3892,30 @@
                 ${imgTag(tr.artworkUrl, "detail-cover")}
               </div>
               <div class="now-deck-meta">
-                <div class="detail-kind">${escapeHtml(t("trackLabel"))}${tr.genre ? " · " + escapeHtml(tr.genre) : ""}</div>
+                <div class="now-kicker-row">
+                  <span class="now-kicker-pill">${escapeHtml(tr.genre || t("trackLabel"))}</span>
+                  ${state.playbackContext && state.playbackContext.title ? `<span class="now-kicker-pill">${escapeHtml(state.playbackContext.title)}</span>` : ""}
+                  ${state.codecLabel ? `<span class="now-kicker-pill is-codec">${escapeHtml(state.codecLabel)}</span>` : ""}
+                </div>
                 <h1 class="detail-title now-title" id="nowTrackTitle" title="${escapeHtml(tr.title)}">${escapeHtml(tr.title)}</h1>
                 <div class="detail-meta now-artist-row">
                   <button class="track-artist-btn now-artist-btn" id="btnNowArtist" type="button">${escapeHtml(tr.artistName)}</button>
                   ${tr.artistId > 0 ? `<button class="btn-follow-mini ${isArtistFollowed(tr.artistId) ? "active" : ""}" id="btnNowFollow" data-follow-artist="${tr.artistId}" type="button">${escapeHtml(isArtistFollowed(tr.artistId) ? t("followingArtist") : t("follow"))}</button>` : ""}
                 </div>
-                ${state.playbackContext && state.playbackContext.title ? `<div class="now-context-hint">${escapeHtml(t("fromContextPrefix"))} ${escapeHtml(state.playbackContext.title)}</div>` : ""}
               </div>
               <div class="now-hero-stats">
-                <span>${formatNumber(tr.playbackCount)} ${escapeHtml(t("playsWord"))}</span>
-                <span>${formatNumber(tr.likesCount)} ${escapeHtml(t("likes").toLowerCase())}</span>
-                <span>${formatTime((tr.durationMs || 0) / 1000)}</span>
-                ${state.codecLabel ? `<span>${escapeHtml(state.codecLabel)}</span>` : ""}
+                <div class="now-stat-cell">
+                  <span class="now-stat-val">${formatCompactNumber(tr.playbackCount)}</span>
+                  <span class="now-stat-key">${escapeHtml(t("playsWord"))}</span>
+                </div>
+                <div class="now-stat-cell">
+                  <span class="now-stat-val">${formatCompactNumber(tr.likesCount)}</span>
+                  <span class="now-stat-key">${escapeHtml(t("likes").toLowerCase())}</span>
+                </div>
+                <div class="now-stat-cell">
+                  <span class="now-stat-val">${formatTime((tr.durationMs || 0) / 1000)}</span>
+                  <span class="now-stat-key">${escapeHtml(t("likesColTime").toLowerCase())}</span>
+                </div>
               </div>
               <div class="detail-actions">
                 <button class="btn-accent" id="btnNowStation" type="button">${escapeHtml(t("station"))}</button>
@@ -4128,13 +4218,12 @@
         state.wave.basis === "mixes" ? "waveBasisMixes" : "waveBasisCharts";
 
       html += `
-        <div class="page-header">
-          <h1 class="page-title">${escapeHtml(isWaveTab ? t("waveTab") : t("followingTab"))}</h1>
-          ${canRefresh ? `<div class="page-actions"><button class="btn-secondary btn-compact" id="btnRefreshStream" type="button" ${isRefreshing ? "disabled" : ""}>${REFRESH_SVG}<span>${escapeHtml(isRefreshing ? t("refreshing") : t("refresh"))}</span></button></div>` : ""}
-        </div>
-        <div class="tab-row">
-          <button class="tab-btn ${isWaveTab ? "active" : ""}" data-stream-tab="wave" type="button">${escapeHtml(t("waveTab"))}</button>
-          <button class="tab-btn ${!isWaveTab ? "active" : ""}" data-stream-tab="following" type="button">${escapeHtml(t("followingTab"))}</button>
+        <div class="stream-top-row">
+          <div class="tab-row">
+            <button class="tab-btn ${isWaveTab ? "active" : ""}" data-stream-tab="wave" type="button">${escapeHtml(t("waveTab"))}</button>
+            <button class="tab-btn ${!isWaveTab ? "active" : ""}" data-stream-tab="following" type="button">${escapeHtml(t("followingTab"))}</button>
+          </div>
+          ${(!isWaveTab && canRefresh) ? `<button class="btn-secondary btn-compact" id="btnRefreshStream" type="button" ${isRefreshing ? "disabled" : ""}>${REFRESH_SVG}<span>${escapeHtml(isRefreshing ? t("refreshing") : t("refresh"))}</span></button>` : ""}
         </div>
       `;
 
@@ -4188,35 +4277,68 @@
         };
         const draftMinPlays = Number(draft.waveMinPlays ?? minPlaysVal);
         const tasteChipsHtml = tasteTokens.length > 0
-          ? `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span><span class="wave-taste-items">${tasteTokens.map((tok) => `<span class="wave-taste-item">${tok}</span>`).join(`<span class="wave-taste-sep">·</span>`)}</span></div>`
-          : "";
-        const syncMetaHtml = `<div class="wave-taste-meta"><span>${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span><button class="btn-ghost btn-compact" id="btnSyncTasteNow" type="button">${escapeHtml(t("tasteSyncBtn"))}</button><button class="btn-ghost btn-compact ${state.tasteConfigOpen ? "active" : ""}" id="btnToggleTasteConfig" type="button">${renderIcon("settings", 12)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span></button></div>`;
+          ? `<div class="wave-taste-row">
+              <span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span>
+              <span class="wave-taste-items">
+                ${tasteArtists.slice(0, 4).map((a) => `<span class="wave-taste-item">${escapeHtml(a)}</span>`).join("")}
+                ${tasteGenres.slice(0, 3).map((g) => `<span class="wave-taste-item is-genre">#${escapeHtml(g)}</span>`).join("")}
+              </span>
+            </div>`
+          : `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(waveSubText)}</span></div>`;
+        const syncMetaHtml = `<div class="wave-taste-meta"><span>${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span></div>`;
+        const hasCustomTasteFilter = !allSourcesActive || minPlaysVal > 0;
         const tasteConfigPanelHtml = state.tasteConfigOpen ? `
           <div class="taste-config-panel" id="tasteConfigPanel">
-            <div class="taste-config-head">
-              <span class="taste-config-hint">${escapeHtml(t("tasteSourcesHint"))}</span>
-              <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
-            </div>
-            <div class="taste-source-pills">
-              ${tasteSourceDefs.map((item) => {
-                const on = draft[item.key] !== false;
-                return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
-              }).join("")}
-            </div>
-            <div class="taste-filter-group">
-              <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
-              <div class="taste-source-pills">
-                ${minPlaysOpts.map((opt) => {
-                  const active = draftMinPlays === opt.val;
-                  return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
-                }).join("")}
+            <div class="taste-config-grid">
+              <div class="taste-config-col">
+                <div class="taste-config-head">
+                  <span class="taste-filter-label">${escapeHtml(t("tasteSourcesGroupLabel"))}</span>
+                  <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
+                </div>
+                <div class="taste-source-pills">
+                  ${tasteSourceDefs.map((item) => {
+                    const on = draft[item.key] !== false;
+                    return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="taste-config-col">
+                <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
+                <div class="taste-source-pills">
+                  ${minPlaysOpts.map((opt) => {
+                    const active = draftMinPlays === opt.val;
+                    return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
+                  }).join("")}
+                </div>
               </div>
             </div>
-            <div class="taste-config-actions">
-              <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
+            <div class="taste-config-footer">
+              <span class="taste-config-hint">${escapeHtml(t("tasteSourcesHint"))}</span>
+              <div class="taste-config-actions">
+                <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
+              </div>
             </div>
           </div>
         ` : "";
+
+        const waveArts = [];
+        const seenArts = new Set();
+        for (const tr of (state.wave.tracks || [])) {
+          const url = tr && tr.artworkUrl ? String(tr.artworkUrl).trim() : "";
+          if (url && !seenArts.has(url)) {
+            seenArts.add(url);
+            waveArts.push(url);
+            if (waveArts.length >= 3) break;
+          }
+        }
+        const renderArtSlot = (idx, slotNum) => {
+          const url = waveArts[idx] || "";
+          if (url) {
+            return `<div class="wave-art-card slot-${slotNum}"><img src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer" /></div>`;
+          }
+          return `<div class="wave-art-card slot-${slotNum} is-empty">${renderIcon("disc", slotNum === 1 ? 38 : 26)}</div>`;
+        };
+
         html += `
           <section class="wave-banner ${waveActive ? "is-playing" : ""}" id="waveBanner">
             <div class="wave-copy">
@@ -4224,18 +4346,31 @@
                 <span class="wave-live-dot"></span>
                 <span id="waveKickerText">${escapeHtml(waveActive ? t("wavePlayingTag") : t("waveKicker"))}</span>
               </div>
-              <h2 class="wave-title">${escapeHtml(t("waveTitle"))}</h2>
+              <h1 class="wave-title">${escapeHtml(t("waveTitle"))}</h1>
               <p class="wave-sub">${escapeHtml(waveSubText)}</p>
-              ${tasteChipsHtml}
-              ${syncMetaHtml}
-              ${tasteConfigPanelHtml}
+              <div class="wave-controls">
+                <button class="btn-accent wave-play-btn" id="btnStartWave" type="button">
+                  ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
+                </button>
+                <button class="btn-secondary wave-sec-btn" id="btnSyncTasteNow" type="button">
+                  ${REFRESH_SVG}<span>${escapeHtml(t("tasteSyncBtn"))}</span>
+                </button>
+                <button class="btn-secondary wave-sec-btn ${(state.tasteConfigOpen || hasCustomTasteFilter) ? "active" : ""}" id="btnToggleTasteConfig" type="button">
+                  ${renderIcon("settings", 13)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span>
+                </button>
+              </div>
             </div>
-            <div class="wave-controls">
-              <button class="btn-accent" id="btnStartWave" type="button">
-                ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
-              </button>
+            <div class="wave-art-collage" aria-hidden="true">
+              ${renderArtSlot(2, 3)}
+              ${renderArtSlot(1, 2)}
+              ${renderArtSlot(0, 1)}
             </div>
           </section>
+          <div class="wave-taste-bar">
+            ${tasteChipsHtml}
+            ${syncMetaHtml}
+          </div>
+          ${tasteConfigPanelHtml}
         `;
         if (state.wave.loading && state.wave.tracks.length === 0) {
           html += renderTrackSkeletons(7);
@@ -4254,6 +4389,15 @@
             `<button class="btn-secondary" id="btnRetryWave" type="button">${escapeHtml(t("refresh"))}</button>`
           );
         } else {
+          html += `
+            <div class="wave-list-head">
+              <div class="wave-list-title-wrap">
+                <h3 class="wave-list-title">${escapeHtml(t("waveUpNextTitle"))}</h3>
+                <span class="wave-list-count">${state.wave.tracks.length}</span>
+              </div>
+              <span class="wave-list-hint">${escapeHtml(t("waveDislikeHint"))}</span>
+            </div>
+          `;
           html += renderTrackList(state.wave.tracks, "waveTrackList", false, { showDislike: true });
           html += `<div class="load-more-row"><button class="btn-secondary" id="btnLoadMoreWave" type="button" ${state.wave.loading ? "disabled" : ""}>${escapeHtml(state.wave.loading ? t("refreshing") : t("loadMore"))}</button></div>`;
         }
@@ -5311,14 +5455,40 @@
 
     if (state.view === "stats") {
       const st = state.stats;
-      const maxTrPlays = Math.max(1, ...((st.topTracks || []).map((x) => x.playCount || 0)));
-      const maxArPlays = Math.max(1, ...((st.topArtists || []).map((x) => x.playCount || 0)));
-      const maxMxPlays = Math.max(1, ...((st.topMixes || []).map((x) => x.playCount || 0)));
+      const periodKey = ["day", "week", "month", "all"].includes(state.statsPeriod) ? state.statsPeriod : "all";
+      const periodData = (st.periods && st.periods[periodKey]) ? st.periods[periodKey] : st;
+      const pPlays = Number(periodData.totalPlays || 0);
+      const pDurationMs = Number(periodData.totalDurationMs || 0);
+      const pUniqTracks = Number(periodData.uniqueTracks || 0);
+      const pUniqArtists = Number(periodData.uniqueArtists || 0);
+      const pTopTracks = periodData.topTracks || [];
+      const pTopArtists = periodData.topArtists || [];
+      const pTopMixes = (periodKey === "all" ? (st.topMixes || []) : []);
+      const maxTrPlays = Math.max(1, ...pTopTracks.map((x) => x.playCount || 0));
+      const maxArPlays = Math.max(1, ...pTopArtists.map((x) => x.playCount || 0));
+      const maxMxPlays = Math.max(1, ...pTopMixes.map((x) => x.playCount || 0));
+      const leadTrack = pTopTracks[0] || null;
+      const leadArtist = pTopArtists[0] || null;
+      const avgPerTrack = pUniqTracks > 0 ? (pPlays / pUniqTracks).toFixed(1) : "0";
+      const periodDefs = [
+        { key: "day", label: t("statsPeriodDay") },
+        { key: "week", label: t("statsPeriodWeek") },
+        { key: "month", label: t("statsPeriodMonth") },
+        { key: "all", label: t("statsPeriodAll") },
+      ];
+
       html += `
         <div class="page-header">
           <h1 class="page-title">${escapeHtml(t("statsNav"))}</h1>
           ${st.totalPlays > 0 ? `<button class="btn-secondary btn-compact" id="btnClearStats" type="button">${escapeHtml(t("statsClearBtn"))}</button>` : ""}
         </div>
+        ${st.totalPlays > 0 ? `
+          <div class="stats-period-row">
+            <div class="tab-row" style="margin-bottom:0;border-bottom:0">
+              ${periodDefs.map((d) => `<button class="tab-btn ${periodKey === d.key ? "active" : ""}" data-stats-period="${d.key}" type="button">${escapeHtml(d.label)}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
       `;
       if (state.stats.loading && st.totalPlays === 0) {
         html += renderTrackSkeletons(5);
@@ -5329,87 +5499,127 @@
           t("emptyStats"),
           `<button class="btn-accent" id="btnStatsGoDiscover" type="button">${escapeHtml(t("openDiscoverBtn"))}</button>`
         );
+      } else if (pPlays === 0) {
+        html += renderStudioEmpty(
+          "stats",
+          periodDefs.find((d) => d.key === periodKey)?.label || t("statsNav"),
+          t("statsPeriodEmpty"),
+          `<button class="btn-secondary" id="btnStatsShowAll" type="button">${escapeHtml(t("statsPeriodAll"))}</button>`
+        );
       } else {
         html += `
           <div class="stats-summary-strip">
-            <div class="stats-metric-col">
+            <div class="stats-metric-card">
               <div class="stats-metric-label">${escapeHtml(t("statsTotalPlays"))}</div>
-              <div class="stats-metric-value">${formatNumber(st.totalPlays)}</div>
+              <div class="stats-metric-value">${formatNumber(pPlays)}</div>
+              <div class="stats-metric-sub">${escapeHtml(t("statsAvgPlaysFmt").replace("{n}", avgPerTrack))}</div>
             </div>
-            <div class="stats-metric-col">
+            <div class="stats-metric-card">
               <div class="stats-metric-label">${escapeHtml(t("statsTotalTime"))}</div>
-              <div class="stats-metric-value">${escapeHtml(formatDurationVerbose(st.totalDurationMs))}</div>
+              <div class="stats-metric-value">${escapeHtml(formatDurationVerbose(pDurationMs))}</div>
+              <div class="stats-metric-sub">${escapeHtml(periodDefs.find((d) => d.key === periodKey)?.label || "")}</div>
             </div>
-            <div class="stats-metric-col">
-              <div class="stats-metric-label">${escapeHtml(t("statsUniqueLabel"))}</div>
-              <div class="stats-metric-value">${formatNumber(st.uniqueTracks)} <span class="stats-slash">/</span> ${formatNumber(st.uniqueArtists)}</div>
+            <div class="stats-metric-card">
+              <div class="stats-metric-label">${escapeHtml(t("statsUniqueTracksLabel"))}</div>
+              <div class="stats-metric-value">${formatNumber(pUniqTracks)}</div>
+            </div>
+            <div class="stats-metric-card">
+              <div class="stats-metric-label">${escapeHtml(t("statsUniqueArtistsLabel"))}</div>
+              <div class="stats-metric-value">${formatNumber(pUniqArtists)}</div>
             </div>
           </div>
 
+          ${(leadTrack || leadArtist) ? `
+            <div class="stats-spotlight-grid">
+              ${leadTrack ? `
+                <button class="stats-spotlight-card" id="btnStatLeadTrack" type="button">
+                  <div class="stats-spotlight-art">${PLACEHOLDER_DISC}${imgTag(leadTrack.artworkUrl, "track-thumb")}</div>
+                  <div class="stats-spotlight-body">
+                    <div class="stats-spotlight-kicker">${escapeHtml(t("statsSpotlightTrack"))}</div>
+                    <div class="stats-spotlight-title">${escapeHtml(leadTrack.title)}</div>
+                    <div class="stats-spotlight-sub">${escapeHtml(leadTrack.artistName)}</div>
+                  </div>
+                  <span class="stats-spotlight-pill">${formatNumber(leadTrack.playCount || 0)}</span>
+                </button>
+              ` : ""}
+              ${leadArtist ? `
+                <button class="stats-spotlight-card" id="btnStatLeadArtist" type="button" data-artist-id="${leadArtist.artistId}">
+                  <div class="stats-spotlight-art round">${PLACEHOLDER_DISC}${imgTag(leadArtist.avatarUrl, "track-thumb")}</div>
+                  <div class="stats-spotlight-body">
+                    <div class="stats-spotlight-kicker">${escapeHtml(t("statsSpotlightArtist"))}</div>
+                    <div class="stats-spotlight-title">${escapeHtml(leadArtist.artistName)}</div>
+                    <div class="stats-spotlight-sub">${escapeHtml(formatDurationVerbose(leadArtist.durationMs))}</div>
+                  </div>
+                  <span class="stats-spotlight-pill">${formatNumber(leadArtist.playCount || 0)}</span>
+                </button>
+              ` : ""}
+            </div>
+          ` : ""}
+
           <div class="stats-split">
             <section class="stats-col">
-              <div class="section-head">
-                <div class="section-head-left">
-                  <h2 class="section-title">${escapeHtml(t("statsTopTracks"))}</h2>
-                  <span class="section-meta">${(st.topTracks || []).length}</span>
+              <div class="stats-card">
+                <div class="stats-card-head">
+                  <h2 class="stats-card-title">${escapeHtml(t("statsTopTracks"))}</h2>
+                  <span class="stats-card-count">${pTopTracks.length}</span>
                 </div>
-              </div>
-              <div class="stats-rank-list">
-                ${(st.topTracks || []).map((tr, i) => `
-                  <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-track-idx="${i}">
-                    <span class="stats-rank-idx">${i + 1}</span>
-                    <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(tr.artworkUrl, "track-thumb")}</div>
-                    <div class="stats-rank-info">
-                      <div class="stats-rank-title">${escapeHtml(tr.title)}</div>
-                      <div class="stats-rank-sub">${escapeHtml(tr.artistName)}</div>
-                      <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((tr.playCount || 0) / maxTrPlays) * 100)}%"></div></div>
+                <div class="stats-rank-list">
+                  ${pTopTracks.map((tr, i) => `
+                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-track-idx="${i}">
+                      <span class="stats-rank-idx">${i + 1}</span>
+                      <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(tr.artworkUrl, "track-thumb")}</div>
+                      <div class="stats-rank-info">
+                        <div class="stats-rank-title">${escapeHtml(tr.title)}</div>
+                        <div class="stats-rank-sub">${escapeHtml(tr.artistName)}</div>
+                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((tr.playCount || 0) / maxTrPlays) * 100)}%"></div></div>
+                      </div>
+                      <span class="stats-rank-count">${formatNumber(tr.playCount || 0)}</span>
                     </div>
-                    <span class="stats-rank-count">${formatNumber(tr.playCount || 0)}</span>
-                  </div>
-                `).join("")}
+                  `).join("")}
+                </div>
               </div>
             </section>
 
             <section class="stats-col">
-              <div class="section-head">
-                <div class="section-head-left">
-                  <h2 class="section-title">${escapeHtml(t("statsTopArtists"))}</h2>
-                  <span class="section-meta">${(st.topArtists || []).length}</span>
-                </div>
-              </div>
-              <div class="stats-rank-list" style="margin-bottom:${(st.topMixes || []).length ? "28px" : "0"}">
-                ${(st.topArtists || []).map((ar, i) => `
-                  <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-artist-id="${ar.artistId}">
-                    <span class="stats-rank-idx">${i + 1}</span>
-                    <div class="track-thumb-wrap" style="border-radius:50%">${PLACEHOLDER_DISC}${imgTag(ar.avatarUrl, "track-thumb")}</div>
-                    <div class="stats-rank-info">
-                      <div class="stats-rank-title">${escapeHtml(ar.artistName)}</div>
-                      <div class="stats-rank-sub">${escapeHtml(formatDurationVerbose(ar.durationMs))}</div>
-                      <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((ar.playCount || 0) / maxArPlays) * 100)}%"></div></div>
-                    </div>
-                    <span class="stats-rank-count">${formatNumber(ar.playCount || 0)}</span>
-                  </div>
-                `).join("")}
-              </div>
-              ${(st.topMixes || []).length ? `
-                <div class="section-head">
-                  <div class="section-head-left">
-                    <h2 class="section-title">${escapeHtml(t("statsTopMixes"))}</h2>
-                    <span class="section-meta">${st.topMixes.length}</span>
-                  </div>
+              <div class="stats-card">
+                <div class="stats-card-head">
+                  <h2 class="stats-card-title">${escapeHtml(t("statsTopArtists"))}</h2>
+                  <span class="stats-card-count">${pTopArtists.length}</span>
                 </div>
                 <div class="stats-rank-list">
-                  ${st.topMixes.map((mx, i) => `
-                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-mix-idx="${i}">
+                  ${pTopArtists.map((ar, i) => `
+                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-artist-id="${ar.artistId}">
                       <span class="stats-rank-idx">${i + 1}</span>
-                      <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(mx.artworkUrl, "track-thumb")}</div>
+                      <div class="track-thumb-wrap" style="border-radius:50%">${PLACEHOLDER_DISC}${imgTag(ar.avatarUrl, "track-thumb")}</div>
                       <div class="stats-rank-info">
-                        <div class="stats-rank-title">${escapeHtml(mx.title)}</div>
-                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((mx.playCount || 0) / maxMxPlays) * 100)}%"></div></div>
+                        <div class="stats-rank-title">${escapeHtml(ar.artistName)}</div>
+                        <div class="stats-rank-sub">${escapeHtml(formatDurationVerbose(ar.durationMs))}</div>
+                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((ar.playCount || 0) / maxArPlays) * 100)}%"></div></div>
                       </div>
-                      <span class="stats-rank-count">${formatNumber(mx.playCount || 0)}</span>
+                      <span class="stats-rank-count">${formatNumber(ar.playCount || 0)}</span>
                     </div>
                   `).join("")}
+                </div>
+              </div>
+              ${pTopMixes.length ? `
+                <div class="stats-card">
+                  <div class="stats-card-head">
+                    <h2 class="stats-card-title">${escapeHtml(t("statsTopMixes"))}</h2>
+                    <span class="stats-card-count">${pTopMixes.length}</span>
+                  </div>
+                  <div class="stats-rank-list">
+                    ${pTopMixes.map((mx, i) => `
+                      <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-mix-idx="${i}">
+                        <span class="stats-rank-idx">${i + 1}</span>
+                        <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(mx.artworkUrl, "track-thumb")}</div>
+                        <div class="stats-rank-info">
+                          <div class="stats-rank-title">${escapeHtml(mx.title)}</div>
+                          <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((mx.playCount || 0) / maxMxPlays) * 100)}%"></div></div>
+                        </div>
+                        <span class="stats-rank-count">${formatNumber(mx.playCount || 0)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
                 </div>
               ` : ""}
             </section>
@@ -5422,9 +5632,35 @@
       if (clr) clr.addEventListener("click", () => send("clearStats"));
       const statsDisc = document.getElementById("btnStatsGoDiscover");
       if (statsDisc) statsDisc.addEventListener("click", () => navigateTo("discover"));
+      const showAllBtn = document.getElementById("btnStatsShowAll");
+      if (showAllBtn) showAllBtn.addEventListener("click", () => {
+        state.statsPeriod = "all";
+        renderMain();
+      });
+      root.querySelectorAll("[data-stats-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.statsPeriod;
+          if (!next || next === state.statsPeriod) return;
+          state.statsPeriod = next;
+          renderMain();
+        });
+      });
+      const leadTrBtn = document.getElementById("btnStatLeadTrack");
+      if (leadTrBtn && pTopTracks.length > 0) {
+        leadTrBtn.addEventListener("click", () => {
+          playTracks(pTopTracks, 0, { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
+        });
+      }
+      const leadArBtn = document.getElementById("btnStatLeadArtist");
+      if (leadArBtn) {
+        leadArBtn.addEventListener("click", () => {
+          const id = Number(leadArBtn.dataset.artistId || 0);
+          if (id > 0) openArtist(id);
+        });
+      }
       root.querySelectorAll("[data-stat-track-idx]").forEach((row) => {
         row.addEventListener("click", () => {
-          playTracks(st.topTracks, Number(row.dataset.statTrackIdx), { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
+          playTracks(pTopTracks, Number(row.dataset.statTrackIdx), { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
         });
       });
       root.querySelectorAll("[data-stat-artist-id]").forEach((row) => {
@@ -5435,7 +5671,7 @@
       });
       root.querySelectorAll("[data-stat-mix-idx]").forEach((row) => {
         row.addEventListener("click", () => {
-          const mx = st.topMixes[Number(row.dataset.statMixIdx)];
+          const mx = pTopMixes[Number(row.dataset.statMixIdx)];
           if (mx) openPlaylist(mx);
         });
       });
@@ -5931,12 +6167,12 @@
                 <select id="selFontFamily" class="select-input">
                   ${Object.entries(FONT_PRESETS).map(([k, fp]) => {
                     const label = state.lang === "ru" ? fp.labelRu : fp.labelEn;
-                    return `<option value="${k}" ${(s.fontFamily || "segoe") === k ? "selected" : ""}>${escapeHtml(label)}</option>`;
+                    return `<option value="${k}" ${(s.fontFamily || "mono") === k ? "selected" : ""}>${escapeHtml(label)}</option>`;
                   }).join("")}
                 </select>
               </div>
             </div>
-            ${(s.fontFamily || "segoe") === "custom" ? `
+            ${(s.fontFamily || "mono") === "custom" ? `
               <div class="field-row">
                 <div class="field-copy"><div class="field-label">${escapeHtml(t("fontCustomLabel"))}</div></div>
                 <div class="field-control proxy-input-wrap">
@@ -6096,7 +6332,7 @@
                 <div class="discord-preview-art" id="discordPreviewArt">
                   ${(s.discordShowArtwork !== false && state.nowPlaying && state.nowPlaying.artworkUrl)
                     ? `<img src="${escapeHtml(state.nowPlaying.artworkUrl)}" alt="" referrerpolicy="no-referrer" />`
-                    : renderBrandMark(22)}
+                    : renderBrandMark(28)}
                 </div>
                 <div class="discord-preview-copy">
                   <div class="discord-preview-app">${escapeHtml(t("discordListeningPrefix"))} Soundline</div>
@@ -6447,16 +6683,23 @@
 
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
+      const siteUrl = "https://flirrder.github.io/SoundLine/";
       const appVersion = "0.1.0";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
+      const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
+      const iconCompass = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+      const iconShield = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`;
+      const iconLayers = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`;
+
       html += `
         <div class="page-header"><h1 class="page-title">${escapeHtml(t("about"))}</h1></div>
         <section class="about-hero">
-          <div class="about-logo-badge" aria-hidden="true">${renderBrandMark(34)}</div>
+          <div class="about-logo-badge" aria-hidden="true">${renderBrandMark(48)}</div>
           <div class="about-title-row">
             <h2 class="about-title">Soundline</h2>
             <span class="about-version-pill">v${appVersion}</span>
+            <span class="about-license-pill">MIT</span>
           </div>
           <p class="about-tagline">${escapeHtml(t("aboutTagline"))}</p>
           <div class="about-cta-row">
@@ -6464,11 +6707,65 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
               <span>${escapeHtml(t("aboutGithubBtn"))}</span>
             </button>
-            <button class="btn-secondary" id="btnAboutCopyInfo" type="button">${escapeHtml(t("aboutCopyInfoBtn"))}</button>
+            <button class="btn-secondary" id="btnAboutSite" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>${escapeHtml(t("aboutSiteBtn"))}</span>
+            </button>
+            <button class="btn-ghost" id="btnAboutCopyInfo" type="button">${escapeHtml(t("aboutCopyInfoBtn"))}</button>
           </div>
         </section>
 
-        <div class="settings-grid">
+        <section class="about-stats-strip">
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatPlatformLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatPlatformVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatEngineLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatEngineVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatLicenseLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatLicenseVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatMobileLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatMobileVal"))}</span>
+          </div>
+        </section>
+
+        <section class="about-feature-grid">
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconWave}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardAudioTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardAudioDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconCompass}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardCloudTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardCloudDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconShield}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardNetTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardNetDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconLayers}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardDeskTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardDeskDesc"))}</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="about-bottom-grid">
           <div class="settings-card">
             <h2 class="settings-card-title">${escapeHtml(t("aboutAuthorsTitle"))}</h2>
             <div class="about-meta-list">
@@ -6478,7 +6775,7 @@
               </div>
               <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutVersionLabel"))}</span>
-                <span class="about-meta-val">v${appVersion}</span>
+                <span class="about-meta-val about-meta-mono">v${appVersion}</span>
               </div>
               <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutBuildLabel"))}</span>
@@ -6489,21 +6786,18 @@
                 <button class="about-link-btn" id="btnAboutRepoLink" type="button">github.com/flirrder/SoundLine</button>
               </div>
               <div class="about-meta-row">
+                <span class="about-meta-key">${escapeHtml(t("aboutSiteLabel"))}</span>
+                <button class="about-link-btn" id="btnAboutSiteLink" type="button">flirrder.github.io/SoundLine</button>
+              </div>
+              <div class="about-meta-row">
+                <span class="about-meta-key">${escapeHtml(t("aboutStorageLabel"))}</span>
+                <span class="about-meta-val about-meta-mono">%APPDATA%\\Soundline</span>
+              </div>
+              <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutLicenseLabel"))}</span>
                 <span class="about-meta-val">${escapeHtml(t("aboutLicenseVal"))}</span>
               </div>
             </div>
-          </div>
-
-          <div class="settings-card">
-            <h2 class="settings-card-title">${escapeHtml(t("aboutFeaturesTitle"))}</h2>
-            <ul class="about-bullet-list">
-              <li>${escapeHtml(t("aboutFeat1"))}</li>
-              <li>${escapeHtml(t("aboutFeat2"))}</li>
-              <li>${escapeHtml(t("aboutFeat3"))}</li>
-              <li>${escapeHtml(t("aboutFeat4"))}</li>
-              <li>${escapeHtml(t("aboutFeat5"))}</li>
-            </ul>
           </div>
 
           <div class="settings-card">
@@ -6512,10 +6806,14 @@
               <span class="about-chip">C++20</span>
               <span class="about-chip">WebView2</span>
               <span class="about-chip">miniaudio</span>
+              <span class="about-chip">WASAPI</span>
               <span class="about-chip">Media Foundation</span>
               <span class="about-chip">WinHTTP / Winsock2</span>
+              <span class="about-chip">DoH + SNI Split</span>
               <span class="about-chip">nlohmann/json</span>
               <span class="about-chip">Windows SMTC</span>
+              <span class="about-chip">Discord RPC</span>
+              <span class="about-chip">Android / Media3 (Beta)</span>
             </div>
             <p class="about-note">${escapeHtml(t("aboutDisclaimer"))}</p>
           </div>
@@ -6524,10 +6822,15 @@
       html += "</div>";
       root.innerHTML = html;
       const openRepo = () => send("openExternal", { url: repoUrl });
+      const openSite = () => send("openExternal", { url: siteUrl });
       document.getElementById("btnAboutGithub").addEventListener("click", openRepo);
       document.getElementById("btnAboutRepoLink").addEventListener("click", openRepo);
+      document.getElementById("btnAboutSite").addEventListener("click", openSite);
+      document.getElementById("btnAboutSiteLink").addEventListener("click", openSite);
       document.getElementById("btnAboutCopyInfo").addEventListener("click", () => {
-        send("copyText", { text: `Soundline v${appVersion} (${buildMeta})\nAuthor: ${authorsText}\nGitHub: ${repoUrl}` });
+        send("copyText", {
+          text: `Soundline v${appVersion} (${buildMeta})\nAuthor: ${authorsText}\nLicense: MIT\nGitHub: ${repoUrl}\nWebsite: ${siteUrl}`,
+        });
         showToast("info", t("aboutInfoCopied"));
       });
       return;
@@ -7073,6 +7376,246 @@
     }
   }
 
+  const SPLASH_SLOW_MS = 6000;
+  const SPLASH_TIMEOUT_MS = 18000;
+  const SPLASH_COVER_TIMEOUT_MS = 4500;
+  const SPLASH_MIN_VISIBLE_MS = 320;
+
+  const splash = {
+    el: null,
+    statusEl: null,
+    progressFillEl: null,
+    alertEl: null,
+    alertTitleEl: null,
+    alertTextEl: null,
+    actionsEl: null,
+    retryBtn: null,
+    skipBtn: null,
+    active: true,
+    leaving: false,
+    bootstrapped: false,
+    discoverDone: false,
+    coverCheckId: 0,
+    mode: "loading",
+    statusKey: "splashConnecting",
+    errorText: "",
+    progress: 16,
+    startedAt: Date.now(),
+    slowTimer: null,
+    timeoutTimer: null,
+    coverTimer: null,
+    leaveTimer: null,
+  };
+
+  function clearSplashTimers() {
+    if (splash.slowTimer) { clearTimeout(splash.slowTimer); splash.slowTimer = null; }
+    if (splash.timeoutTimer) { clearTimeout(splash.timeoutTimer); splash.timeoutTimer = null; }
+    if (splash.coverTimer) { clearTimeout(splash.coverTimer); splash.coverTimer = null; }
+  }
+
+  function setSplashProgress(pct) {
+    const clamped = Math.max(splash.progress, Math.min(100, Math.round(pct)));
+    splash.progress = clamped;
+    if (splash.progressFillEl) {
+      splash.progressFillEl.style.width = `${clamped}%`;
+    }
+  }
+
+  function renderSplashUi() {
+    if (!splash.el || !splash.active) return;
+    splash.el.classList.toggle("is-slow", splash.mode === "slow");
+    splash.el.classList.toggle("is-timeout", splash.mode === "timeout");
+    splash.el.classList.toggle("is-error", splash.mode === "error");
+
+    if (splash.statusEl) {
+      splash.statusEl.textContent = t(splash.statusKey);
+    }
+    if (splash.retryBtn) {
+      splash.retryBtn.textContent = t("retry");
+    }
+    if (splash.skipBtn) {
+      splash.skipBtn.textContent = t("splashSkipBtn");
+    }
+    const minBtn = document.getElementById("btnSplashMin");
+    const maxBtn = document.getElementById("btnSplashMax");
+    const closeBtn = document.getElementById("btnSplashClose");
+    if (minBtn) minBtn.title = t("splashWinMinTitle");
+    if (maxBtn) maxBtn.title = t("splashWinMaxTitle");
+    if (closeBtn) closeBtn.title = t("splashWinCloseTitle");
+
+    const showAlert = splash.mode === "slow" || splash.mode === "timeout" || splash.mode === "error";
+    if (splash.alertEl) splash.alertEl.classList.toggle("hidden", !showAlert);
+    if (splash.actionsEl) splash.actionsEl.classList.toggle("hidden", !showAlert);
+    if (showAlert && splash.alertTitleEl && splash.alertTextEl) {
+      if (splash.mode === "slow") {
+        splash.alertTitleEl.textContent = t("splashSlowTitle");
+        splash.alertTextEl.textContent = t("splashSlowText");
+      } else if (splash.mode === "timeout") {
+        splash.alertTitleEl.textContent = t("splashTimeoutTitle");
+        splash.alertTextEl.textContent = t("splashTimeoutText");
+      } else {
+        splash.alertTitleEl.textContent = t("splashErrorTitle");
+        const detail = String(splash.errorText || "").trim();
+        const fallback = t("splashErrorFallback");
+        splash.alertTextEl.textContent = detail ? `${detail} — ${fallback}` : fallback;
+      }
+    }
+  }
+
+  function startSplashWatchdog() {
+    clearSplashTimers();
+    splash.slowTimer = setTimeout(() => {
+      if (!splash.active || splash.leaving || splash.mode !== "loading") return;
+      splash.mode = "slow";
+      renderSplashUi();
+    }, SPLASH_SLOW_MS);
+
+    splash.timeoutTimer = setTimeout(() => {
+      if (!splash.active || splash.leaving) return;
+      if (splash.mode === "loading" || splash.mode === "slow") {
+        splash.mode = "timeout";
+        renderSplashUi();
+      }
+    }, SPLASH_TIMEOUT_MS);
+  }
+
+  function dismissSplash(immediate = false) {
+    if (!splash.active || splash.leaving) return;
+    splash.leaving = true;
+    splash.coverCheckId += 1;
+    clearSplashTimers();
+    setSplashProgress(100);
+
+    const beginFade = () => {
+      document.body.classList.remove("splash-open");
+      if (!splash.el) {
+        splash.active = false;
+        return;
+      }
+      requestAnimationFrame(() => {
+        if (!splash.el) return;
+        splash.el.classList.add("is-leaving");
+      });
+      if (splash.leaveTimer) clearTimeout(splash.leaveTimer);
+      splash.leaveTimer = setTimeout(() => {
+        splash.active = false;
+        if (splash.el) splash.el.classList.add("hidden");
+      }, 660);
+    };
+
+    if (immediate) {
+      beginFade();
+    } else {
+      const waitMs = Math.max(0, SPLASH_MIN_VISIBLE_MS - (Date.now() - splash.startedAt));
+      setTimeout(beginFade, waitMs);
+    }
+  }
+
+  function waitForSplashCovers() {
+    if (!splash.active || splash.leaving) return;
+    const checkId = ++splash.coverCheckId;
+    splash.statusKey = "splashLoadingCovers";
+    renderSplashUi();
+
+    requestAnimationFrame(() => {
+      if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+      const root = document.getElementById("mainView");
+      const allImgs = root ? Array.from(root.querySelectorAll("img")) : [];
+      const seen = new Set();
+      const pending = [];
+      let total = 0;
+
+      for (const img of allImgs) {
+        const src = (img.getAttribute("src") || "").trim();
+        if (!src || src.startsWith("data:") || seen.has(src)) continue;
+        seen.add(src);
+        total += 1;
+        if (total > 16) break;
+        if (!img.complete) {
+          pending.push(img);
+        }
+      }
+
+      if (pending.length === 0) {
+        dismissSplash(false);
+        return;
+      }
+
+      const trackedTotal = pending.length;
+      let doneCount = 0;
+      const finishOne = () => {
+        if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+        doneCount += 1;
+        setSplashProgress(74 + (doneCount / trackedTotal) * 26);
+        if (doneCount >= trackedTotal) {
+          if (splash.coverTimer) { clearTimeout(splash.coverTimer); splash.coverTimer = null; }
+          dismissSplash(false);
+        }
+      };
+
+      for (const img of pending) {
+        img.addEventListener("load", finishOne, { once: true });
+        img.addEventListener("error", finishOne, { once: true });
+      }
+
+      if (splash.coverTimer) clearTimeout(splash.coverTimer);
+      splash.coverTimer = setTimeout(() => {
+        if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+        dismissSplash(false);
+      }, SPLASH_COVER_TIMEOUT_MS);
+    });
+  }
+
+  function handleSplashRetry() {
+    if (!splash.active || splash.leaving) return;
+    splash.mode = "loading";
+    splash.errorText = "";
+    splash.statusKey = "splashRetrying";
+    splash.progress = Math.max(24, Math.min(splash.progress, 44));
+    if (splash.progressFillEl) splash.progressFillEl.style.width = `${splash.progress}%`;
+    renderSplashUi();
+    startSplashWatchdog();
+    if (!splash.bootstrapped) {
+      send("init");
+    } else {
+      state.discover.loading = true;
+      state.discover.error = "";
+      send("checkNetwork");
+      send("loadDiscover", { force: true });
+    }
+  }
+
+  function initSplashScreen() {
+    splash.el = document.getElementById("splashScreen");
+    if (!splash.el) {
+      splash.active = false;
+      return;
+    }
+    splash.statusEl = document.getElementById("splashStatus");
+    splash.progressFillEl = document.getElementById("splashProgressFill");
+    splash.alertEl = document.getElementById("splashAlert");
+    splash.alertTitleEl = document.getElementById("splashAlertTitle");
+    splash.alertTextEl = document.getElementById("splashAlertText");
+    splash.actionsEl = document.getElementById("splashActions");
+    splash.retryBtn = document.getElementById("btnSplashRetry");
+    splash.skipBtn = document.getElementById("btnSplashSkip");
+
+    const minBtn = document.getElementById("btnSplashMin");
+    const maxBtn = document.getElementById("btnSplashMax");
+    const closeBtn = document.getElementById("btnSplashClose");
+    if (minBtn) minBtn.addEventListener("click", () => send("winMinimize"));
+    if (maxBtn) maxBtn.addEventListener("click", () => send("winToggleMaximize"));
+    if (closeBtn) closeBtn.addEventListener("click", () => send("winClose"));
+    if (splash.retryBtn) splash.retryBtn.addEventListener("click", handleSplashRetry);
+    if (splash.skipBtn) splash.skipBtn.addEventListener("click", () => dismissSplash(true));
+
+    splash.startedAt = Date.now();
+    document.body.classList.add("splash-open");
+    setSplashProgress(18);
+    renderSplashUi();
+    startSplashWatchdog();
+  }
+
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", (ev) => {
       const msg = ev.data;
@@ -7100,6 +7643,14 @@
           updateWindowControlsUi();
           renderPlayerBar();
           renderMain();
+          if (splash.active) {
+            splash.bootstrapped = true;
+            if (splash.mode === "loading" || splash.mode === "slow") {
+              splash.statusKey = "splashLoadingHome";
+            }
+            setSplashProgress(44);
+            renderSplashUi();
+          }
           break;
 
         case "windowState":
@@ -7109,6 +7660,7 @@
 
         case "miniModeUpdated":
           state.miniMode = Boolean(p.miniMode);
+          if (state.miniMode && splash.active) dismissSplash(true);
           document.body.classList.toggle("mini-mode", state.miniMode);
           const miniDeckEl = document.getElementById("miniDeck");
           if (miniDeckEl) miniDeckEl.classList.toggle("hidden", !state.miniMode);
@@ -7345,6 +7897,22 @@
             error: p.error || "",
           };
           if (state.view === "discover" || state.view === "mixes") renderMain();
+          if (splash.active && !splash.leaving) {
+            splash.discoverDone = true;
+            const hasContent = state.discover.sections.length > 0 || state.discover.charts.length > 0;
+            if (state.discover.error && !hasContent) {
+              clearSplashTimers();
+              splash.mode = "error";
+              splash.errorText = state.discover.error;
+              renderSplashUi();
+            } else {
+              splash.mode = "loading";
+              splash.errorText = "";
+              clearSplashTimers();
+              setSplashProgress(74);
+              waitForSplashCovers();
+            }
+          }
           break;
 
         case "recentMixesLoaded":
@@ -8556,6 +9124,7 @@
 
   applyAppearance();
   applyStaticI18n();
+  initSplashScreen();
   updateHistoryNavButtons();
   updateDspUi();
   window.addEventListener("resize", () => {
