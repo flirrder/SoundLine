@@ -42,6 +42,7 @@ struct AppSettings {
     bool discordShowTimestamps = true;
     bool discordShowButton = false;
     bool autoCheckUpdates = true;
+    bool autoInstallUpdates = true;
     bool shareOnlinePresence = true;
     std::string networkMode = "auto";  // "auto", "bypass", "direct", "custom"
     std::string customProxy;

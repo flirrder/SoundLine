@@ -67,6 +67,10 @@
       settingsUpdates: "Обновления и онлайн",
       autoCheckUpdates: "Проверять обновления при запуске",
       autoCheckUpdatesHint: "Сверяет сборку с GitHub и предлагает обновить .exe в один клик",
+      autoInstallUpdates: "Автообновление при запуске",
+      autoInstallUpdatesHint: "Автоматически скачивает, проверяет SHA-256 и перезапускает плеер, если вышла новая версия",
+      refreshOnlineBtn: "Обновить",
+      refreshingOnlineBtn: "…",
       shareOnlinePresence: "Показывать меня в общем онлайне",
       shareOnlinePresenceHint: "Отправляет только случайный временный ID и статус «играет/нет», без аккаунта и треков",
       checkUpdatesBtn: "Проверить обновления",
@@ -526,6 +530,10 @@
       settingsUpdates: "Updates & online",
       autoCheckUpdates: "Check for updates on startup",
       autoCheckUpdatesHint: "Checks GitHub manifest and offers one-click .exe self-update",
+      autoInstallUpdates: "Auto-update on startup",
+      autoInstallUpdatesHint: "Automatically downloads, verifies SHA-256, and restarts when a new build is available",
+      refreshOnlineBtn: "Refresh",
+      refreshingOnlineBtn: "…",
       shareOnlinePresence: "Include me in live online count",
       shareOnlinePresenceHint: "Sends only a random in-memory ID and playing/idle status — no account or track info",
       checkUpdatesBtn: "Check for updates",
@@ -964,6 +972,7 @@
       discordShowTimestamps: true,
       discordShowButton: false,
       autoCheckUpdates: true,
+      autoInstallUpdates: true,
       shareOnlinePresence: true,
       networkMode: "auto",
       customProxy: "",
@@ -1000,6 +1009,7 @@
     },
     pulse: {
       loaded: false,
+      refreshing: false,
       online: 0,
       listening: 0,
       win: 0,
@@ -6539,6 +6549,16 @@
             </div>
             <div class="field-row">
               <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("autoInstallUpdates"))}</div>
+                <div class="field-hint">${escapeHtml(t("autoInstallUpdatesHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoInstallUpdates" type="checkbox" ${s.autoInstallUpdates !== false ? "checked" : ""} ${s.autoCheckUpdates === false ? "disabled" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
                 <div class="field-label">${escapeHtml(t("shareOnlinePresence"))}</div>
                 <div class="field-hint">${escapeHtml(t("shareOnlinePresenceHint"))}</div>
               </div>
@@ -6551,13 +6571,16 @@
               <div class="field-copy">
                 <div class="field-label">${escapeHtml(t("onlineStatusLabel"))}</div>
               </div>
-              <div class="field-control">
+              <div class="field-control update-actions">
                 <span class="online-pill ${state.pulse.loaded && state.pulse.listening > 0 ? "is-live" : ""}">
                   <span class="online-dot"></span>
                   ${state.pulse.loaded
                     ? `${Number(state.pulse.listening)} ${escapeHtml(t("onlineListeningSuffix"))} · ${Number(state.pulse.online)} ${escapeHtml(t("onlineTotalSuffix"))}`
                     : "—"}
                 </span>
+                <button class="btn-secondary btn-compact" id="btnRefreshOnline" type="button" ${state.pulse.refreshing ? "disabled" : ""}>${
+                  state.pulse.refreshing ? escapeHtml(t("refreshingOnlineBtn")) : escapeHtml(t("refreshOnlineBtn"))
+                }</button>
               </div>
             </div>
           </section>
@@ -6744,8 +6767,16 @@
       document.getElementById("chkDiscordRpc").addEventListener("change", (e) => send("updateSettings", { discordRpc: e.target.checked }));
       const chkAutoUpd = document.getElementById("chkAutoCheckUpdates");
       if (chkAutoUpd) chkAutoUpd.addEventListener("change", (e) => send("updateSettings", { autoCheckUpdates: e.target.checked }));
+      const chkAutoInst = document.getElementById("chkAutoInstallUpdates");
+      if (chkAutoInst) chkAutoInst.addEventListener("change", (e) => send("updateSettings", { autoInstallUpdates: e.target.checked }));
       const chkShareOn = document.getElementById("chkShareOnline");
       if (chkShareOn) chkShareOn.addEventListener("change", (e) => send("updateSettings", { shareOnlinePresence: e.target.checked }));
+      const btnRefOn = document.getElementById("btnRefreshOnline");
+      if (btnRefOn) btnRefOn.addEventListener("click", () => {
+        state.pulse.refreshing = true;
+        renderMain();
+        send("refreshOnline");
+      });
       const btnChkUpd = document.getElementById("btnCheckUpdates");
       if (btnChkUpd) btnChkUpd.addEventListener("click", () => send("checkUpdates"));
       const btnInstUpd = document.getElementById("btnInstallUpdate");
@@ -8589,13 +8620,17 @@
         }
 
         case "pulseStats":
-          state.pulse = {
-            loaded: true,
-            online: Number(p.online || 0),
-            listening: Number(p.listening || 0),
-            win: Number(p.win || 0),
-            android: Number(p.android || 0),
-          };
+          state.pulse.refreshing = false;
+          if (p.ok !== false && typeof p.online === "number") {
+            state.pulse = {
+              loaded: true,
+              refreshing: false,
+              online: Number(p.online || 0),
+              listening: Number(p.listening || 0),
+              win: Number(p.win || 0),
+              android: Number(p.android || 0),
+            };
+          }
           if (state.view === "settings") renderMain();
           break;
 

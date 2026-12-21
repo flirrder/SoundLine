@@ -166,6 +166,9 @@ AppSettings SettingsStore::load() const {
         if (j.contains("autoCheckUpdates") && j["autoCheckUpdates"].is_boolean()) {
             s.autoCheckUpdates = j["autoCheckUpdates"].get<bool>();
         }
+        if (j.contains("autoInstallUpdates") && j["autoInstallUpdates"].is_boolean()) {
+            s.autoInstallUpdates = j["autoInstallUpdates"].get<bool>();
+        }
         if (j.contains("shareOnlinePresence") && j["shareOnlinePresence"].is_boolean()) {
             s.shareOnlinePresence = j["shareOnlinePresence"].get<bool>();
         }
@@ -254,6 +257,7 @@ bool SettingsStore::save(const AppSettings& settings) const {
         {"discordShowTimestamps", settings.discordShowTimestamps},
         {"discordShowButton", settings.discordShowButton},
         {"autoCheckUpdates", settings.autoCheckUpdates},
+        {"autoInstallUpdates", settings.autoInstallUpdates},
         {"shareOnlinePresence", settings.shareOnlinePresence},
         {"networkMode", settings.networkMode},
         {"customProxy", settings.customProxy},

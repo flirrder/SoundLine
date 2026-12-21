@@ -551,7 +551,7 @@ void AppController::progressLoop() {
 
             if (bootstrapped_.load(std::memory_order_relaxed)) {
                 const int64_t prevPulse = lastPulsePingSec_.load(std::memory_order_relaxed);
-                if (prevPulse == 0 || (nowSec - prevPulse) >= 60) {
+                if (prevPulse == 0 || (nowSec - prevPulse) >= 45) {
                     lastPulsePingSec_.store(nowSec, std::memory_order_relaxed);
                     postTask([this]() { handlePulsePing(false); });
                 }
@@ -1379,6 +1379,8 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         postTask([this]() { handleCheckUpdates(false); });
     } else if (action == "installUpdate") {
         postTask([this]() { handleInstallUpdate(); });
+    } else if (action == "refreshOnline") {
+        postTask([this]() { handlePulsePing(true, true); });
     } else if (action == "clearCache") {
         postTask([this]() {
             cache_.clear();
@@ -1807,6 +1809,7 @@ void AppController::handleBootstrap() {
             {"discordShowTimestamps", s.discordShowTimestamps},
             {"discordShowButton", s.discordShowButton},
             {"autoCheckUpdates", s.autoCheckUpdates},
+            {"autoInstallUpdates", s.autoInstallUpdates},
             {"shareOnlinePresence", s.shareOnlinePresence},
             {"networkMode", s.networkMode},
             {"customProxy", s.customProxy},
@@ -1849,6 +1852,10 @@ void AppController::handleBootstrap() {
     emitTasteProfileState(scClient_.currentTasteProfile());
     postTask([this]() { ensureBackgroundTasteSyncScheduled(); });
     postTask([this]() { (void)bypassProxy_.runConnectivityCheck(); });
+    postTask([this]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(800));
+        platform::cleanupStaleUpdateFiles();
+    });
     if (s.autoCheckUpdates) {
         postTask([this]() { handleCheckUpdates(true); });
     }
@@ -4136,6 +4143,9 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         if (payload.contains("autoCheckUpdates") && payload["autoCheckUpdates"].is_boolean()) {
             settings_.autoCheckUpdates = payload["autoCheckUpdates"].get<bool>();
         }
+        if (payload.contains("autoInstallUpdates") && payload["autoInstallUpdates"].is_boolean()) {
+            settings_.autoInstallUpdates = payload["autoInstallUpdates"].get<bool>();
+        }
         if (payload.contains("shareOnlinePresence") && payload["shareOnlinePresence"].is_boolean()) {
             settings_.shareOnlinePresence = payload["shareOnlinePresence"].get<bool>();
         }
@@ -4262,6 +4272,7 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         {"discordShowTimestamps", s.discordShowTimestamps},
         {"discordShowButton", s.discordShowButton},
         {"autoCheckUpdates", s.autoCheckUpdates},
+        {"autoInstallUpdates", s.autoInstallUpdates},
         {"shareOnlinePresence", s.shareOnlinePresence},
         {"networkMode", s.networkMode},
         {"customProxy", s.customProxy},
@@ -4330,6 +4341,17 @@ void AppController::handleCheckUpdates(bool silent) {
             availableUpdate_ = res.remote;
         }
         emitUpdateState(false, false, 0, "");
+        if (silent && !justUpdated_.load() && settings().autoInstallUpdates &&
+            core::isValidSha256Hex(res.remote.sha256)) {
+            const std::string tag = res.remote.commit.empty()
+                ? res.remote.version
+                : (res.remote.version + " · " + res.remote.commit.substr(0, 7));
+            emitToast(
+                "info",
+                ru ? ("Найдено обновление (" + tag + ") — скачиваем и устанавливаем…")
+                   : ("Update found (" + tag + ") — downloading and installing…"));
+            handleInstallUpdate();
+        }
     } else {
         {
             std::scoped_lock lock(updateMutex_);
@@ -4407,13 +4429,17 @@ void AppController::handleInstallUpdate() {
     }
 }
 
-void AppController::handlePulsePing(bool force) {
-    if (shuttingDown_.load() || pulsePingBusy_.exchange(true)) {
+void AppController::handlePulsePing(bool force, bool notifyOnDone) {
+    if (shuttingDown_.load()) {
         return;
     }
-    const bool share = settings().shareOnlinePresence;
+    if (pulsePingBusy_.exchange(true)) {
+        return;
+    }
+    const auto s = settings();
+    const bool ru = (s.language == "ru");
     std::optional<core::PulseStats> st;
-    if (share) {
+    if (s.shareOnlinePresence) {
         const auto p = audio_.progress();
         const bool listening = (p.state == audio::PlaybackState::Playing);
         st = pulseClient_.sendPing(listening, SOUNDLINE_VERSION, &shuttingDown_);
@@ -4422,18 +4448,26 @@ void AppController::handlePulsePing(bool force) {
     }
     pulsePingBusy_.store(false);
 
-    if (st && !shuttingDown_.load()) {
+    if (shuttingDown_.load()) {
+        return;
+    }
+    if (st) {
         {
             std::scoped_lock lock(updateMutex_);
             lastPulseStats_ = *st;
         }
         emit("pulseStats", {
+            {"ok", true},
+            {"refreshed", notifyOnDone},
             {"online", st->online},
             {"listening", st->listening},
             {"win", st->win},
             {"android", st->android},
             {"updatedAt", st->updatedAt},
         });
+    } else if (notifyOnDone) {
+        emit("pulseStats", {{"ok", false}, {"refreshed", true}});
+        emitToast("error", ru ? "Не удалось обновить онлайн" : "Failed to refresh online count");
     }
 }
 

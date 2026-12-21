@@ -113,6 +113,7 @@ public:
     void onNavAction(std::string_view direction);
     void onWindowMaximizedChanged(bool maximized);
     void onMiniModeChanged(bool miniMode);
+    void setJustUpdated(bool justUpdated) noexcept { justUpdated_.store(justUpdated); }
     void saveWindowSize(int width, int height);
 
     [[nodiscard]] std::optional<PendingLikeVerification> peekPendingVerifyLike() const;
@@ -205,7 +206,7 @@ private:
     void handleCheckUpdates(bool silent);
     void handleInstallUpdate();
     void emitUpdateState(bool checking, bool installing, int progressPct, const std::string& error);
-    void handlePulsePing(bool force);
+    void handlePulsePing(bool force, bool notifyOnDone = false);
     void handleSetAudioDsp(const nlohmann::json& payload);
     void handleReportUiContext(const nlohmann::json& payload);
     void handleLoadImagePalette(const std::string& url);
@@ -287,6 +288,7 @@ private:
     std::atomic<bool> pulsePingBusy_{false};
     std::atomic<bool> updateCheckBusy_{false};
     std::atomic<bool> updateInstallBusy_{false};
+    std::atomic<bool> justUpdated_{false};
     mutable std::mutex updateMutex_;
     std::optional<core::UpdateManifest> availableUpdate_;
     core::PulseStats lastPulseStats_;

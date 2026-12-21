@@ -36,6 +36,8 @@
 # Executables & packages
 *.exe
 !builds/*.exe
+builds/*.old
+builds/*.new
 *.apk
 !builds/*.apk
 *.aab

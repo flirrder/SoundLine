@@ -119,6 +119,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, PWSTR pCmd
     }
 
     our::ui::AppController controller;
+    controller.setJustUpdated(justUpdated);
     if (!initialFiles.empty()) {
         controller.openLocalFiles(initialFiles, true);
     }

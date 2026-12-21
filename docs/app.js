@@ -252,7 +252,7 @@
   fit();
   if (startLang === "en") setLang("en", false);
   pollOnline();
-  setInterval(pollOnline, 60000);
+  setInterval(pollOnline, 30000);
   loadDemo();
   frame.addEventListener("load", () => setTimeout(() => toDemo("settingsUpdated", { theme, iconPack: THEMES.find((t) => t[0] === theme)[2], language: lang }), 400));
 })();
