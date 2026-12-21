@@ -4,10 +4,25 @@
 #include <nlohmann/json.hpp>
 
 #include <array>
+#include <chrono>
 #include <fstream>
 #include <system_error>
 
 namespace our::soundcloud {
+
+namespace {
+
+std::string appendCacheBuster(std::string_view url) {
+    const auto ts = std::chrono::duration_cast<std::chrono::seconds>(
+                        std::chrono::system_clock::now().time_since_epoch())
+                        .count();
+    std::string out(url);
+    out += (out.find('?') == std::string::npos) ? "?t=" : "&t=";
+    out += std::to_string(ts);
+    return out;
+}
+
+}  // namespace
 
 PulseClient::PulseClient() {
     sessionId_ = core::deriveAnonymousDeviceId(platform::readOsMachineGuid());
@@ -66,7 +81,8 @@ UpdateCheckResult PulseClient::checkForUpdates(
     std::string_view localCommit,
     const std::atomic<bool>* cancelFlag) const {
     UpdateCheckResult result;
-    const std::array<std::string_view, 2> urls{kPagesManifestUrl, kRawManifestUrl};
+    // Prefer raw.githubusercontent.com first so the manifest stays in sync with raw/main/builds/Soundline.exe.
+    const std::array<std::string_view, 2> urls{kRawManifestUrl, kPagesManifestUrl};
     std::string lastError;
 
     for (std::string_view url : urls) {
@@ -75,7 +91,7 @@ UpdateCheckResult PulseClient::checkForUpdates(
             return result;
         }
         const auto resp = http_.get(
-            url,
+            appendCacheBuster(url),
             {{"Accept", "application/json"}, {"Cache-Control", "no-cache"}},
             cancelFlag);
         if (!resp.ok()) {
@@ -130,7 +146,7 @@ bool PulseClient::downloadUpdate(
     const uint64_t expectedSize = manifest.sizeBytes;
 
     const int status = http_.streamBinary(
-        manifest.url,
+        appendCacheBuster(manifest.url),
         {{"Cache-Control", "no-cache"}},
         [&](const uint8_t* data, size_t len, int64_t contentLength) -> bool {
             if (cancelFlag && cancelFlag->load(std::memory_order_relaxed)) {
@@ -169,7 +185,9 @@ bool PulseClient::downloadUpdate(
     if (actualHash.empty() || actualHash != manifest.sha256) {
         std::filesystem::remove(destPath, ec);
         if (outError) {
-            *outError = "SHA-256 verification failed";
+            *outError = "SHA-256 mismatch (got " +
+                        (actualHash.size() >= 8 ? actualHash.substr(0, 8) : actualHash) +
+                        ", expected " + manifest.sha256.substr(0, 8) + ")";
         }
         return false;
     }

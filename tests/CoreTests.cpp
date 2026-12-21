@@ -1220,6 +1220,19 @@ void testUpdateInfoAndPulse() {
     CHECK(core::sha256Hex(reinterpret_cast<const uint8_t*>(abc), 3) ==
           "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 
+    // Multi-block file SHA-256 NIST vector (1,000,000 'a' bytes)
+    const std::vector<uint8_t> manyA(1000000, static_cast<uint8_t>('a'));
+    const std::string expectedManyA = "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0";
+    CHECK(core::sha256Hex(manyA.data(), manyA.size()) == expectedManyA);
+    const auto shaTmp = std::filesystem::temp_directory_path() / "soundline_sha256_test.bin";
+    {
+        std::ofstream ofs(shaTmp, std::ios::binary | std::ios::trunc);
+        ofs.write(reinterpret_cast<const char*>(manyA.data()), static_cast<std::streamsize>(manyA.size()));
+    }
+    CHECK(core::sha256FileHex(shaTmp) == expectedManyA);
+    std::error_code shaEc;
+    std::filesystem::remove(shaTmp, shaEc);
+
     const auto stats = core::parsePulseStatsJson(R"({"online":12,"listening":7,"win":10,"android":2,"updatedAt":"2026-12-21T12:00:00Z"})");
     CHECK(stats.has_value());
     CHECK(stats->online == 12);

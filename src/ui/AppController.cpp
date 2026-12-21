@@ -4393,7 +4393,7 @@ void AppController::handleInstallUpdate() {
 
     emitUpdateState(false, true, 1, "");
     std::string dlErr;
-    const bool downloaded = pulseClient_.downloadUpdate(
+    bool downloaded = pulseClient_.downloadUpdate(
         *upd,
         stagingPath,
         [this](int pct) {
@@ -4401,6 +4401,37 @@ void AppController::handleInstallUpdate() {
         },
         &shuttingDown_,
         &dlErr);
+
+    // If the cached manifest went stale while a new CI build landed, refresh it once and retry.
+    if (!downloaded && dlErr.find("SHA-256") != std::string::npos && !shuttingDown_.load()) {
+        const auto fresh = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_);
+        if (fresh.ok && fresh.updateAvailable && core::isValidSha256Hex(fresh.remote.sha256)) {
+            {
+                std::scoped_lock lock(updateMutex_);
+                availableUpdate_ = fresh.remote;
+            }
+            upd = fresh.remote;
+            emitUpdateState(false, true, 1, "");
+            dlErr.clear();
+            downloaded = pulseClient_.downloadUpdate(
+                *upd,
+                stagingPath,
+                [this](int pct) {
+                    emitUpdateState(false, true, pct, "");
+                },
+                &shuttingDown_,
+                &dlErr);
+        } else if (fresh.ok && !fresh.updateAvailable) {
+            {
+                std::scoped_lock lock(updateMutex_);
+                availableUpdate_.reset();
+            }
+            updateInstallBusy_.store(false);
+            emitUpdateState(false, false, 0, "");
+            emitToast("info", ru ? "У вас последняя версия Soundline" : "Soundline is up to date");
+            return;
+        }
+    }
 
     if (!downloaded) {
         updateInstallBusy_.store(false);

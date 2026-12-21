@@ -424,7 +424,10 @@ int HttpClient::streamBinary(
             return 0;
         }
 
-        const DWORD flags = parsed.isHttps ? WINHTTP_FLAG_SECURE : 0;
+        DWORD flags = parsed.isHttps ? WINHTTP_FLAG_SECURE : 0;
+        if (auto it = headers.find("Cache-Control"); it != headers.end() && it->second.find("no-cache") != std::string::npos) {
+            flags |= WINHTTP_FLAG_REFRESH;
+        }
         HandleGuard hRequest(WinHttpOpenRequest(
             hConnect,
             L"GET",
