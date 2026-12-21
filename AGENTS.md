@@ -21,13 +21,14 @@
 
 ## Архитектурные правила
 - **Разделение слоёв**: держать логику отдельно от интерфейса. Структура в `src/`:
-  - `core/` — модели данных (`Track`, `Playlist`, `MixSection`, `User`), парсер `JsonModels`, очередь воспроизведения (`PlaybackQueue`), настройки (`Settings`), дисковый LRU-кэш (`DiskCache`);
-  - `platform/` — изолированные OS-зависимости (`PlatformPaths`, `Hotkeys` для глобальных медиаклавиш и DWM-заголовка, `DiscordRpc`, `SmtcController`);
-  - `soundcloud/` — WinHTTP-клиент (`HttpClient`), локальный Anti-DPI/DoH прокси (`RuBypassProxy` с фрагментацией TLS ClientHello SNI), парсер HLS `.m3u8` (`HlsParser`), локальное хранилище сессии (`SessionStore`), асинхронный клиент `api-v2` (`SoundCloudClient`);
+  - `core/` — модели данных (`Track`, `Playlist`, `MixSection`, `User`), парсер `JsonModels`, очередь воспроизведения (`PlaybackQueue`), настройки (`Settings`), дисковый LRU-кэш (`DiskCache`), манифест обновлений/SHA-256/онлайн (`UpdateInfo`);
+  - `platform/` — изолированные OS-зависимости (`PlatformPaths`, `Hotkeys` для глобальных медиаклавиш и DWM-заголовка, `DiscordRpc`, `SmtcController`, `UpdateInstaller` для самообновления portable `.exe`);
+  - `soundcloud/` — WinHTTP-клиент (`HttpClient`), локальный Anti-DPI/DoH прокси (`RuBypassProxy` с фрагментацией TLS ClientHello SNI), парсер HLS `.m3u8` (`HlsParser`), локальное хранилище сессии (`SessionStore`), асинхронный клиент `api-v2` (`SoundCloudClient`), клиент телеметрии/онлайна и обновлений с GitHub (`PulseClient`);
   - `audio/` — потоковый загрузчик/декодер прогрессивного MP3, HLS (`MP3` + `fMP4 AAC`) и локальных аудиофайлов через `miniaudio` и `IMFSourceReader` (`StreamDecoder`), DSP-усиление 0–600%, 10-полосный биквадратный эквалайзер, реверберация и нормализация (`AudioDsp`), изменение скорости с сохранением тона WSOLA / вариспид (`TempoStretcher`) и WASAPI-движок (`AudioEngine`) с кроссфейдом и сменой аудиоустройства;
   - `ui/` — контроллер приложения (`AppController`) и WebView2-хост (`WebViewHost`) со встроенными HTML/CSS/JS-ресурсами из `resources/ui/`.
 - **Мобильная версия (`mobile/`)**: нативное Android-приложение (Beta) на Kotlin + Jetpack Compose + Media3 ExoPlayer (`mobile/README.md`), собранный APK хранится в `builds/Soundline.apk`.
-- **Промо-сайт (`docs/`)**: статический лендинг для GitHub Pages (`https://flirrder.github.io/SoundLine/`).
+- **Промо-сайт (`docs/`)**: статический лендинг для GitHub Pages (`https://flirrder.github.io/SoundLine/`) и манифест обновлений `docs/version.json`.
+- **Сервис онлайна (`pulse/`)**: Cloudflare Worker + SQLite Durable Object (`https://soundline-pulse.flirrder.workers.dev`) для анонимного счётчика онлайна (`/ping`, `/bye`, `/stats`, `/badge.json`).
 - **UI-поток не блокировать**: сетевые запросы, парсинг и декодирование/загрузку аудио выполнять асинхронно в фоновых потоках, обновляя состояние UI потокобезопасно.
 - **Устойчивость к ошибкам**: корректно обрабатывать обрывы сети, истечение ссылок на поток, недоступные треки и переключение аудиоустройств без падений.
 - **Без секретов в репозитории**: токены, cookies и пользовательские настройки хранить локально в профиле ОС (`%APPDATA%\Soundline`), никогда не коммитить их в Git.

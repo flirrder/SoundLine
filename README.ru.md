@@ -5,6 +5,7 @@
 
   <p>
     <a href="https://github.com/flirrder/SoundLine/actions/workflows/build.yml"><img src="https://github.com/flirrder/SoundLine/actions/workflows/build.yml/badge.svg" alt="Build Status" /></a>
+    <a href="https://flirrder.github.io/SoundLine/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fsoundline-pulse.flirrder.workers.dev%2Fbadge.json" alt="Онлайн" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
@@ -87,7 +88,7 @@ tests/            # Модульные и интеграционные тест�
 
 ## Конфиденциальность и хранение данных
 
-Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, настройки, история прослушивания и кэш хранятся исключительно локально в вашем профиле Windows (`%APPDATA%\Soundline`).
+Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, настройки, история прослушивания и кэш хранятся исключительно локально в вашем профиле Windows (`%APPDATA%\Soundline`). Автопроверка обновлений при запуске читает `docs/version.json` с GitHub, а счётчик онлайна (отключается в настройках) отправляет только случайный временный ID из памяти и статус «играет/нет» на `soundline-pulse.flirrder.workers.dev`.
 
 ## Лицензия
 

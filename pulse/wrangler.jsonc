@@ -1,0 +1,19 @@
+{
+  "name": "soundline-pulse",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ONLINE",
+        "class_name": "OnlineCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["OnlineCounter"]
+    }
+  ]
+}

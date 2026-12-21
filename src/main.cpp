@@ -1,6 +1,7 @@
 #include "core/DiskCache.hpp"
 #include "core/JsonModels.hpp"
 #include "platform/PlatformPaths.hpp"
+#include "platform/UpdateInstaller.hpp"
 #include "soundcloud/RuBypassProxy.hpp"
 #include "soundcloud/SessionStore.hpp"
 #include "soundcloud/SoundCloudClient.hpp"
@@ -62,6 +63,14 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, PWSTR pCmd
         bypassProxy.stop();
         return 0;
     }
+
+    const bool justUpdated = (pCmdLine && std::wcsstr(pCmdLine, L"--updated") != nullptr);
+    if (justUpdated) {
+        for (int i = 0; i < 40 && FindWindowW(L"SoundlineMainWindow", nullptr) != nullptr; ++i) {
+            Sleep(100);
+        }
+    }
+    our::platform::cleanupStaleUpdateFiles();
 
     std::vector<std::string> initialFiles;
     {

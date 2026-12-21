@@ -66,26 +66,46 @@ target_link_libraries(webview2_sdk INTERFACE
     "${WEBVIEW2_DIR}/build/native/x64/WebView2LoaderStatic.lib"
 )
 
+# Embed version and short Git commit hash for update checking
+execute_process(
+    COMMAND git rev-parse --short=7 HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    OUTPUT_VARIABLE SOUNDLINE_COMMIT_SHA
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+if(NOT SOUNDLINE_COMMIT_SHA)
+    set(SOUNDLINE_COMMIT_SHA "dev")
+endif()
+
 # Shared core / platform / soundcloud / audio library
 add_library(our_core STATIC
     src/core/JsonModels.cpp
     src/core/PlaybackQueue.cpp
     src/core/Settings.cpp
     src/core/DiskCache.cpp
+    src/core/UpdateInfo.cpp
     src/platform/PlatformPaths.cpp
     src/platform/Hotkeys.cpp
     src/platform/DiscordRpc.cpp
     src/platform/SmtcController.cpp
+    src/platform/UpdateInstaller.cpp
     src/soundcloud/HttpClient.cpp
     src/soundcloud/RuBypassProxy.cpp
     src/soundcloud/HlsParser.cpp
     src/soundcloud/SessionStore.cpp
     src/soundcloud/SoundCloudClient.cpp
+    src/soundcloud/PulseClient.cpp
     src/audio/MiniaudioImpl.cpp
     src/audio/AudioDsp.cpp
     src/audio/TempoStretcher.cpp
     src/audio/StreamDecoder.cpp
     src/audio/AudioEngine.cpp
+)
+
+target_compile_definitions(our_core PUBLIC
+    SOUNDLINE_VERSION="${PROJECT_VERSION}"
+    SOUNDLINE_COMMIT_SHA="${SOUNDLINE_COMMIT_SHA}"
 )
 
 target_include_directories(our_core PUBLIC

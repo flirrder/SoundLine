@@ -12,7 +12,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="preload" href="assets/fonts/Bitter-var.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -58,6 +58,10 @@
             <a class="btn btn-line btn-lg" href="#android" data-i18n="ctaAndroid">Android, бета</a>
           </div>
           <p class="fine" data-i18n="heroFine">Windows 10 и 11, x64. Бесплатно, лицензия MIT.</p>
+          <div class="live-online" id="liveOnline" hidden>
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveOnlineText"></span>
+          </div>
         </div>
       </div>
 
@@ -82,7 +86,7 @@
       <div class="wrap proof-grid">
         <p data-i18n="proof1"><b>Ничего не нужно ставить.</b> Весь интерфейс зашит в один .exe. Запустили и слушаете.</p>
         <p data-i18n="proof2"><b>Без рекламы.</b> Плеер не показывает рекламные вставки и не тянет за собой браузерный движок.</p>
-        <p data-i18n="proof3"><b>Данные остаются у вас.</b> Токен, история и кэш лежат в вашем профиле Windows и никуда не отправляются.</p>
+        <p data-i18n="proof3"><b>Данные остаются у вас.</b> Токен, история и кэш лежат в вашем профиле Windows. Счётчик онлайна (отключаемый) шлёт только случайный ID и статус «играет/нет».</p>
       </div>
     </section>
 
@@ -299,7 +303,7 @@
           </details>
           <details>
             <summary data-i18n="q4">Куда сохраняются мои данные?</summary>
-            <p data-i18n="a4x">Только на ваш компьютер: настройки, история, кэш и сессия лежат в %APPDATA%\Soundline. В репозитории и на сервере их нет.</p>
+            <p data-i18n="a4x">На вашем компьютере: настройки, история, кэш и сессия лежат в %APPDATA%\Soundline. Для счётчика онлайна (можно выключить в настройках) отправляется только случайный временный ID из памяти и статус «играет/нет».</p>
           </details>
           <details>
             <summary data-i18n="q5">Обход блокировок точно сработает?</summary>
@@ -332,6 +336,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

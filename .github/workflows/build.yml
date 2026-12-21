@@ -54,7 +54,44 @@ jobs:
           name: Soundline-win64
           path: builds/Soundline.exe
 
-      - name: Commit and push builds/Soundline.exe
+      - name: Generate docs/version.json manifest
+        shell: pwsh
+        run: |
+          $versionMatch = Select-String -Path "CMakeLists.txt" -Pattern 'project\(Soundline VERSION ([0-9]+\.[0-9]+\.[0-9]+)'
+          $version = if ($versionMatch) { $versionMatch.Matches[0].Groups[1].Value } else { "0.1.0" }
+          $shortSha = ("${{ github.sha }}").Substring(0, 7)
+          $exeHash = (Get-FileHash -Path "builds/Soundline.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $exeSize = (Get-Item -Path "builds/Soundline.exe").Length
+          $builtAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $notes = (git log -1 --pretty=%s).Trim()
+          $apkHash = ""
+          $apkSize = 0
+          if (Test-Path "builds/Soundline.apk") {
+            $apkHash = (Get-FileHash -Path "builds/Soundline.apk" -Algorithm SHA256).Hash.ToLowerInvariant()
+            $apkSize = (Get-Item -Path "builds/Soundline.apk").Length
+          }
+          $manifest = [ordered]@{
+            windows = [ordered]@{
+              version = $version
+              commit  = $shortSha
+              builtAt = $builtAt
+              sha256  = $exeHash
+              size    = $exeSize
+              url     = "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe"
+              notes   = $notes
+            }
+            android = [ordered]@{
+              version = "$version-beta"
+              sha256  = $apkHash
+              size    = $apkSize
+              url     = "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.apk"
+            }
+          }
+          $json = $manifest | ConvertTo-Json -Depth 4
+          [System.IO.File]::WriteAllText("docs/version.json", $json + "`n", [System.Text.UTF8Encoding]::new($false))
+          Get-Content "docs/version.json"
+
+      - name: Commit and push builds/Soundline.exe and docs/version.json
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -62,12 +99,12 @@ jobs:
           if (Test-Path "builds/OurProject.exe") {
             git rm -f --ignore-unmatch builds/OurProject.exe
           }
-          git add builds/Soundline.exe
-          $changes = git status --porcelain builds/
+          git add builds/Soundline.exe docs/version.json
+          $changes = git status --porcelain builds/ docs/version.json
           if ($changes) {
             git commit -m "Build Soundline.exe (${{ github.sha }}) [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           } else {
-            Write-Host "builds/Soundline.exe is already up to date."
+            Write-Host "builds/Soundline.exe and docs/version.json are already up to date."
           }

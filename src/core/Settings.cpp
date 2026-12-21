@@ -163,6 +163,12 @@ AppSettings SettingsStore::load() const {
         if (j.contains("discordShowButton") && j["discordShowButton"].is_boolean()) {
             s.discordShowButton = j["discordShowButton"].get<bool>();
         }
+        if (j.contains("autoCheckUpdates") && j["autoCheckUpdates"].is_boolean()) {
+            s.autoCheckUpdates = j["autoCheckUpdates"].get<bool>();
+        }
+        if (j.contains("shareOnlinePresence") && j["shareOnlinePresence"].is_boolean()) {
+            s.shareOnlinePresence = j["shareOnlinePresence"].get<bool>();
+        }
         if (j.contains("networkMode") && j["networkMode"].is_string()) {
             const auto nm = j["networkMode"].get<std::string>();
             if (nm == "auto" || nm == "bypass" || nm == "direct" || nm == "custom") {
@@ -247,6 +253,8 @@ bool SettingsStore::save(const AppSettings& settings) const {
         {"discordShowArtwork", settings.discordShowArtwork},
         {"discordShowTimestamps", settings.discordShowTimestamps},
         {"discordShowButton", settings.discordShowButton},
+        {"autoCheckUpdates", settings.autoCheckUpdates},
+        {"shareOnlinePresence", settings.shareOnlinePresence},
         {"networkMode", settings.networkMode},
         {"customProxy", settings.customProxy},
         {"tasteUseLikes", settings.tasteUseLikes},

@@ -15,7 +15,7 @@
     stageFoot: "Tracks in the demo are made up, and the music comes from a small synthesizer in your browser. In the real app the sound comes from your SoundCloud.",
     proof1: "<b>Nothing to install.</b> The whole interface is baked into one .exe. Run it and listen.",
     proof2: "<b>No ads.</b> The player shows no ad inserts and doesn't drag a browser engine along.",
-    proof3: "<b>Your data stays with you.</b> The token, history and cache live in your Windows profile and go nowhere.",
+    proof3: "<b>Your data stays with you.</b> The token, history and cache live in your Windows profile. The optional online counter sends only a random ID and playing/idle status.",
     soundTitle: "Sound runs through its own audio path, not an audio tag",
     soundLead: "Every track passes four stages on separate threads. That's why the interface never stalls and you can swap headphones on the fly.",
     pipe1: "Reads MP3, HLS (MP3 and AAC) and local files: mp3, wav, flac, m4a, aac, ogg, opus, wma.",
@@ -54,7 +54,7 @@
     q1: "Is this the official SoundCloud app?", a1x: "No. Soundline is an independent open-source client. Tracks and data load straight from SoundCloud's servers.",
     q2: "Why is the file so small?", a2x: "There's no Electron or Node.js inside. Audio, networking and logic are C++, and the interface is drawn by the system Edge WebView2 that Windows already has.",
     q3: "How do I sign in?", a3x: "Through the built-in SoundCloud sign-in window or with an oauth token. The app checks the token's expiry itself.",
-    q4: "Where is my data stored?", a4x: "Only on your computer: settings, history, cache and session live in %APPDATA%\\Soundline. Nothing is in the repository or on a server.",
+    q4: "Where is my data stored?", a4x: "On your computer: settings, history, cache and session live in %APPDATA%\\Soundline. For the optional live online counter (can be turned off in Settings), only a random in-memory session ID and playing/idle status are sent.",
     q5: "Will the bypass definitely work?", a5x: "We can't promise it. Providers block in different ways. That's why there are auto, bypass, direct and own-proxy modes, and a network check in settings.",
     q6: "Where do I report bugs?", a6x: "The issues page on GitHub",
     footLic: "MIT license, 2026, flirrder. Soundline is an unofficial SoundCloud client.", footAria: "Links", footDocs: "Documentation", footCi: "Builds", footIssues: "Report a bug",
@@ -111,6 +111,7 @@
     $("#frameStatic").src = `assets/shots/wave-${next}.webp`;
     $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === next)));
     renderThemes();
+    renderOnline();
     toDemo("settingsUpdated", { language: next });
     try { if (persist) localStorage.setItem("sl-lang", next); } catch (_) {}
   }
@@ -216,6 +217,32 @@
     update();
   }
 
+  /* ---------- live online counter ---------- */
+  const PULSE_STATS_URL = "https://soundline-pulse.flirrder.workers.dev/stats";
+  let lastOnline = null;
+  function renderOnline() {
+    const box = $("#liveOnline"), text = $("#liveOnlineText");
+    if (!box || !text || !lastOnline) return;
+    const l = Number(lastOnline.listening || 0);
+    const o = Number(lastOnline.online || 0);
+    text.textContent = lang === "en"
+      ? `${l} listening · ${o} online`
+      : `${l} слушают · ${o} в сети`;
+    box.classList.toggle("is-active", l > 0);
+    box.hidden = false;
+  }
+  async function pollOnline() {
+    try {
+      const r = await fetch(PULSE_STATS_URL, { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      if (data && typeof data.online === "number") {
+        lastOnline = data;
+        renderOnline();
+      }
+    } catch (_) {}
+  }
+
   /* ---------- init ---------- */
   let saved = null;
   try { saved = localStorage.getItem("sl-lang"); } catch (_) {}
@@ -224,6 +251,8 @@
   showBuild("win");
   fit();
   if (startLang === "en") setLang("en", false);
+  pollOnline();
+  setInterval(pollOnline, 60000);
   loadDemo();
   frame.addEventListener("load", () => setTimeout(() => toDemo("settingsUpdated", { theme, iconPack: THEMES.find((t) => t[0] === theme)[2], language: lang }), 400));
 })();

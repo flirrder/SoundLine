@@ -1,6 +1,14 @@
 #include "ui/AppController.hpp"
 
 #include "core/JsonModels.hpp"
+#include "platform/UpdateInstaller.hpp"
+
+#ifndef SOUNDLINE_VERSION
+#define SOUNDLINE_VERSION "0.1.0"
+#endif
+#ifndef SOUNDLINE_COMMIT_SHA
+#define SOUNDLINE_COMMIT_SHA "dev"
+#endif
 
 #include <nlohmann/json.hpp>
 
@@ -538,6 +546,14 @@ void AppController::progressLoop() {
                         syncTasteAndEmit(false);
                         tasteSyncBusy_.store(false);
                     });
+                }
+            }
+
+            if (bootstrapped_.load(std::memory_order_relaxed)) {
+                const int64_t prevPulse = lastPulsePingSec_.load(std::memory_order_relaxed);
+                if (prevPulse == 0 || (nowSec - prevPulse) >= 60) {
+                    lastPulsePingSec_.store(nowSec, std::memory_order_relaxed);
+                    postTask([this]() { handlePulsePing(false); });
                 }
             }
 
@@ -1359,6 +1375,10 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         pasteLikesCancel_.store(true);
     } else if (action == "updateSettings") {
         handleUpdateSettings(payload);
+    } else if (action == "checkUpdates") {
+        postTask([this]() { handleCheckUpdates(false); });
+    } else if (action == "installUpdate") {
+        postTask([this]() { handleInstallUpdate(); });
     } else if (action == "clearCache") {
         postTask([this]() {
             cache_.clear();
@@ -1486,6 +1506,7 @@ void AppController::onAuthSuccess(const std::string& oauthToken, const std::stri
                 scClient_.refreshFollowedIds();
                 scClient_.refreshRepostedIds();
                 emit("likedIdsSynced", {{"ids", scClient_.likedTrackIdsSnapshot()}});
+                syncTasteAndEmit(true);
                 handleDiscover(true);
             });
         } else {
@@ -1621,6 +1642,7 @@ void AppController::tryRecoverSessionAsync() {
                 {"followedArtistIds", scClient_.followedArtistIdsSnapshot()},
                 {"repostedTrackIds", scClient_.repostedTrackIdsSnapshot()},
             });
+            syncTasteAndEmit(true);
             handleDiscover(false);
         } else if (err == "Session expired") {
             {
@@ -1784,6 +1806,8 @@ void AppController::handleBootstrap() {
             {"discordShowArtwork", s.discordShowArtwork},
             {"discordShowTimestamps", s.discordShowTimestamps},
             {"discordShowButton", s.discordShowButton},
+            {"autoCheckUpdates", s.autoCheckUpdates},
+            {"shareOnlinePresence", s.shareOnlinePresence},
             {"networkMode", s.networkMode},
             {"customProxy", s.customProxy},
             {"tasteUseLikes", s.tasteUseLikes},
@@ -1792,6 +1816,8 @@ void AppController::handleBootstrap() {
             {"tasteUseMixes", s.tasteUseMixes},
             {"waveMinPlays", s.waveMinPlays},
         }},
+        {"appVersion", SOUNDLINE_VERSION},
+        {"appCommit", SOUNDLINE_COMMIT_SHA},
         {"audioDevices", std::move(devArr)},
         {"pinnedPlaylists", std::move(pinnedArr)},
         {"cacheBytes", cache_.totalBytes()},
@@ -1823,6 +1849,10 @@ void AppController::handleBootstrap() {
     emitTasteProfileState(scClient_.currentTasteProfile());
     postTask([this]() { ensureBackgroundTasteSyncScheduled(); });
     postTask([this]() { (void)bypassProxy_.runConnectivityCheck(); });
+    if (s.autoCheckUpdates) {
+        postTask([this]() { handleCheckUpdates(true); });
+    }
+    postTask([this]() { handlePulsePing(true); });
 
     (void)scClient_.ensureClientId(false);
     if (scClient_.hasAuthToken()) {
@@ -2038,6 +2068,7 @@ void AppController::handleStartWave(int64_t seedTrackId) {
             {"append", false},
             {"error", batch.error},
         });
+        emitTasteProfileState(scClient_.currentTasteProfile());
         return;
     }
 
@@ -4102,6 +4133,12 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
                 discordChanged = true;
             }
         }
+        if (payload.contains("autoCheckUpdates") && payload["autoCheckUpdates"].is_boolean()) {
+            settings_.autoCheckUpdates = payload["autoCheckUpdates"].get<bool>();
+        }
+        if (payload.contains("shareOnlinePresence") && payload["shareOnlinePresence"].is_boolean()) {
+            settings_.shareOnlinePresence = payload["shareOnlinePresence"].get<bool>();
+        }
         if (payload.contains("networkMode") && payload["networkMode"].is_string()) {
             const auto nm = payload["networkMode"].get<std::string>();
             if (nm == "auto" || nm == "bypass" || nm == "direct" || nm == "custom") {
@@ -4166,6 +4203,14 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         bypassProxy_.configure(soundcloud::networkModeFromString(s.networkMode), s.customProxy);
         postTask([this]() { (void)bypassProxy_.runConnectivityCheck(); });
     }
+    if (payload.contains("shareOnlinePresence") && payload["shareOnlinePresence"].is_boolean()) {
+        const bool enabled = payload["shareOnlinePresence"].get<bool>();
+        if (enabled) {
+            postTask([this]() { handlePulsePing(true); });
+        } else {
+            postTask([this]() { pulseClient_.sendBye(); });
+        }
+    }
     {
         MediaKeysToggleFn toggleFn;
         CustomHotkeysFn hkFn;
@@ -4216,6 +4261,8 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         {"discordShowArtwork", s.discordShowArtwork},
         {"discordShowTimestamps", s.discordShowTimestamps},
         {"discordShowButton", s.discordShowButton},
+        {"autoCheckUpdates", s.autoCheckUpdates},
+        {"shareOnlinePresence", s.shareOnlinePresence},
         {"networkMode", s.networkMode},
         {"customProxy", s.customProxy},
         {"tasteUseLikes", s.tasteUseLikes},
@@ -4228,6 +4275,165 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         const auto p = audio_.progress();
         std::scoped_lock lock(activeTrackMutex_);
         pushDiscordPresenceLocked(activeTrack_, p.state, p.positionSec, p.durationSec);
+    }
+}
+
+void AppController::emitUpdateState(bool checking, bool installing, int progressPct, const std::string& error) {
+    std::optional<core::UpdateManifest> upd;
+    {
+        std::scoped_lock lock(updateMutex_);
+        upd = availableUpdate_;
+    }
+    nlohmann::json payload{
+        {"checking", checking},
+        {"installing", installing},
+        {"progress", progressPct},
+        {"error", error},
+        {"currentVersion", SOUNDLINE_VERSION},
+        {"currentCommit", SOUNDLINE_COMMIT_SHA},
+        {"available", upd.has_value()},
+    };
+    if (upd) {
+        payload["version"] = upd->version;
+        payload["commit"] = upd->commit;
+        payload["builtAt"] = upd->builtAt;
+        payload["notes"] = upd->notes;
+        payload["url"] = upd->url;
+        payload["sizeBytes"] = upd->sizeBytes;
+    }
+    emit("updateState", payload);
+}
+
+void AppController::handleCheckUpdates(bool silent) {
+    if (shuttingDown_.load() || updateCheckBusy_.exchange(true)) {
+        return;
+    }
+    emitUpdateState(true, false, 0, "");
+    const auto res = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_);
+    updateCheckBusy_.store(false);
+    if (shuttingDown_.load()) {
+        return;
+    }
+
+    const bool ru = (settings().language == "ru");
+    if (!res.ok) {
+        emitUpdateState(false, false, 0, res.error);
+        if (!silent) {
+            emitToast("error", (ru ? "Не удалось проверить обновления: " : "Update check failed: ") + res.error);
+        }
+        return;
+    }
+
+    if (res.updateAvailable) {
+        {
+            std::scoped_lock lock(updateMutex_);
+            availableUpdate_ = res.remote;
+        }
+        emitUpdateState(false, false, 0, "");
+    } else {
+        {
+            std::scoped_lock lock(updateMutex_);
+            availableUpdate_.reset();
+        }
+        emitUpdateState(false, false, 0, "");
+        if (!silent) {
+            emitToast("info", ru ? "У вас последняя версия Soundline" : "Soundline is up to date");
+        }
+    }
+}
+
+void AppController::handleInstallUpdate() {
+    if (shuttingDown_.load() || updateInstallBusy_.exchange(true)) {
+        return;
+    }
+    std::optional<core::UpdateManifest> upd;
+    {
+        std::scoped_lock lock(updateMutex_);
+        upd = availableUpdate_;
+    }
+    const bool ru = (settings().language == "ru");
+    if (!upd) {
+        updateInstallBusy_.store(false);
+        handleCheckUpdates(false);
+        return;
+    }
+
+    const auto exePath = platform::currentExecutablePath();
+    if (exePath.empty()) {
+        updateInstallBusy_.store(false);
+        emitUpdateState(false, false, 0, "Executable path unavailable");
+        return;
+    }
+    const std::filesystem::path stagingPath(exePath.wstring() + L".new");
+
+    emitUpdateState(false, true, 1, "");
+    std::string dlErr;
+    const bool downloaded = pulseClient_.downloadUpdate(
+        *upd,
+        stagingPath,
+        [this](int pct) {
+            emitUpdateState(false, true, pct, "");
+        },
+        &shuttingDown_,
+        &dlErr);
+
+    if (!downloaded) {
+        updateInstallBusy_.store(false);
+        emitUpdateState(false, false, 0, dlErr);
+        emitToast(
+            "error",
+            (ru ? "Не удалось скачать обновление: " : "Update download failed: ") + dlErr);
+        return;
+    }
+
+    std::string installErr;
+    if (!platform::installUpdateAndLaunch(stagingPath, &installErr)) {
+        updateInstallBusy_.store(false);
+        emitUpdateState(false, false, 0, installErr);
+        emitToast(
+            "error",
+            (ru ? "Не удалось установить обновление: " : "Update install failed: ") + installErr);
+        return;
+    }
+
+    updateInstallBusy_.store(false);
+    WindowCmdFn wFn;
+    {
+        std::scoped_lock lock(cbMutex_);
+        wFn = windowCmd_;
+    }
+    if (wFn) {
+        wFn("exitApp");
+    }
+}
+
+void AppController::handlePulsePing(bool force) {
+    if (shuttingDown_.load() || pulsePingBusy_.exchange(true)) {
+        return;
+    }
+    const bool share = settings().shareOnlinePresence;
+    std::optional<core::PulseStats> st;
+    if (share) {
+        const auto p = audio_.progress();
+        const bool listening = (p.state == audio::PlaybackState::Playing);
+        st = pulseClient_.sendPing(listening, SOUNDLINE_VERSION, &shuttingDown_);
+    } else if (force) {
+        st = pulseClient_.fetchStats(&shuttingDown_);
+    }
+    pulsePingBusy_.store(false);
+
+    if (st && !shuttingDown_.load()) {
+        {
+            std::scoped_lock lock(updateMutex_);
+            lastPulseStats_ = *st;
+        }
+        emit("pulseStats", {
+            {"online", st->online},
+            {"listening", st->listening},
+            {"win", st->win},
+            {"android", st->android},
+            {"updatedAt", st->updatedAt},
+        });
     }
 }
 

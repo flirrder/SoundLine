@@ -7,6 +7,7 @@
 #include "platform/DiscordRpc.hpp"
 #include "platform/Hotkeys.hpp"
 #include "platform/PlatformPaths.hpp"
+#include "soundcloud/PulseClient.hpp"
 #include "soundcloud/RuBypassProxy.hpp"
 #include "soundcloud/SessionStore.hpp"
 #include "soundcloud/SoundCloudClient.hpp"
@@ -201,6 +202,10 @@ private:
     void emitTasteProfileState(const soundcloud::TasteProfileSnapshot& snap);
     void ensureBackgroundTasteSyncScheduled();
     void handleUpdateSettings(const nlohmann::json& payload);
+    void handleCheckUpdates(bool silent);
+    void handleInstallUpdate();
+    void emitUpdateState(bool checking, bool installing, int progressPct, const std::string& error);
+    void handlePulsePing(bool force);
     void handleSetAudioDsp(const nlohmann::json& payload);
     void handleReportUiContext(const nlohmann::json& payload);
     void handleLoadImagePalette(const std::string& url);
@@ -235,6 +240,7 @@ private:
     soundcloud::SessionStore sessionStore_;
     soundcloud::RuBypassProxy bypassProxy_;
     soundcloud::SoundCloudClient scClient_;
+    soundcloud::PulseClient pulseClient_;
     core::PlaybackQueue queue_;
     audio::AudioEngine audio_;
     platform::DiscordRpc discord_;
@@ -277,6 +283,13 @@ private:
     std::atomic<int> consecutiveTrackErrors_{0};
     std::atomic<uint64_t> lastHandledErrorGen_{0};
     std::atomic<int64_t> lastTastePeriodicCheckSec_{0};
+    std::atomic<int64_t> lastPulsePingSec_{0};
+    std::atomic<bool> pulsePingBusy_{false};
+    std::atomic<bool> updateCheckBusy_{false};
+    std::atomic<bool> updateInstallBusy_{false};
+    mutable std::mutex updateMutex_;
+    std::optional<core::UpdateManifest> availableUpdate_;
+    core::PulseStats lastPulseStats_;
     std::mutex playbackTransitionMutex_;
 
     mutable std::mutex waveMutex_;

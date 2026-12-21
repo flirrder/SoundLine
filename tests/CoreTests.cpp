@@ -6,6 +6,7 @@
 #include "core/JsonModels.hpp"
 #include "core/PlaybackQueue.hpp"
 #include "core/Settings.hpp"
+#include "core/UpdateInfo.hpp"
 #include "platform/PlatformPaths.hpp"
 #include "soundcloud/HlsParser.hpp"
 #include "soundcloud/RuBypassProxy.hpp"
@@ -1186,6 +1187,54 @@ void testSessionJwtAndPersistence() {
     std::filesystem::remove_all(tempDir, ec);
 }
 
+void testUpdateInfoAndPulse() {
+    CHECK(core::compareSemver("0.1.0", "0.1.0") == 0);
+    CHECK(core::compareSemver("v0.2.0", "0.1.9") > 0);
+    CHECK(core::compareSemver("0.1.0", "0.1.1") < 0);
+    CHECK(core::compareSemver("0.1.0-beta", "0.1.0") == 0);
+
+    const std::string manifestJson = R"({
+        "windows": {
+            "version": "0.1.0",
+            "commit": "ABCDEF1",
+            "builtAt": "2026-12-21T12:00:00Z",
+            "sha256": "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD",
+            "size": 2700000,
+            "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
+            "notes": "Test release"
+        }
+    })";
+    const auto parsed = core::parseUpdateManifestJson(manifestJson, "windows");
+    CHECK(parsed.has_value());
+    CHECK(parsed->version == "0.1.0");
+    CHECK(parsed->commit == "abcdef1");
+    CHECK(parsed->sizeBytes == 2700000ULL);
+    CHECK(core::isValidSha256Hex(parsed->sha256));
+    CHECK(!core::isUpdateAvailable(*parsed, "0.1.0", "abcdef1"));
+    CHECK(core::isUpdateAvailable(*parsed, "0.1.0", "1234567"));
+    CHECK(!core::isUpdateAvailable(*parsed, "0.1.0", "dev"));
+    CHECK(core::isUpdateAvailable(*parsed, "0.0.9", "dev"));
+    CHECK(!core::isUpdateAvailable(*parsed, "0.2.0", "1234567"));
+
+    const char abc[] = "abc";
+    CHECK(core::sha256Hex(reinterpret_cast<const uint8_t*>(abc), 3) ==
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+
+    const auto stats = core::parsePulseStatsJson(R"({"online":12,"listening":7,"win":10,"android":2,"updatedAt":"2026-12-21T12:00:00Z"})");
+    CHECK(stats.has_value());
+    CHECK(stats->online == 12);
+    CHECK(stats->listening == 7);
+    CHECK(stats->win == 10);
+    CHECK(stats->android == 2);
+
+    const std::string sid1 = core::generateEphemeralSessionId();
+    const std::string sid2 = core::generateEphemeralSessionId();
+    CHECK(sid1.size() == 36);
+    CHECK(sid2.size() == 36);
+    CHECK(sid1 != sid2);
+    CHECK(sid1[14] == '4');
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -1199,6 +1248,7 @@ int main(int argc, char** argv) {
     testCustomMixPersistence();
     testMixDiversityAndTasteProfile();
     testSessionJwtAndPersistence();
+    testUpdateInfoAndPulse();
     std::cout << "All Soundline CoreTests passed.\n";
     if (argc > 1 && std::string(argv[1]) == "--live-smoke") {
         runLiveSmokeTest();

@@ -1364,6 +1364,7 @@ TasteProfileSnapshot SoundCloudClient::refreshTasteProfile(bool forceRefresh) {
     }
 
     // 4) Cloud SoundCloud Likes + Play History
+    bool cloudLikesFailed = false;
     if (hasAuthToken()) {
         if (srcCfg.useLikes) {
             int64_t uid = meUserId_.load();
@@ -1371,7 +1372,10 @@ TasteProfileSnapshot SoundCloudClient::refreshTasteProfile(bool forceRefresh) {
                 if (const auto me = fetchMe()) uid = me->id;
             }
             if (uid > 0) {
-                const auto likesResp = apiGet("/users/" + std::to_string(uid) + "/track_likes?limit=100");
+                auto likesResp = apiGet("/users/" + std::to_string(uid) + "/track_likes?limit=100");
+                if (!likesResp.ok()) {
+                    likesResp = apiGet("/users/" + std::to_string(uid) + "/likes?limit=100");
+                }
                 if (likesResp.ok()) {
                     try {
                         auto likedFc = core::parseCollectionJson(nlohmann::json::parse(likesResp.body), "track");
@@ -1381,8 +1385,13 @@ TasteProfileSnapshot SoundCloudClient::refreshTasteProfile(bool forceRefresh) {
                             recordTasteTrack(likedFc.tracks[i], likeWeight);
                         }
                     } catch (...) {
+                        cloudLikesFailed = true;
                     }
+                } else {
+                    cloudLikesFailed = true;
                 }
+            } else {
+                cloudLikesFailed = true;
             }
         }
         if (srcCfg.useHistory) {
@@ -1440,6 +1449,11 @@ TasteProfileSnapshot SoundCloudClient::refreshTasteProfile(bool forceRefresh) {
     });
     for (size_t i = 0; i < rankedGenres.size() && snap.genres.size() < 4; ++i) {
         snap.genres.push_back(rankedGenres[i].first);
+    }
+
+    if (snap.seedTrackIds.empty() && snap.artistNames.empty() && cloudLikesFailed &&
+        (!existing.seedTrackIds.empty() || !existing.artistNames.empty())) {
+        return existing;
     }
 
     (void)sessionStore_.saveTasteProfile(snap);

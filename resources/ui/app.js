@@ -64,6 +64,20 @@
       settingsPlayback: "Воспроизведение и эквалайзер",
       settingsNetwork: "Сеть и авто-обход РФ",
       settingsApp: "Интеграции и система",
+      settingsUpdates: "Обновления и онлайн",
+      autoCheckUpdates: "Проверять обновления при запуске",
+      autoCheckUpdatesHint: "Сверяет сборку с GitHub и предлагает обновить .exe в один клик",
+      shareOnlinePresence: "Показывать меня в общем онлайне",
+      shareOnlinePresenceHint: "Отправляет только случайный временный ID и статус «играет/нет», без аккаунта и треков",
+      checkUpdatesBtn: "Проверить обновления",
+      checkingUpdatesBtn: "Проверка…",
+      installUpdateBtn: "Обновить и перезапустить",
+      installingUpdateBtn: "Загрузка",
+      updateAvailableTitle: "Доступно обновление",
+      updateUpToDate: "Актуальная сборка",
+      onlineStatusLabel: "Сейчас онлайн",
+      onlineListeningSuffix: "слушают",
+      onlineTotalSuffix: "в сети",
       settingsShortcuts: "Клавиатура и мышь",
       audioDevice: "Устройство вывода",
       language: "Язык интерфейса",
@@ -148,6 +162,7 @@
       waveUpNextTitle: "Далее в волне",
       waveDislikeHint: "«Не моё» скрывает трек из подборки",
       tasteSourcesGroupLabel: "Источники вкуса",
+      tasteSyncDoneToast: "Профиль вкуса обновлён",
       startWaveBtn: "Запустить волну",
       waveBasisLikes: "Подобрано на основе ваших лайков, истории и миксов",
       waveBasisHistory: "Подобрано на основе недавно прослушанных треков",
@@ -508,6 +523,20 @@
       settingsPlayback: "Audio and equalizer",
       settingsNetwork: "Network & RU Auto-Bypass",
       settingsApp: "Integrations and system",
+      settingsUpdates: "Updates & online",
+      autoCheckUpdates: "Check for updates on startup",
+      autoCheckUpdatesHint: "Checks GitHub manifest and offers one-click .exe self-update",
+      shareOnlinePresence: "Include me in live online count",
+      shareOnlinePresenceHint: "Sends only a random in-memory ID and playing/idle status — no account or track info",
+      checkUpdatesBtn: "Check for updates",
+      checkingUpdatesBtn: "Checking…",
+      installUpdateBtn: "Update & restart",
+      installingUpdateBtn: "Downloading",
+      updateAvailableTitle: "Update available",
+      updateUpToDate: "Up to date",
+      onlineStatusLabel: "Live online",
+      onlineListeningSuffix: "listening",
+      onlineTotalSuffix: "online",
       settingsShortcuts: "Keyboard and mouse",
       audioDevice: "Output device",
       language: "Interface language",
@@ -592,6 +621,7 @@
       waveUpNextTitle: "Up next",
       waveDislikeHint: "Dislike hides a track from the wave",
       tasteSourcesGroupLabel: "Taste sources",
+      tasteSyncDoneToast: "Taste profile updated",
       startWaveBtn: "Start Wave",
       waveBasisLikes: "Tuned to your likes, history, and mixes",
       waveBasisHistory: "Tuned to your recently played tracks",
@@ -933,6 +963,8 @@
       discordShowArtwork: true,
       discordShowTimestamps: true,
       discordShowButton: false,
+      autoCheckUpdates: true,
+      shareOnlinePresence: true,
       networkMode: "auto",
       customProxy: "",
       tasteUseLikes: true,
@@ -952,6 +984,27 @@
       latencyMs: 0,
       summary: "",
     },
+    appVersion: "0.1.0",
+    appCommit: "dev",
+    update: {
+      checking: false,
+      available: false,
+      installing: false,
+      progress: 0,
+      error: "",
+      version: "",
+      commit: "",
+      notes: "",
+      url: "",
+      sizeBytes: 0,
+    },
+    pulse: {
+      loaded: false,
+      online: 0,
+      listening: 0,
+      win: 0,
+      android: 0,
+    },
     audioDevices: [],
     cacheBytes: 0,
     view: "discover",
@@ -966,6 +1019,7 @@
     tasteDraft: null,
     stream: { tracks: [], playlists: [], nextHref: "", loadedAt: 0, loading: false, error: "" },
     tasteDirty: false,
+    tasteSyncPending: false,
     likes: { tracks: [], nextHref: "", loading: false, error: "" },
     likesSort: "recent",
     likesGenre: "",
@@ -1859,15 +1913,19 @@
     } else if (route.view === "stream") {
       if (state.streamTab === "wave") {
         if (state.wave.tracks.length === 0 && !state.wave.loading && state.wave.loadedAt === 0) {
+          const force = Boolean(state.tasteDirty);
           state.wave.loading = true;
           state.wave.error = "";
           state.tasteDirty = false;
           send("loadWave", {
             append: false,
-            forceRefresh: false,
+            forceRefresh: force,
             seedTrackId: state.nowPlaying ? state.nowPlaying.id : 0,
             excludeIds: [],
           });
+        } else if (state.tasteDirty && !state.wave.loading) {
+          state.tasteDirty = false;
+          send("syncTasteProfile");
         }
       } else if (state.user) {
         const streamStale = !state.stream.loadedAt || (Date.now() - state.stream.loadedAt) > 60000;
@@ -4352,8 +4410,8 @@
                 <button class="btn-accent wave-play-btn" id="btnStartWave" type="button">
                   ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
                 </button>
-                <button class="btn-secondary wave-sec-btn" id="btnSyncTasteNow" type="button">
-                  ${REFRESH_SVG}<span>${escapeHtml(t("tasteSyncBtn"))}</span>
+                <button class="btn-secondary wave-sec-btn" id="btnSyncTasteNow" type="button" ${state.wave.loading ? "disabled" : ""}>
+                  ${REFRESH_SVG}<span>${escapeHtml(state.wave.loading ? t("refreshing") : t("tasteSyncBtn"))}</span>
                 </button>
                 <button class="btn-secondary wave-sec-btn ${(state.tasteConfigOpen || hasCustomTasteFilter) ? "active" : ""}" id="btnToggleTasteConfig" type="button">
                   ${renderIcon("settings", 13)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span>
@@ -4458,15 +4516,19 @@
           state.streamTab = nextTab;
           if (nextTab === "wave") {
             if (state.wave.tracks.length === 0 && !state.wave.loading && state.wave.loadedAt === 0) {
+              const force = Boolean(state.tasteDirty);
               state.wave.loading = true;
               state.wave.error = "";
               state.tasteDirty = false;
               send("loadWave", {
                 append: false,
-                forceRefresh: false,
+                forceRefresh: force,
                 seedTrackId: state.nowPlaying ? state.nowPlaying.id : 0,
                 excludeIds: [],
               });
+            } else if (state.tasteDirty && !state.wave.loading) {
+              state.tasteDirty = false;
+              send("syncTasteProfile");
             }
           } else if (nextTab === "following" && state.user) {
             const streamStale = !state.stream.loadedAt || (Date.now() - state.stream.loadedAt) > 60000;
@@ -4536,6 +4598,8 @@
       const btnSyncTaste = document.getElementById("btnSyncTasteNow");
       if (btnSyncTaste) {
         btnSyncTaste.addEventListener("click", () => {
+          if (state.wave.loading) return;
+          state.tasteSyncPending = true;
           state.wave.tasteArtists = [];
           state.wave.tasteGenres = [];
           refreshActiveTabFn();
@@ -4563,6 +4627,7 @@
         state.settings = { ...state.settings, ...nextCfg };
         state.tasteDraft = null;
         state.tasteConfigOpen = false;
+        state.tasteSyncPending = true;
         state.wave.tasteArtists = [];
         state.wave.tasteGenres = [];
         send("updateSettings", { ...nextCfg, refreshTaste: false });
@@ -6439,6 +6504,65 @@
           </section>
 
           <section class="settings-section">
+            <h2 class="settings-section-title">${escapeHtml(t("settingsUpdates"))}</h2>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">Soundline ${escapeHtml(state.appVersion || "0.1.0")} · ${escapeHtml(state.appCommit || "dev")}</div>
+                <div class="field-hint">${
+                  state.update.available
+                    ? `${escapeHtml(t("updateAvailableTitle"))}: ${escapeHtml(state.update.version)}${state.update.commit ? " · " + escapeHtml(state.update.commit.slice(0, 7)) : ""}${state.update.notes ? " — " + escapeHtml(state.update.notes) : ""}`
+                    : (state.update.error ? escapeHtml(state.update.error) : escapeHtml(t("updateUpToDate")))
+                }</div>
+              </div>
+              <div class="field-control update-actions">
+                ${state.update.available
+                  ? `<button class="btn-primary btn-compact" id="btnInstallUpdate" type="button" ${state.update.installing ? "disabled" : ""}>${
+                      state.update.installing
+                        ? `${escapeHtml(t("installingUpdateBtn"))} ${Number(state.update.progress || 0)}%`
+                        : escapeHtml(t("installUpdateBtn"))
+                    }</button>`
+                  : `<button class="btn-secondary btn-compact" id="btnCheckUpdates" type="button" ${state.update.checking ? "disabled" : ""}>${
+                      state.update.checking ? escapeHtml(t("checkingUpdatesBtn")) : escapeHtml(t("checkUpdatesBtn"))
+                    }</button>`
+                }
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("autoCheckUpdates"))}</div>
+                <div class="field-hint">${escapeHtml(t("autoCheckUpdatesHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoCheckUpdates" type="checkbox" ${s.autoCheckUpdates !== false ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("shareOnlinePresence"))}</div>
+                <div class="field-hint">${escapeHtml(t("shareOnlinePresenceHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkShareOnline" type="checkbox" ${s.shareOnlinePresence !== false ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("onlineStatusLabel"))}</div>
+              </div>
+              <div class="field-control">
+                <span class="online-pill ${state.pulse.loaded && state.pulse.listening > 0 ? "is-live" : ""}">
+                  <span class="online-dot"></span>
+                  ${state.pulse.loaded
+                    ? `${Number(state.pulse.listening)} ${escapeHtml(t("onlineListeningSuffix"))} · ${Number(state.pulse.online)} ${escapeHtml(t("onlineTotalSuffix"))}`
+                    : "—"}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
             <h2 class="settings-section-title">${escapeHtml(t("settingsShortcuts"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6618,6 +6742,14 @@
       document.getElementById("chkMinimizeToTray").addEventListener("change", (e) => send("updateSettings", { minimizeToTray: e.target.checked }));
       document.getElementById("chkCustomHotkeys").addEventListener("change", (e) => send("updateSettings", { customHotkeysEnabled: e.target.checked }));
       document.getElementById("chkDiscordRpc").addEventListener("change", (e) => send("updateSettings", { discordRpc: e.target.checked }));
+      const chkAutoUpd = document.getElementById("chkAutoCheckUpdates");
+      if (chkAutoUpd) chkAutoUpd.addEventListener("change", (e) => send("updateSettings", { autoCheckUpdates: e.target.checked }));
+      const chkShareOn = document.getElementById("chkShareOnline");
+      if (chkShareOn) chkShareOn.addEventListener("change", (e) => send("updateSettings", { shareOnlinePresence: e.target.checked }));
+      const btnChkUpd = document.getElementById("btnCheckUpdates");
+      if (btnChkUpd) btnChkUpd.addEventListener("click", () => send("checkUpdates"));
+      const btnInstUpd = document.getElementById("btnInstallUpdate");
+      if (btnInstUpd) btnInstUpd.addEventListener("click", () => send("installUpdate"));
       document.getElementById("selLang").addEventListener("change", (e) => send("updateSettings", { language: e.target.value }));
       document.getElementById("selNetworkMode").addEventListener("change", (e) => send("updateSettings", { networkMode: e.target.value }));
       const cpInp = document.getElementById("inpCustomProxy");
@@ -7328,7 +7460,7 @@
   }
 
   let toastTimer = null;
-  function showToast(level, message, actionUrl = "") {
+  function showToast(level, message, actionUrl = "", actionLabel = "", onAction = null) {
     if (!message) return;
     const stack = document.getElementById("toastStack");
     stack.innerHTML = "";
@@ -7337,7 +7469,17 @@
     const span = document.createElement("span");
     span.textContent = message;
     el.appendChild(span);
-    if (actionUrl) {
+    if (onAction && actionLabel) {
+      const btn = document.createElement("button");
+      btn.className = "toast-action-btn";
+      btn.type = "button";
+      btn.textContent = actionLabel;
+      btn.addEventListener("click", () => {
+        stack.innerHTML = "";
+        onAction();
+      });
+      el.appendChild(btn);
+    } else if (actionUrl) {
       const btn = document.createElement("button");
       btn.className = "toast-action-btn";
       btn.type = "button";
@@ -7352,7 +7494,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       stack.innerHTML = "";
-    }, actionUrl ? 12000 : 3600);
+    }, (actionUrl || onAction) ? 12000 : 3600);
   }
 
   function updateVolumeUi() {
@@ -7630,6 +7772,8 @@
           state.audioDevices = p.audioDevices || [];
           state.pinnedPlaylists = p.pinnedPlaylists || [];
           state.cacheBytes = p.cacheBytes || 0;
+          if (p.appVersion) state.appVersion = p.appVersion;
+          if (p.appCommit) state.appCommit = p.appCommit;
           state.dislikedTracks = new Set(p.dislikedIds || []);
           state.dislikedCount = Number(p.dislikedCount ?? state.dislikedTracks.size);
           applyAppearance();
@@ -7935,9 +8079,11 @@
             artists: Array.isArray(p.artists) ? p.artists : [],
             genres: Array.isArray(p.genres) ? p.genres : [],
           };
-          if (!state.wave.loading) {
-            state.wave.tasteArtists = [];
-            state.wave.tasteGenres = [];
+          state.wave.tasteArtists = [];
+          state.wave.tasteGenres = [];
+          if (state.tasteSyncPending) {
+            state.tasteSyncPending = false;
+            showToast("info", t("tasteSyncDoneToast"));
           }
           if (state.view === "stream" && state.streamTab === "wave") renderMain();
           break;
@@ -8413,6 +8559,43 @@
 
         case "cacheStats":
           state.cacheBytes = p.bytes || 0;
+          if (state.view === "settings") renderMain();
+          break;
+
+        case "updateState": {
+          const prevKey = state.update.available ? `${state.update.version}:${state.update.commit}` : "";
+          const nextKey = p.available ? `${p.version || ""}:${p.commit || ""}` : "";
+          state.update = {
+            ...state.update,
+            checking: Boolean(p.checking),
+            available: Boolean(p.available),
+            installing: Boolean(p.installing),
+            progress: Number(p.progress || 0),
+            error: p.error || "",
+            version: p.version || "",
+            commit: p.commit || "",
+            notes: p.notes || "",
+            url: p.url || "",
+            sizeBytes: Number(p.sizeBytes || 0),
+          };
+          if (p.currentVersion) state.appVersion = p.currentVersion;
+          if (p.currentCommit) state.appCommit = p.currentCommit;
+          if (state.view === "settings") renderMain();
+          if (nextKey && nextKey !== prevKey && !state.update.installing) {
+            const tag = p.commit ? `${p.version || ""} · ${String(p.commit).slice(0, 7)}` : (p.version || "");
+            showToast("info", `${t("updateAvailableTitle")}: ${tag}`, "", t("installUpdateBtn"), () => send("installUpdate"));
+          }
+          break;
+        }
+
+        case "pulseStats":
+          state.pulse = {
+            loaded: true,
+            online: Number(p.online || 0),
+            listening: Number(p.listening || 0),
+            win: Number(p.win || 0),
+            android: Number(p.android || 0),
+          };
           if (state.view === "settings") renderMain();
           break;
 

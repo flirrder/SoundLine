@@ -5,6 +5,7 @@
 
   <p>
     <a href="https://github.com/flirrder/SoundLine/actions/workflows/build.yml"><img src="https://github.com/flirrder/SoundLine/actions/workflows/build.yml/badge.svg" alt="Build Status" /></a>
+    <a href="https://flirrder.github.io/SoundLine/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fsoundline-pulse.flirrder.workers.dev%2Fbadge.json" alt="Live Online" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
@@ -87,7 +88,7 @@ tests/            # Unit & integration tests (CoreTests)
 
 ## Privacy & Local Storage
 
-Soundline is an unofficial SoundCloud desktop client. All audio streams and metadata are fetched directly from SoundCloud servers. Session tokens, settings, listening history, and cache remain strictly local on your machine under `%APPDATA%\Soundline`.
+Soundline is an unofficial SoundCloud desktop client. All audio streams and metadata are fetched directly from SoundCloud servers. Session tokens, settings, listening history, and cache remain strictly local on your machine under `%APPDATA%\Soundline`. Optional startup update checks read `docs/version.json` from GitHub, and the anonymous online counter (can be disabled in Settings) sends only a random in-memory session ID and playing/idle status to `soundline-pulse.flirrder.workers.dev`.
 
 ## License
 
