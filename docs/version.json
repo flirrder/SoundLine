@@ -1,12 +1,12 @@
 {
   "windows": {
     "version": "0.1.0",
-    "commit": "b15ff41",
-    "builtAt": "2026-12-21T13:24:36Z",
-    "sha256": "847a78ae44d44c18a624536a2450e6867b88c51f50a30b729e13975f499eb919",
-    "size": 2895872,
+    "commit": "aac72b5",
+    "builtAt": "2026-12-21T13:39:29Z",
+    "sha256": "4b6d14bcf11a547805b311f60f940ad84b56b89a07f879f2df0680f4ad773e01",
+    "size": 2898944,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-    "notes": "Add manual online refresh, SQLite Pulse persistence, direct badge.svg, and startup auto-update"
+    "notes": "Use salted SHA-256 machine GUID for Pulse online ID, send fast /bye on exit, and lower TTL to 90s"
   },
   "android": {
     "version": "0.1.0-beta",
