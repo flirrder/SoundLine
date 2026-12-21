@@ -1,12 +1,12 @@
 {
   "windows": {
     "version": "0.1.0",
-    "commit": "a1f5040",
-    "builtAt": "2026-12-21T13:14:37Z",
-    "sha256": "54b4816264bbfa8cae9c589cc8c6283564581e9397f1d177b5840cb4af50d440",
-    "size": 2885120,
+    "commit": "b15ff41",
+    "builtAt": "2026-12-21T13:24:36Z",
+    "sha256": "847a78ae44d44c18a624536a2450e6867b88c51f50a30b729e13975f499eb919",
+    "size": 2895872,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-    "notes": "Add Soundline Pulse live online counter and GitHub auto-updater"
+    "notes": "Add manual online refresh, SQLite Pulse persistence, direct badge.svg, and startup auto-update"
   },
   "android": {
     "version": "0.1.0-beta",
