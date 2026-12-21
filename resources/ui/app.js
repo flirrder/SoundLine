@@ -83,6 +83,12 @@
       onlineListeningSuffix: "слушают",
       onlineTotalSuffix: "в сети",
       settingsShortcuts: "Клавиатура и мышь",
+      stabAppearance: "Оформление",
+      stabAudio: "Звук",
+      stabSystem: "Система",
+      stabNetwork: "Сеть",
+      stabUpdates: "Обновления",
+      stabShortcuts: "Клавиши",
       audioDevice: "Устройство вывода",
       language: "Язык интерфейса",
       globalHotkeys: "Глобальные медиаклавиши",
@@ -546,6 +552,12 @@
       onlineListeningSuffix: "listening",
       onlineTotalSuffix: "online",
       settingsShortcuts: "Keyboard and mouse",
+      stabAppearance: "Appearance",
+      stabAudio: "Audio",
+      stabSystem: "System",
+      stabNetwork: "Network",
+      stabUpdates: "Updates",
+      stabShortcuts: "Shortcuts",
       audioDevice: "Output device",
       language: "Interface language",
       globalHotkeys: "Global media keys",
@@ -1017,6 +1029,15 @@
     },
     audioDevices: [],
     cacheBytes: 0,
+    settingsTab: (() => {
+      try {
+        const saved = localStorage.getItem("sl-settings-tab");
+        if (["appearance", "audio", "system", "network", "updates", "shortcuts"].includes(saved)) {
+          return saved;
+        }
+      } catch (_) {}
+      return "appearance";
+    })(),
     view: "discover",
     routeStack: [{ view: "discover" }],
     routeIndex: 0,
@@ -6184,10 +6205,31 @@
         { key: "hkLike", label: t("hkLikeLabel") },
         { key: "hkMiniMode", label: t("hkMiniModeLabel") },
       ];
+      const activeTab = ["appearance", "audio", "system", "network", "updates", "shortcuts"].includes(state.settingsTab)
+        ? state.settingsTab
+        : "appearance";
+      const settingsTabs = [
+        { id: "appearance", label: t("stabAppearance"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>` },
+        { id: "audio", label: t("stabAudio"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>` },
+        { id: "system", label: t("stabSystem"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` },
+        { id: "network", label: t("stabNetwork"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
+        { id: "updates", label: t("stabUpdates"), dot: Boolean(state.update.available), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>` },
+        { id: "shortcuts", label: t("stabShortcuts"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>` },
+      ];
       html += `
         <div class="page-header"><h1 class="page-title">${escapeHtml(t("settings"))}</h1></div>
+        <div class="settings-tabs" role="tablist" aria-label="${escapeHtml(t("settings"))}">
+          ${settingsTabs.map((tb) => {
+            const isActive = tb.id === activeTab;
+            return `<button class="settings-tab-btn ${isActive ? "active" : ""}" data-settings-tab="${tb.id}" role="tab" aria-selected="${isActive}" tabindex="${isActive ? "0" : "-1"}" type="button">
+              <span class="settings-tab-icon" aria-hidden="true">${tb.icon}</span>
+              <span>${escapeHtml(tb.label)}</span>
+              ${tb.dot ? `<span class="settings-tab-dot" aria-hidden="true"></span>` : ""}
+            </button>`;
+          }).join("")}
+        </div>
         <div class="settings-stack">
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="appearance" role="tabpanel" ${activeTab === "appearance" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsAppearance"))}</h2>
             <div class="field-copy" style="margin-bottom:4px">
               <div class="field-label">${escapeHtml(t("themeLabel"))}</div>
@@ -6261,7 +6303,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="audio" role="tabpanel" ${activeTab === "audio" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsPlayback"))}</h2>
             <div class="field-row">
               <div class="field-copy"><div class="field-label">${escapeHtml(t("audioDevice"))}</div></div>
@@ -6308,7 +6350,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="system" role="tabpanel" ${activeTab === "system" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsApp"))}</h2>
             <div class="field-row">
               <div class="field-copy"><div class="field-label">${escapeHtml(t("language"))}</div></div>
@@ -6475,7 +6517,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="network" role="tabpanel" ${activeTab === "network" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsNetwork"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6513,7 +6555,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="updates" role="tabpanel" ${activeTab === "updates" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsUpdates"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6585,7 +6627,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="shortcuts" role="tabpanel" ${activeTab === "shortcuts" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsShortcuts"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6622,6 +6664,38 @@
       `;
       html += "</div>";
       root.innerHTML = html;
+
+      const tabBtns = Array.from(root.querySelectorAll(".settings-tab-btn[data-settings-tab]"));
+      const tabPanels = Array.from(root.querySelectorAll(".settings-tab-panel[data-settings-panel]"));
+      const switchSettingsTab = (tabId, focusBtn = false) => {
+        if (!tabId) return;
+        state.settingsTab = tabId;
+        try { localStorage.setItem("sl-settings-tab", tabId); } catch (_) {}
+        tabBtns.forEach((b) => {
+          const active = b.dataset.settingsTab === tabId;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+          b.tabIndex = active ? 0 : -1;
+          if (active && focusBtn) b.focus();
+        });
+        tabPanels.forEach((p) => {
+          p.hidden = p.dataset.settingsPanel !== tabId;
+        });
+      };
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabBtns.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabBtns.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            switchSettingsTab(tabBtns[nextIdx].dataset.settingsTab, true);
+          }
+        });
+      });
 
       root.querySelectorAll(".theme-card[data-theme-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
