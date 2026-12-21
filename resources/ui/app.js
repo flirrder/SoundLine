@@ -951,7 +951,7 @@
       language: "ru",
       theme: "studio-warm",
       iconPack: "auto",
-      fontFamily: "mono",
+      fontFamily: "segoe",
       customFontName: "",
       cacheMaxMb: 128,
       globalMediaKeys: true,
@@ -1663,7 +1663,7 @@
     root.dataset.theme = themeId;
     root.dataset.iconPack = pack;
 
-    const fontKey = FONT_PRESETS[state.settings.fontFamily] ? state.settings.fontFamily : "mono";
+    const fontKey = FONT_PRESETS[state.settings.fontFamily] ? state.settings.fontFamily : "segoe";
     let sansFont = FONT_PRESETS[fontKey].sans;
     let displayFont = FONT_PRESETS[fontKey].display;
     if (fontKey === "custom") {
@@ -6242,12 +6242,12 @@
                 <select id="selFontFamily" class="select-input">
                   ${Object.entries(FONT_PRESETS).map(([k, fp]) => {
                     const label = state.lang === "ru" ? fp.labelRu : fp.labelEn;
-                    return `<option value="${k}" ${(s.fontFamily || "mono") === k ? "selected" : ""}>${escapeHtml(label)}</option>`;
+                    return `<option value="${k}" ${(s.fontFamily || "segoe") === k ? "selected" : ""}>${escapeHtml(label)}</option>`;
                   }).join("")}
                 </select>
               </div>
             </div>
-            ${(s.fontFamily || "mono") === "custom" ? `
+            ${(s.fontFamily || "segoe") === "custom" ? `
               <div class="field-row">
                 <div class="field-copy"><div class="field-label">${escapeHtml(t("fontCustomLabel"))}</div></div>
                 <div class="field-control proxy-input-wrap">
