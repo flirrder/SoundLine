@@ -320,6 +320,7 @@ AppController::AppController()
       scClient_(cache_, sessionStore_, &bypassProxy_),
       audio_(scClient_.httpMut()),
       settings_(settingsStore_.load()) {
+    fpsLimit_.store(settings_.fpsLimit, std::memory_order_relaxed);
     cache_.setMaxBytes(static_cast<uint64_t>(settings_.cacheMaxMb) * 1024ULL * 1024ULL);
     scClient_.setTasteSourceConfig({
         settings_.tasteUseLikes,
@@ -530,9 +531,17 @@ void AppController::workerLoop() {
 void AppController::progressLoop() {
     int tickCount = 0;
     bool hadNonZeroSpectrum = false;
+    audio::PlaybackState lastEmittedState = audio::PlaybackState::Idle;
+    int64_t lastEmittedPosDeci = -1;
+    int64_t lastEmittedDurDeci = -1;
+    int64_t lastEmittedBufDeci = -1;
+    std::string lastEmittedErr;
     while (!shuttingDown_.load()) {
-        const bool inNow = uiInNowView_.load(std::memory_order_relaxed);
-        std::this_thread::sleep_for(std::chrono::milliseconds(inNow ? 70 : 220));
+        const bool winVisible = uiWindowVisible_.load(std::memory_order_relaxed);
+        const bool inNow = winVisible && uiInNowView_.load(std::memory_order_relaxed);
+        const int fps = fpsLimit_.load(std::memory_order_relaxed);
+        const int sleepMs = !winVisible ? 260 : (inNow ? (fps <= 30 ? 100 : (fps >= 120 ? 50 : 70)) : 220);
+        std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
         if (shuttingDown_.load()) {
             break;
         }
@@ -560,10 +569,11 @@ void AppController::progressLoop() {
                 }
             }
 
-            const bool emitProgressTick = !inNow || ((tickCount % 3) == 0);
+            const int nowTickMod = fps <= 30 ? 2 : (fps >= 120 ? 4 : 3);
+            const bool emitProgressTick = !inNow || ((tickCount % nowTickMod) == 0);
             ++tickCount;
+            const auto p = (emitProgressTick || inNow) ? audio_.progress() : audio::PlaybackProgress{};
             if (emitProgressTick) {
-                const auto p = audio_.progress();
                 if (p.state == audio::PlaybackState::Playing) {
                     consecutiveTrackErrors_.store(0, std::memory_order_relaxed);
                 } else if (p.state == audio::PlaybackState::Error) {
@@ -588,13 +598,36 @@ void AppController::progressLoop() {
                     }
                 }
                 if (p.state != audio::PlaybackState::Idle) {
-                    emit("playbackProgress", {
-                        {"state", playbackStateToString(p.state)},
-                        {"positionSec", p.positionSec},
-                        {"durationSec", p.durationSec},
-                        {"bufferedSec", p.bufferedSec},
-                        {"errorMessage", p.errorMessage},
-                    });
+                    if (winVisible) {
+                        const int64_t posDeci = static_cast<int64_t>(p.positionSec * 10.0);
+                        const int64_t durDeci = static_cast<int64_t>(p.durationSec * 10.0);
+                        const int64_t bufDeci = static_cast<int64_t>(p.bufferedSec * 10.0);
+                        const bool isActivelyMoving =
+                            p.state == audio::PlaybackState::Playing ||
+                            p.state == audio::PlaybackState::Buffering;
+                        const bool progressChanged =
+                            p.state != lastEmittedState ||
+                            posDeci != lastEmittedPosDeci ||
+                            durDeci != lastEmittedDurDeci ||
+                            bufDeci != lastEmittedBufDeci ||
+                            p.errorMessage != lastEmittedErr;
+                        if (isActivelyMoving || progressChanged) {
+                            lastEmittedState = p.state;
+                            lastEmittedPosDeci = posDeci;
+                            lastEmittedDurDeci = durDeci;
+                            lastEmittedBufDeci = bufDeci;
+                            lastEmittedErr = p.errorMessage;
+                            emit("playbackProgress", {
+                                {"state", playbackStateToString(p.state)},
+                                {"positionSec", p.positionSec},
+                                {"durationSec", p.durationSec},
+                                {"bufferedSec", p.bufferedSec},
+                                {"errorMessage", p.errorMessage},
+                            });
+                        }
+                    }
+                } else {
+                    lastEmittedState = audio::PlaybackState::Idle;
                 }
                 if ((tickCount % (inNow ? 9 : 3)) == 0 || p.state != lastExtState_) {
                     updateExternalIntegrations(p);
@@ -622,17 +655,23 @@ void AppController::progressLoop() {
                 }
             }
             if (inNow) {
-                const auto bars = audio_.spectrumBands();
-                bool anyNonZero = false;
-                for (float v : bars) {
-                    if (v > 0.002f) {
-                        anyNonZero = true;
-                        break;
+                const bool spectrumActive =
+                    p.state == audio::PlaybackState::Playing ||
+                    p.state == audio::PlaybackState::Buffering ||
+                    hadNonZeroSpectrum;
+                if (spectrumActive) {
+                    const auto bars = audio_.spectrumBands();
+                    bool anyNonZero = false;
+                    for (float v : bars) {
+                        if (v > 0.002f) {
+                            anyNonZero = true;
+                            break;
+                        }
                     }
-                }
-                if (anyNonZero || hadNonZeroSpectrum) {
-                    hadNonZeroSpectrum = anyNonZero;
-                    emit("spectrumUpdated", {{"bars", bars}});
+                    if (anyNonZero || hadNonZeroSpectrum) {
+                        hadNonZeroSpectrum = anyNonZero;
+                        emit("spectrumUpdated", {{"bars", bars}});
+                    }
                 }
             } else {
                 hadNonZeroSpectrum = false;
@@ -1735,6 +1774,13 @@ void AppController::onWindowMaximizedChanged(bool maximized) {
     emit("windowState", {{"maximized", maximized}});
 }
 
+void AppController::onWindowVisibilityChanged(bool visible) {
+    const bool prev = uiWindowVisible_.exchange(visible, std::memory_order_relaxed);
+    if (prev != visible) {
+        emit("windowVisibility", {{"visible", visible}});
+    }
+}
+
 void AppController::onMiniModeChanged(bool miniMode) {
     emit("miniModeUpdated", {{"miniMode", miniMode}});
 }
@@ -1793,6 +1839,8 @@ void AppController::handleBootstrap() {
             {"iconPack", s.iconPack},
             {"fontFamily", s.fontFamily},
             {"customFontName", s.customFontName},
+            {"fpsLimit", s.fpsLimit},
+            {"reduceAnimations", s.reduceAnimations},
             {"cacheMaxMb", s.cacheMaxMb},
             {"globalMediaKeys", s.globalMediaKeys},
             {"minimizeToTray", s.minimizeToTray},
@@ -4044,6 +4092,14 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         if (payload.contains("customFontName") && payload["customFontName"].is_string()) {
             settings_.customFontName = payload["customFontName"].get<std::string>();
         }
+        if (payload.contains("fpsLimit") && payload["fpsLimit"].is_number_integer()) {
+            const int fps = payload["fpsLimit"].get<int>();
+            settings_.fpsLimit = fps <= 30 ? 30 : (fps <= 60 ? 60 : (fps <= 120 ? 120 : 240));
+            fpsLimit_.store(settings_.fpsLimit, std::memory_order_relaxed);
+        }
+        if (payload.contains("reduceAnimations") && payload["reduceAnimations"].is_boolean()) {
+            settings_.reduceAnimations = payload["reduceAnimations"].get<bool>();
+        }
         if (payload.contains("audioDeviceId") && payload["audioDeviceId"].is_string()) {
             newDeviceId = payload["audioDeviceId"].get<std::string>();
             if (newDeviceId != settings_.audioDeviceId) {
@@ -4256,6 +4312,8 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         {"iconPack", s.iconPack},
         {"fontFamily", s.fontFamily},
         {"customFontName", s.customFontName},
+        {"fpsLimit", s.fpsLimit},
+        {"reduceAnimations", s.reduceAnimations},
         {"cacheMaxMb", s.cacheMaxMb},
         {"globalMediaKeys", s.globalMediaKeys},
         {"minimizeToTray", s.minimizeToTray},

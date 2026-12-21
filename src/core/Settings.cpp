@@ -103,6 +103,13 @@ AppSettings SettingsStore::load() const {
         if (j.contains("customFontName") && j["customFontName"].is_string()) {
             s.customFontName = j["customFontName"].get<std::string>();
         }
+        if (j.contains("fpsLimit") && j["fpsLimit"].is_number_integer()) {
+            const int fps = j["fpsLimit"].get<int>();
+            s.fpsLimit = fps <= 30 ? 30 : (fps <= 60 ? 60 : (fps <= 120 ? 120 : 240));
+        }
+        if (j.contains("reduceAnimations") && j["reduceAnimations"].is_boolean()) {
+            s.reduceAnimations = j["reduceAnimations"].get<bool>();
+        }
         if (j.contains("cacheMaxMb") && j["cacheMaxMb"].is_number_integer()) {
             s.cacheMaxMb = std::clamp(j["cacheMaxMb"].get<int>(), 16, 2048);
         }
@@ -238,6 +245,8 @@ bool SettingsStore::save(const AppSettings& settings) const {
         {"iconPack", settings.iconPack},
         {"fontFamily", settings.fontFamily},
         {"customFontName", settings.customFontName},
+        {"fpsLimit", settings.fpsLimit},
+        {"reduceAnimations", settings.reduceAnimations},
         {"cacheMaxMb", settings.cacheMaxMb},
         {"globalMediaKeys", settings.globalMediaKeys},
         {"minimizeToTray", settings.minimizeToTray},

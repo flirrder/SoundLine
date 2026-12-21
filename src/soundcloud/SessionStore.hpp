@@ -186,6 +186,10 @@ public:
 
 private:
     mutable std::mutex mutex_;
+    mutable bool dislikedCacheValid_ = false;
+    mutable std::vector<int64_t> cachedDislikedIds_;
+    mutable bool tasteCacheValid_ = false;
+    mutable TasteProfileSnapshot cachedTasteProfile_;
     std::filesystem::path sessionFile_;
     std::filesystem::path historyFile_;
     std::filesystem::path recentMixesFile_;

@@ -628,10 +628,17 @@ LRESULT WebViewHost::handleMainMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARA
 
         case WM_SIZE:
             resizeMainWebView();
-            if (wParam != SIZE_MINIMIZED) {
+            if (wParam == SIZE_MINIMIZED) {
+                controller_.onWindowVisibilityChanged(false);
+            } else {
+                controller_.onWindowVisibilityChanged(IsWindowVisible(hwnd) != FALSE);
                 controller_.onWindowMaximizedChanged(wParam == SIZE_MAXIMIZED || IsZoomed(hwnd) != FALSE);
             }
             return 0;
+
+        case WM_SHOWWINDOW:
+            controller_.onWindowVisibilityChanged(wParam != FALSE && !IsIconic(hwnd));
+            break;
 
         case WM_APP_WIN_CMD:
             switch (wParam) {

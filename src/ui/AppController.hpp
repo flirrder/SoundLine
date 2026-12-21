@@ -112,6 +112,7 @@ public:
     void onMediaAction(platform::MediaAction action);
     void onNavAction(std::string_view direction);
     void onWindowMaximizedChanged(bool maximized);
+    void onWindowVisibilityChanged(bool visible);
     void onMiniModeChanged(bool miniMode);
     void setJustUpdated(bool justUpdated) noexcept { justUpdated_.store(justUpdated); }
     void saveWindowSize(int width, int height);
@@ -277,6 +278,8 @@ private:
     mutable std::mutex rejectedTokenMutex_;
     std::string lastRejectedToken_;
     std::atomic<bool> uiInNowView_{false};
+    std::atomic<bool> uiWindowVisible_{true};
+    std::atomic<int> fpsLimit_{60};
     std::atomic<bool> waveRefillBusy_{false};
     std::atomic<bool> tasteSyncBusy_{false};
     std::atomic<bool> pasteLikesBusy_{false};

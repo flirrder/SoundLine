@@ -675,6 +675,8 @@ void testDiskCacheAndSettings() {
     s.iconPack = "sharp";
     s.fontFamily = "bahnschrift";
     s.customFontName = "Inter";
+    s.fpsLimit = 120;
+    s.reduceAnimations = true;
     s.discordClientId = "123456789012345678";
     s.discordStatusMode = "app";
     s.discordUseCustomText = true;
@@ -709,6 +711,8 @@ void testDiskCacheAndSettings() {
     assert(loaded.iconPack == "sharp");
     assert(loaded.fontFamily == "bahnschrift");
     assert(loaded.customFontName == "Inter");
+    assert(loaded.fpsLimit == 120);
+    assert(loaded.reduceAnimations == true);
     assert(loaded.discordClientId == "123456789012345678");
     assert(loaded.discordStatusMode == "app");
     assert(loaded.discordUseCustomText == true);

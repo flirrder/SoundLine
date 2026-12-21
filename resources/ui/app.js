@@ -404,6 +404,10 @@
       fontCustomLabel: "Свой системный шрифт",
       fontCustomPlaceholder: "Название установленного шрифта",
       fontSample: "Чистый звук · 03:42 · Soundline",
+      fpsLimitLabel: "Лимит FPS интерфейса",
+      fpsLimitHint: "Ограничивает частоту отрисовки спектра и графики для снижения нагрузки на CPU",
+      reduceAnimLabel: "Уменьшить анимации",
+      reduceAnimHint: "Отключает бегущую строку, переливание волны и анимацию полосок",
       openLocalFile: "Открыть файл с ПК",
       openWithRegLabel: "Меню «Открыть с помощью» Windows",
       openWithRegHint: "Запускайте MP3, FLAC, WAV и M4A через ПКМ → Открыть с помощью Soundline",
@@ -873,6 +877,10 @@
       fontCustomLabel: "Custom system font",
       fontCustomPlaceholder: "Installed font family name",
       fontSample: "Clean audio · 03:42 · Soundline",
+      fpsLimitLabel: "UI FPS limit",
+      fpsLimitHint: "Caps spectrum and canvas refresh rate to lower CPU usage",
+      reduceAnimLabel: "Reduce animations",
+      reduceAnimHint: "Disables marquee titles, ambient wave drift, and playing bar animations",
       openLocalFile: "Open local file",
       openWithRegLabel: "Windows Open With menu",
       openWithRegHint: "Launch MP3, FLAC, WAV, and M4A via right-click → Open with Soundline",
@@ -965,6 +973,8 @@
       iconPack: "auto",
       fontFamily: "segoe",
       customFontName: "",
+      fpsLimit: 60,
+      reduceAnimations: false,
       cacheMaxMb: 128,
       globalMediaKeys: true,
       minimizeToTray: true,
@@ -1125,6 +1135,7 @@
     spectrumPeaks: new Array(64).fill(0),
     spectrumCount: 24,
     spectrumRafId: 0,
+    windowHidden: false,
   };
 
   const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key;
@@ -1423,7 +1434,7 @@
     const clean = url ? escapeHtml(url) : "";
     const emptyCls = clean ? "" : " is-empty";
     const loadingAttr = eager ? "" : ' loading="lazy"';
-    return `<img class="${cls}${emptyCls}" src="${clean}" alt=""${loadingAttr} referrerpolicy="no-referrer" onerror="this.classList.add('is-empty')" />`;
+    return `<img class="${cls}${emptyCls}" src="${clean}" alt=""${loadingAttr} decoding="async" referrerpolicy="no-referrer" onerror="this.classList.add('is-empty')" />`;
   }
 
   const THEMES = [
@@ -1706,6 +1717,16 @@
     REFRESH_SVG = renderIcon("refresh", 14);
 
     syncStaticIcons();
+    const reduceAnim = Boolean(state.settings.reduceAnimations);
+    const prevReduceAnim = document.body.classList.contains("reduce-animations");
+    document.body.classList.toggle("reduce-animations", reduceAnim);
+    if (prevReduceAnim !== reduceAnim) {
+      document.querySelectorAll("[data-marquee-width]").forEach((el) => {
+        delete el.dataset.marqueeWidth;
+      });
+      refreshMarqueeTitles();
+    }
+    invalidateCanvasThemeCache();
     drawWaveform();
     drawMiniWaveform();
     if (state.view === "now") drawSpectrum();
@@ -1732,15 +1753,22 @@
     return tags;
   }
 
+  const shortDateFormatters = new Map();
   function formatShortDate(iso) {
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    return new Intl.DateTimeFormat(state.lang === "ru" ? "ru-RU" : "en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(d);
+    const locale = state.lang === "ru" ? "ru-RU" : "en-US";
+    let fmt = shortDateFormatters.get(locale);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+      shortDateFormatters.set(locale, fmt);
+    }
+    return fmt.format(d);
   }
 
   function formatRichTextHtml(raw) {
@@ -3973,7 +4001,7 @@
 
       html += `
         <div class="now-stage">
-          <div class="now-ambient-bg" aria-hidden="true">${imgTag(tr.artworkUrl, "now-ambient-img")}</div>
+          <div class="now-ambient-bg" aria-hidden="true"><canvas id="nowAmbientCanvas" class="now-ambient-canvas is-empty" width="64" height="36"></canvas></div>
           <div class="now-studio-grid">
             <div class="now-deck-card">
               <div class="now-deck-cover">
@@ -3981,30 +4009,18 @@
                 ${imgTag(tr.artworkUrl, "detail-cover")}
               </div>
               <div class="now-deck-meta">
-                <div class="now-kicker-row">
-                  <span class="now-kicker-pill">${escapeHtml(tr.genre || t("trackLabel"))}</span>
-                  ${state.playbackContext && state.playbackContext.title ? `<span class="now-kicker-pill">${escapeHtml(state.playbackContext.title)}</span>` : ""}
-                  ${state.codecLabel ? `<span class="now-kicker-pill is-codec">${escapeHtml(state.codecLabel)}</span>` : ""}
-                </div>
+                <div class="detail-kind">${escapeHtml(t("trackLabel"))}${tr.genre ? " · " + escapeHtml(tr.genre) : ""}</div>
                 <h1 class="detail-title now-title" id="nowTrackTitle" title="${escapeHtml(tr.title)}">${escapeHtml(tr.title)}</h1>
                 <div class="detail-meta now-artist-row">
                   <button class="track-artist-btn now-artist-btn" id="btnNowArtist" type="button">${escapeHtml(tr.artistName)}</button>
                   ${tr.artistId > 0 ? `<button class="btn-follow-mini ${isArtistFollowed(tr.artistId) ? "active" : ""}" id="btnNowFollow" data-follow-artist="${tr.artistId}" type="button">${escapeHtml(isArtistFollowed(tr.artistId) ? t("followingArtist") : t("follow"))}</button>` : ""}
                 </div>
+                ${state.playbackContext && state.playbackContext.title ? `<div class="now-context-hint">${escapeHtml(t("fromContextPrefix"))} ${escapeHtml(state.playbackContext.title)}</div>` : ""}
               </div>
               <div class="now-hero-stats">
-                <div class="now-stat-cell">
-                  <span class="now-stat-val">${formatCompactNumber(tr.playbackCount)}</span>
-                  <span class="now-stat-key">${escapeHtml(t("playsWord"))}</span>
-                </div>
-                <div class="now-stat-cell">
-                  <span class="now-stat-val">${formatCompactNumber(tr.likesCount)}</span>
-                  <span class="now-stat-key">${escapeHtml(t("likes").toLowerCase())}</span>
-                </div>
-                <div class="now-stat-cell">
-                  <span class="now-stat-val">${formatTime((tr.durationMs || 0) / 1000)}</span>
-                  <span class="now-stat-key">${escapeHtml(t("likesColTime").toLowerCase())}</span>
-                </div>
+                <span>${formatNumber(tr.playbackCount)} ${escapeHtml(t("playsWord"))}</span>
+                <span>${formatNumber(tr.likesCount)} ${escapeHtml(t("likes").toLowerCase())}</span>
+                <span>${formatTime((tr.durationMs || 0) / 1000)}</span>
               </div>
               <div class="detail-actions">
                 <button class="btn-accent" id="btnNowStation" type="button">${escapeHtml(t("station"))}</button>
@@ -4038,6 +4054,7 @@
                 <div class="section-head-left">
                   <h2 class="section-title">${escapeHtml(t("spectrumTitle"))}</h2>
                   <span class="section-meta" id="nowSpectrumBandBadge">${state.spectrumCount || 24}-band</span>
+                  <span class="section-meta${state.codecLabel ? "" : " hidden"}" id="nowCodecLabel">${state.codecLabel ? escapeHtml(`· ${state.codecLabel}`) : ""}</span>
                 </div>
                 <button class="spectrum-chain-btn ${isDspModified() ? "active" : ""}" id="nowSpectrumChainBtn" type="button">${escapeHtml(getDspChainSummary())}</button>
               </div>
@@ -4286,6 +4303,7 @@
           send("postComment", { trackId: tr.id, body, timestampMs: tsMs });
         });
       }
+      renderNowAmbient(tr.artworkUrl);
       drawSpectrum();
       requestAnimationFrame(() => applyMarqueeTitle(document.getElementById("nowTrackTitle"), tr.title || ""));
       bindTrackListEvents(document.getElementById("nowRelatedList"), state.related.tracks);
@@ -6301,6 +6319,27 @@
               <span>${escapeHtml(t("fontLabel"))}</span>
               <span class="font-preview-sample">${escapeHtml(t("fontSample"))}</span>
             </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("fpsLimitLabel"))}</div>
+                <div class="field-hint">${escapeHtml(t("fpsLimitHint"))}</div>
+              </div>
+              <div class="field-control">
+                <select id="selFpsLimit" class="select-input">
+                  ${[240, 120, 60, 30].map((fps) => `<option value="${fps}" ${getFpsLimit() === fps ? "selected" : ""}>${fps} FPS</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("reduceAnimLabel"))}</div>
+                <div class="field-hint">${escapeHtml(t("reduceAnimHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkReduceAnimations" type="checkbox" ${s.reduceAnimations ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
           </section>
 
           <section class="settings-section settings-tab-panel" data-settings-panel="audio" role="tabpanel" ${activeTab === "audio" ? "" : "hidden"}>
@@ -6733,6 +6772,23 @@
           applyAppearance();
           send("updateSettings", { customFontName: val });
           renderMain();
+        });
+      }
+      const selFpsLimit = document.getElementById("selFpsLimit");
+      if (selFpsLimit) {
+        selFpsLimit.addEventListener("change", (e) => {
+          const fps = normalizeFpsLimit(e.target.value);
+          state.settings.fpsLimit = fps;
+          send("updateSettings", { fpsLimit: fps });
+        });
+      }
+      const chkReduceAnimations = document.getElementById("chkReduceAnimations");
+      if (chkReduceAnimations) {
+        chkReduceAnimations.addEventListener("change", (e) => {
+          const val = Boolean(e.target.checked);
+          state.settings.reduceAnimations = val;
+          applyAppearance();
+          send("updateSettings", { reduceAnimations: val });
         });
       }
       const syncDiscordPreview = () => {
@@ -7241,7 +7297,7 @@
     }
 
     el.textContent = text;
-    if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 2) {
+    if (state.settings.reduceAnimations || !el.clientWidth || el.scrollWidth <= el.clientWidth + 2) {
       return;
     }
 
@@ -7306,21 +7362,31 @@
 
     document.getElementById("playerSnipTag").classList.toggle("hidden", !(tr && (state.isSnipped || tr.isSnipped)));
     document.getElementById("codecLabel").textContent = tr ? state.codecLabel : "";
+    const nowCodecEl = document.getElementById("nowCodecLabel");
+    if (nowCodecEl) {
+      const nextCodec = tr && state.codecLabel ? `· ${state.codecLabel}` : "";
+      nowCodecEl.textContent = nextCodec;
+      nowCodecEl.classList.toggle("hidden", !nextCodec);
+    }
 
     const likeBtn = document.getElementById("btnPlayerLike");
     const dislikeBtn = document.getElementById("btnPlayerDislike");
     const copyLinkBtn = document.getElementById("btnPlayerCopyLink");
+    const wantFilled = Boolean(tr && tr.liked);
     if (tr) {
-      likeBtn.classList.toggle("active", Boolean(tr.liked));
+      likeBtn.classList.toggle("active", wantFilled);
       likeBtn.classList.toggle("is-pending", state.pendingLikes.has(tr.id));
-      likeBtn.innerHTML = renderIcon("heart", 16, { filled: Boolean(tr.liked) });
       if (dislikeBtn) dislikeBtn.classList.toggle("active", state.dislikedTracks.has(tr.id));
       if (copyLinkBtn) copyLinkBtn.classList.toggle("hidden", !tr.permalinkUrl);
     } else {
       likeBtn.classList.remove("active", "is-pending");
-      likeBtn.innerHTML = renderIcon("heart", 16, { filled: false });
       if (dislikeBtn) dislikeBtn.classList.remove("active");
       if (copyLinkBtn) copyLinkBtn.classList.add("hidden");
+    }
+    const wantFilledStr = wantFilled ? "1" : "0";
+    if (likeBtn.dataset.filled !== wantFilledStr) {
+      likeBtn.dataset.filled = wantFilledStr;
+      likeBtn.innerHTML = renderIcon("heart", 16, { filled: wantFilled });
     }
 
     const st = state.progress.state;
@@ -7342,12 +7408,165 @@
       liveTc.textContent = formatTime(state.progress.positionSec || 0);
     }
 
-    updateMiniDeck();
+    if (state.miniMode) updateMiniDeck();
     drawWaveform();
+  }
+
+  function normalizeFpsLimit(raw) {
+    const n = Number(raw) || 60;
+    if (n <= 30) return 30;
+    if (n <= 60) return 60;
+    if (n <= 120) return 120;
+    return 240;
+  }
+
+  function getFpsLimit() {
+    return normalizeFpsLimit(state.settings.fpsLimit);
+  }
+
+  function isAppHidden() {
+    return Boolean(document.hidden || state.windowHidden);
+  }
+
+  function syncWindowHiddenState() {
+    const hidden = isAppHidden();
+    document.body.classList.toggle("is-window-hidden", hidden);
+    if (hidden) {
+      if (state.spectrumRafId) {
+        window.cancelAnimationFrame(state.spectrumRafId);
+        state.spectrumRafId = 0;
+      }
+    } else if (state.view === "now") {
+      lastSpectrumDrawTs = 0;
+      scheduleSpectrumDraw();
+    }
+  }
+
+  document.addEventListener("visibilitychange", syncWindowHiddenState);
+
+  let ambientCacheUrl = "";
+  let ambientCacheCanvas = null;
+
+  function renderNowAmbient(artworkUrl) {
+    const canvas = document.getElementById("nowAmbientCanvas");
+    if (!canvas) return;
+    const url = artworkUrl ? String(artworkUrl) : "";
+    if (!url) {
+      canvas.classList.add("is-empty");
+      canvas.dataset.src = "";
+      return;
+    }
+    if (ambientCacheUrl === url && ambientCacheCanvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(ambientCacheCanvas, 0, 0, canvas.width, canvas.height);
+        canvas.dataset.src = url;
+        canvas.classList.remove("is-empty");
+        return;
+      }
+    }
+    if (canvas.dataset.src === url && !canvas.classList.contains("is-empty")) {
+      return;
+    }
+    canvas.dataset.src = url;
+    canvas.classList.add("is-empty");
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      try {
+        const off = document.createElement("canvas");
+        off.width = 64;
+        off.height = 36;
+        const octx = off.getContext("2d");
+        if (!octx) return;
+        const iw = img.naturalWidth || 1;
+        const ih = img.naturalHeight || 1;
+        const scale = Math.max((off.width + 16) / iw, (off.height + 16) / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (off.width - dw) * 0.5;
+        const dy = (off.height - dh) * 0.5;
+        octx.filter = "blur(5px) saturate(1.25) brightness(0.42)";
+        octx.drawImage(img, dx, dy, dw, dh);
+        ambientCacheUrl = url;
+        ambientCacheCanvas = off;
+        const live = document.getElementById("nowAmbientCanvas");
+        if (!live || live.dataset.src !== url) return;
+        const lctx = live.getContext("2d");
+        if (!lctx) return;
+        lctx.clearRect(0, 0, live.width, live.height);
+        lctx.drawImage(off, 0, 0, live.width, live.height);
+        live.classList.remove("is-empty");
+      } catch (_) {}
+    };
+    img.src = url;
+  }
+
+  let lastWaveformDrawTs = 0;
+
+  function renderPlayerBarProgress() {
+    const tr = state.nowPlaying;
+    const st = state.progress.state;
+    const isPlaying = st === "playing" || st === "buffering";
+    const navNowChip = document.getElementById("navNowChip");
+    if (navNowChip) {
+      navNowChip.classList.toggle("is-live", Boolean(tr && isPlaying));
+    }
+    document.getElementById("iconPlay").classList.toggle("hidden", isPlaying);
+    document.getElementById("iconPause").classList.toggle("hidden", !isPlaying);
+
+    if (tr) {
+      const dur = state.progress.durationSec || ((tr.durationMs || 0) / 1000);
+      const pos = state.progress.positionSec || 0;
+      const posText = formatTime(pos);
+      const durText = formatTime(dur);
+      const te = document.getElementById("timeElapsed");
+      const td = document.getElementById("timeDuration");
+      if (te && te.textContent !== posText) te.textContent = posText;
+      if (td && td.textContent !== durText) td.textContent = durText;
+      const ctl = document.getElementById("commentTimeLabel") || document.getElementById("commentLiveTimecode");
+      if (ctl && ctl.textContent !== posText) ctl.textContent = posText;
+      if (state.miniMode) {
+        const mip = document.getElementById("miniIconPlay");
+        const mipau = document.getElementById("miniIconPause");
+        if (mip && mipau) {
+          mip.classList.toggle("hidden", isPlaying);
+          mipau.classList.toggle("hidden", !isPlaying);
+        }
+        const mte = document.getElementById("miniTimeElapsed");
+        const mtd = document.getElementById("miniTimeDuration");
+        if (mte && mte.textContent !== posText) mte.textContent = posText;
+        if (mtd && mtd.textContent !== durText) mtd.textContent = durText;
+      }
+    }
+    if (!isAppHidden()) {
+      const nowTs = performance.now();
+      const minInterval = 1000 / getFpsLimit();
+      if ((nowTs - lastWaveformDrawTs) >= (minInterval - 1.5)) {
+        lastWaveformDrawTs = nowTs;
+        if (state.miniMode) drawMiniWaveform();
+        drawWaveform();
+      }
+    }
+  }
+
+  const rgbaColorCache = new Map();
+  let cachedThemeCanvasColors = null;
+  let cachedSpectrumGrads = null;
+
+  function invalidateCanvasThemeCache() {
+    cachedThemeCanvasColors = null;
+    cachedSpectrumGrads = null;
   }
 
   function cssColorToRgba(raw, alpha) {
     const c = String(raw || "").trim();
+    const key = `${c}|${alpha}`;
+    const hit = rgbaColorCache.get(key);
+    if (hit !== undefined) return hit;
+
+    let result = `rgba(255, 85, 0, ${alpha})`;
     if (c.startsWith("#")) {
       let hex = c.slice(1);
       if (hex.length === 3) {
@@ -7358,21 +7577,39 @@
         const g = parseInt(hex.slice(2, 4), 16);
         const b = parseInt(hex.slice(4, 6), 16);
         if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
-          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          result = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
       }
+    } else {
+      const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (m) result = `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
     }
-    const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-    if (m) return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
-    return `rgba(255, 85, 0, ${alpha})`;
+    if (rgbaColorCache.size > 128) rgbaColorCache.clear();
+    rgbaColorCache.set(key, result);
+    return result;
   }
 
   function getThemeCanvasColors() {
+    if (cachedThemeCanvasColors) return cachedThemeCanvasColors;
     const cs = getComputedStyle(document.documentElement);
-    return {
-      accent: cs.getPropertyValue("--accent").trim() || "#ff5500",
-      ink: cs.getPropertyValue("--text-primary").trim() || "#f2ece2",
+    const accent = cs.getPropertyValue("--accent").trim() || "#ff5500";
+    const ink = cs.getPropertyValue("--text-primary").trim() || "#f2ece2";
+    cachedThemeCanvasColors = {
+      accent,
+      ink,
+      accentHover: cssColorToRgba(accent, 0.52),
+      accentRefl: cssColorToRgba(accent, 0.38),
+      inkBuf: cssColorToRgba(ink, 0.34),
+      inkBase: cssColorToRgba(ink, 0.14),
+      inkEmpty: cssColorToRgba(ink, 0.08),
+      inkRefl: cssColorToRgba(ink, 0.07),
+      inkGrid: cssColorToRgba(ink, 0.055),
+      inkPeak: cssColorToRgba(ink, 0.68),
+      inkMidTop: cssColorToRgba(ink, 0.62),
+      inkHotMid: cssColorToRgba(ink, 0.56),
+      accentHotTop: cssColorToRgba(accent, 0.92),
     };
+    return cachedThemeCanvasColors;
   }
 
   function drawWaveformBars(canvas, wrap, h, hoverRatio, targetBars = 0) {
@@ -7388,10 +7625,10 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const { accent, ink } = getThemeCanvasColors();
+    const colors = getThemeCanvasColors();
 
     if (!state.nowPlaying) {
-      ctx.fillStyle = cssColorToRgba(ink, 0.08);
+      ctx.fillStyle = colors.inkEmpty;
       ctx.fillRect(0, Math.floor(h * 0.5) - 1, w, 2);
       return;
     }
@@ -7424,17 +7661,17 @@
       const x = i * step;
 
       if (ratio <= playRatio) {
-        ctx.fillStyle = accent;
+        ctx.fillStyle = colors.accent;
       } else if (hoverRatio !== null && ratio <= hoverRatio) {
-        ctx.fillStyle = cssColorToRgba(accent, 0.52);
+        ctx.fillStyle = colors.accentHover;
       } else if (ratio <= bufRatio) {
-        ctx.fillStyle = cssColorToRgba(ink, 0.34);
+        ctx.fillStyle = colors.inkBuf;
       } else {
-        ctx.fillStyle = cssColorToRgba(ink, 0.14);
+        ctx.fillStyle = colors.inkBase;
       }
 
       ctx.fillRect(x, midY - topH, barW, topH);
-      ctx.fillStyle = ratio <= playRatio ? cssColorToRgba(accent, 0.38) : cssColorToRgba(ink, 0.07);
+      ctx.fillStyle = ratio <= playRatio ? colors.accentRefl : colors.inkRefl;
       ctx.fillRect(x, midY + 1, barW, botH);
     }
   }
@@ -7458,7 +7695,7 @@
     );
   }
 
-  function drawSpectrum() {
+  function drawSpectrum(dtMs = 16.67) {
     const canvas = document.getElementById("nowSpectrumCanvas");
     if (!canvas) return false;
     const rect = canvas.getBoundingClientRect();
@@ -7475,10 +7712,26 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const { accent, ink } = getThemeCanvasColors();
+    const colors = getThemeCanvasColors();
+    if (!cachedSpectrumGrads || cachedSpectrumGrads.ctx !== ctx || cachedSpectrumGrads.accent !== colors.accent || cachedSpectrumGrads.ink !== colors.ink) {
+      const hotGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      hotGrad.addColorStop(0, colors.accentHotTop);
+      hotGrad.addColorStop(0.28, colors.inkHotMid);
+      hotGrad.addColorStop(1, colors.inkBase);
+
+      const midGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      midGrad.addColorStop(0, colors.inkMidTop);
+      midGrad.addColorStop(1, colors.inkBase);
+
+      const lowGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      lowGrad.addColorStop(0, colors.inkBase);
+      lowGrad.addColorStop(1, colors.inkEmpty);
+
+      cachedSpectrumGrads = { ctx, accent: colors.accent, ink: colors.ink, hotGrad, midGrad, lowGrad };
+    }
 
     // Subtle dB reference gridlines
-    ctx.fillStyle = cssColorToRgba(ink, 0.055);
+    ctx.fillStyle = colors.inkGrid;
     [0.25, 0.5, 0.75].forEach((r) => {
       const y = Math.round(h * r);
       ctx.fillRect(0, y, w, 1);
@@ -7494,6 +7747,10 @@
       if (badge) badge.textContent = `${count}-band`;
     }
     const barW = Math.max(4, (w - gap * (count - 1)) / count);
+    const dtScale = Math.min(2.5, Math.max(0.12, (dtMs || 16.67) / 16.67));
+    const attackRate = 1 - Math.pow(1 - 0.55, dtScale);
+    const decayRate = 1 - Math.pow(1 - 0.32, dtScale);
+    const peakDrop = 0.009 * dtScale;
     let moving = false;
 
     for (let i = 0; i < count; i++) {
@@ -7507,14 +7764,14 @@
         target = Math.max(0, Math.min(1, interp));
       }
       const cur = Number(state.spectrumBars[i] || 0);
-      const next = cur + (target - cur) * (target > cur ? 0.55 : 0.32);
+      const next = cur + (target - cur) * (target > cur ? attackRate : decayRate);
       state.spectrumBars[i] = next < 0.002 ? 0 : next;
 
       let peak = Number(state.spectrumPeaks[i] || 0);
       if (state.spectrumBars[i] >= peak) {
         peak = state.spectrumBars[i];
       } else {
-        peak = Math.max(0, peak - 0.009);
+        peak = Math.max(0, peak - peakDrop);
       }
       state.spectrumPeaks[i] = peak < 0.002 ? 0 : peak;
 
@@ -7527,36 +7784,39 @@
       const barH = Math.max(2, amp * (h - 8));
       const y = h - barH;
 
-      const barGrad = ctx.createLinearGradient(0, y, 0, h);
-      if (amp >= 0.62) {
-        barGrad.addColorStop(0, cssColorToRgba(accent, 0.92));
-        barGrad.addColorStop(0.28, cssColorToRgba(ink, 0.56));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.14));
-      } else if (amp > 0.04) {
-        barGrad.addColorStop(0, cssColorToRgba(ink, 0.62));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.14));
-      } else {
-        barGrad.addColorStop(0, cssColorToRgba(ink, 0.14));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.08));
-      }
-      ctx.fillStyle = barGrad;
-      ctx.fillRect(x, y, barW, barH);
+      ctx.setTransform(dpr, 0, 0, dpr * barH, 0, y * dpr);
+      ctx.fillStyle = amp >= 0.62 ? cachedSpectrumGrads.hotGrad : amp > 0.04 ? cachedSpectrumGrads.midGrad : cachedSpectrumGrads.lowGrad;
+      ctx.fillRect(x, 0, barW, 1);
+    }
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < count; i++) {
+      const peak = state.spectrumPeaks[i];
       if (peak > 0.03) {
+        const x = Math.round(i * (barW + gap));
         const peakY = Math.max(0, Math.min(h - 2, Math.round(h - peak * (h - 8) - 2)));
-        ctx.fillStyle = peak >= 0.60 ? accent : cssColorToRgba(ink, 0.68);
+        ctx.fillStyle = peak >= 0.60 ? colors.accent : colors.inkPeak;
         ctx.fillRect(x, peakY, barW, 2);
       }
     }
     return moving;
   }
 
+  let lastSpectrumDrawTs = 0;
+
   function scheduleSpectrumDraw() {
-    if (state.spectrumRafId) return;
-    const step = () => {
+    if (state.spectrumRafId || isAppHidden() || state.view !== "now") return;
+    const step = (now) => {
       state.spectrumRafId = 0;
-      if (state.view !== "now") return;
-      const keepGoing = drawSpectrum();
+      if (isAppHidden() || state.view !== "now") return;
+      const minInterval = 1000 / getFpsLimit();
+      const elapsed = lastSpectrumDrawTs > 0 ? (now - lastSpectrumDrawTs) : minInterval;
+      if (lastSpectrumDrawTs > 0 && elapsed < (minInterval - 1.5)) {
+        state.spectrumRafId = window.requestAnimationFrame(step);
+        return;
+      }
+      lastSpectrumDrawTs = now;
+      const keepGoing = drawSpectrum(elapsed);
       if (keepGoing) {
         state.spectrumRafId = window.requestAnimationFrame(step);
       }
@@ -7905,6 +8165,11 @@
         case "windowState":
           state.windowMaximized = Boolean(p.maximized);
           updateWindowControlsUi();
+          break;
+
+        case "windowVisibility":
+          state.windowHidden = !p.visible;
+          syncWindowHiddenState();
           break;
 
         case "miniModeUpdated":
@@ -8575,9 +8840,7 @@
           const wasActive = prevSt === "playing" || prevSt === "buffering";
           const nowActive = p.state === "playing" || p.state === "buffering";
           state.progress = p;
-          renderPlayerBar();
-          const ctl = document.getElementById("commentTimeLabel") || document.getElementById("commentLiveTimecode");
-          if (ctl) ctl.textContent = formatTime(p.positionSec || 0);
+          renderPlayerBarProgress();
           if (wasActive !== nowActive) {
             syncPlayingStateInDom();
           }

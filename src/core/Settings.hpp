@@ -23,6 +23,8 @@ struct AppSettings {
     std::string iconPack = "auto";
     std::string fontFamily = "segoe";
     std::string customFontName;
+    int fpsLimit = 60;               // 30, 60, 120, 240
+    bool reduceAnimations = false;
     int cacheMaxMb = 128;
     bool globalMediaKeys = true;
     bool minimizeToTray = true;

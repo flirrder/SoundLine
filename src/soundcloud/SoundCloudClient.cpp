@@ -22,7 +22,7 @@ constexpr std::string_view kApiBase = "https://api-v2.soundcloud.com";
 
 std::vector<std::string> extractAssetScriptUrls(const std::string& html) {
     std::vector<std::string> urls;
-    const std::regex re(R"(https://a-v2\.sndcdn\.com/assets/[^"'\s]+\.js)");
+    static const std::regex re(R"(https://a-v2\.sndcdn\.com/assets/[^"'\s]+\.js)");
     for (std::sregex_iterator it(html.begin(), html.end(), re), end; it != end; ++it) {
         urls.push_back(it->str());
     }
@@ -30,7 +30,7 @@ std::vector<std::string> extractAssetScriptUrls(const std::string& html) {
 }
 
 std::string extractClientIdFromJs(const std::string& js) {
-    const std::regex re(R"RE(client_id\s*:\s*"([a-zA-Z0-9]{20,40})")RE");
+    static const std::regex re(R"RE(client_id\s*:\s*"([a-zA-Z0-9]{20,40})")RE");
     std::smatch m;
     if (std::regex_search(js, m, re) && m.size() > 1) {
         return m[1].str();
@@ -39,7 +39,7 @@ std::string extractClientIdFromJs(const std::string& js) {
 }
 
 std::string extractAppVersion(const std::string& html) {
-    const std::regex re(R"RE(__sc_version="([0-9]{6,14})")RE");
+    static const std::regex re(R"RE(__sc_version="([0-9]{6,14})")RE");
     std::smatch m;
     if (std::regex_search(html, m, re) && m.size() > 1) {
         return m[1].str();

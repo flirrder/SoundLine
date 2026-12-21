@@ -379,6 +379,29 @@ void AudioDsp::processStereo(float* interleavedStereo, size_t frameCount, float 
 }
 
 void AudioDsp::computeSpectrum(std::array<float, kSpectrumBins>& outBars) {
+    struct SpectrumTables {
+        std::array<float, kSpectrumWindowSize> hann{};
+        std::array<double, kSpectrumBins> coeff{};
+
+        SpectrumTables() {
+            constexpr double kMinFreq = 42.0;
+            constexpr double kMaxFreq = 15500.0;
+            const double freqRatio = kMaxFreq / kMinFreq;
+            for (size_t i = 0; i < kSpectrumWindowSize; ++i) {
+                hann[i] = static_cast<float>(
+                    0.5 - 0.5 * std::cos((2.0 * kPi * static_cast<double>(i)) /
+                                         static_cast<double>(kSpectrumWindowSize - 1)));
+            }
+            for (size_t b = 0; b < kSpectrumBins; ++b) {
+                const double freq =
+                    kMinFreq * std::pow(freqRatio, static_cast<double>(b) / static_cast<double>(kSpectrumBins - 1));
+                const double omega = 2.0 * kPi * freq / kSampleRate;
+                coeff[b] = 2.0 * std::cos(omega);
+            }
+        }
+    };
+    static const SpectrumTables kTables;
+
     std::scoped_lock lock(spectrumReadMutex_);
     const uint64_t pos = spectrumWritePos_.load(std::memory_order_acquire);
     if (pos == lastSpectrumWritePos_) {
@@ -397,19 +420,11 @@ void AudioDsp::computeSpectrum(std::array<float, kSpectrumBins>& outBars) {
     const uint64_t start = pos - kSpectrumWindowSize;
     for (size_t i = 0; i < kSpectrumWindowSize; ++i) {
         const float raw = spectrumRing_[(start + i) & (kSpectrumWindowSize - 1)].load(std::memory_order_relaxed);
-        const double hann = 0.5 - 0.5 * std::cos((2.0 * kPi * static_cast<double>(i)) /
-                                                 static_cast<double>(kSpectrumWindowSize - 1));
-        samples[i] = raw * static_cast<float>(hann);
+        samples[i] = raw * kTables.hann[i];
     }
 
-    constexpr double kMinFreq = 42.0;
-    constexpr double kMaxFreq = 15500.0;
-    const double freqRatio = kMaxFreq / kMinFreq;
-
     for (size_t b = 0; b < kSpectrumBins; ++b) {
-        const double freq = kMinFreq * std::pow(freqRatio, static_cast<double>(b) / static_cast<double>(kSpectrumBins - 1));
-        const double omega = 2.0 * kPi * freq / kSampleRate;
-        const double coeff = 2.0 * std::cos(omega);
+        const double coeff = kTables.coeff[b];
         double s1 = 0.0;
         double s2 = 0.0;
         for (size_t n = 0; n < kSpectrumWindowSize; ++n) {

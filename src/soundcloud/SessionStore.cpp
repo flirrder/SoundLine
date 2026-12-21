@@ -438,6 +438,9 @@ TasteProfileSnapshot parseTasteProfileJson(const nlohmann::json& j) {
 
 std::vector<int64_t> SessionStore::loadDislikedTrackIds() const {
     std::scoped_lock lock(mutex_);
+    if (dislikedCacheValid_) {
+        return cachedDislikedIds_;
+    }
     std::vector<int64_t> ids;
     const auto j = readWavePrefsObjectUnlocked(wavePrefsFile_);
     if (j.contains("dislikedTrackIds") && j["dislikedTrackIds"].is_array()) {
@@ -448,6 +451,8 @@ std::vector<int64_t> SessionStore::loadDislikedTrackIds() const {
             }
         }
     }
+    cachedDislikedIds_ = ids;
+    dislikedCacheValid_ = true;
     return ids;
 }
 
@@ -528,9 +533,14 @@ void SessionStore::setTrackDisliked(int64_t trackId, bool disliked, const std::o
             tracksArr.push_back(it->second);
         }
     }
-    j["dislikedTrackIds"] = std::move(ids);
+    j["dislikedTrackIds"] = ids;
     j["dislikedTracks"] = std::move(tracksArr);
-    (void)atomicWriteJson(wavePrefsFile_, j);
+    if (atomicWriteJson(wavePrefsFile_, j)) {
+        cachedDislikedIds_ = std::move(ids);
+        dislikedCacheValid_ = true;
+    } else {
+        dislikedCacheValid_ = false;
+    }
 }
 
 void SessionStore::saveDislikedTracksMetadata(const std::vector<core::Track>& tracks) {
@@ -576,20 +586,33 @@ void SessionStore::clearDislikedTrackIds() {
     if (!j.contains("tasteProfile")) {
         std::error_code ec;
         std::filesystem::remove(wavePrefsFile_, ec);
+        cachedDislikedIds_.clear();
+        dislikedCacheValid_ = !ec;
         return;
     }
     j["dislikedTrackIds"] = nlohmann::json::array();
     j["dislikedTracks"] = nlohmann::json::array();
-    (void)atomicWriteJson(wavePrefsFile_, j);
+    if (atomicWriteJson(wavePrefsFile_, j)) {
+        cachedDislikedIds_.clear();
+        dislikedCacheValid_ = true;
+    } else {
+        dislikedCacheValid_ = false;
+    }
 }
 
 TasteProfileSnapshot SessionStore::loadTasteProfile() const {
     std::scoped_lock lock(mutex_);
+    if (tasteCacheValid_) {
+        return cachedTasteProfile_;
+    }
     const auto j = readWavePrefsObjectUnlocked(wavePrefsFile_);
     if (j.contains("tasteProfile")) {
-        return parseTasteProfileJson(j["tasteProfile"]);
+        cachedTasteProfile_ = parseTasteProfileJson(j["tasteProfile"]);
+    } else {
+        cachedTasteProfile_ = {};
     }
-    return {};
+    tasteCacheValid_ = true;
+    return cachedTasteProfile_;
 }
 
 bool SessionStore::saveTasteProfile(const TasteProfileSnapshot& snapshot) const {
@@ -609,7 +632,14 @@ bool SessionStore::saveTasteProfile(const TasteProfileSnapshot& snapshot) const 
         {"artistNames", normalized.artistNames},
         {"genres", normalized.genres},
     };
-    return atomicWriteJson(wavePrefsFile_, j);
+    const bool ok = atomicWriteJson(wavePrefsFile_, j);
+    if (ok) {
+        cachedTasteProfile_ = std::move(normalized);
+        tasteCacheValid_ = true;
+    } else {
+        tasteCacheValid_ = false;
+    }
+    return ok;
 }
 
 bool SessionStore::isTasteRefreshDue(int64_t ttlSec, int64_t nowSec) const {
