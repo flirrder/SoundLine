@@ -1,12 +1,12 @@
 {
   "windows": {
     "version": "0.1.0",
-    "commit": "aac72b5",
-    "builtAt": "2026-12-21T13:39:29Z",
-    "sha256": "4b6d14bcf11a547805b311f60f940ad84b56b89a07f879f2df0680f4ad773e01",
-    "size": 2898944,
+    "commit": "de01ade",
+    "builtAt": "2026-12-21T13:46:56Z",
+    "sha256": "a4ce194a03f6ce6ef5e8f2d6ebabf7ee1c6bcd673a380c33a220ac92b76242c7",
+    "size": 2902528,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-    "notes": "Use salted SHA-256 machine GUID for Pulse online ID, send fast /bye on exit, and lower TTL to 90s"
+    "notes": "Fix stale update manifest SHA-256 mismatch with raw-first fetch, cache-buster, and auto-retry"
   },
   "android": {
     "version": "0.1.0-beta",
