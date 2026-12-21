@@ -1,17 +1,17 @@
 {
-    "windows":  {
-                    "version":  "0.1.0",
-                    "commit":  "b35de6d",
-                    "builtAt":  "2026-12-21T13:07:43Z",
-                    "sha256":  "576798eaea51857229bd57733dd42bb514db2da0ffd4f3d83ac2466d33fd3116",
-                    "size":  2849792,
-                    "url":  "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-                    "notes":  "Add silent auto-relogin, startup splash, UI redesigns, sharp theme icon, and Cascadia Mono default"
-                },
-    "android":  {
-                    "version":  "0.1.0-beta",
-                    "sha256":  "470a07c49b4b63df505b3a2c75980395772c021db983b1d0959284453150fc4a",
-                    "size":  2814654,
-                    "url":  "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.apk"
-                }
+  "windows": {
+    "version": "0.1.0",
+    "commit": "a1f5040",
+    "builtAt": "2026-12-21T13:14:37Z",
+    "sha256": "54b4816264bbfa8cae9c589cc8c6283564581e9397f1d177b5840cb4af50d440",
+    "size": 2885120,
+    "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
+    "notes": "Add Soundline Pulse live online counter and GitHub auto-updater"
+  },
+  "android": {
+    "version": "0.1.0-beta",
+    "sha256": "470a07c49b4b63df505b3a2c75980395772c021db983b1d0959284453150fc4a",
+    "size": 2814654,
+    "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.apk"
+  }
 }
