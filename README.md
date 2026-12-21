@@ -88,7 +88,7 @@ tests/            # Unit & integration tests (CoreTests)
 
 ## Privacy & Local Storage
 
-Soundline is an unofficial SoundCloud desktop client. All audio streams and metadata are fetched directly from SoundCloud servers. Session tokens, settings, listening history, and cache remain strictly local on your machine under `%APPDATA%\Soundline`. Optional startup update checks read `docs/version.json` from GitHub, and the anonymous online counter (can be disabled in Settings) sends only a random in-memory session ID and playing/idle status to `soundline-pulse.flirrder.workers.dev`.
+Soundline is an unofficial SoundCloud desktop client. All audio streams and metadata are fetched directly from SoundCloud servers. Session tokens, settings, listening history, and cache remain strictly local on your machine under `%APPDATA%\Soundline`. Optional startup update checks read `docs/version.json` from GitHub, and the anonymous online counter (can be disabled in Settings) sends only an irreversible SHA-256 hash of the machine GUID and playing/idle status to `soundline-pulse.flirrder.workers.dev`.
 
 ## License
 

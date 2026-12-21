@@ -286,6 +286,7 @@ private:
     std::atomic<int64_t> lastTastePeriodicCheckSec_{0};
     std::atomic<int64_t> lastPulsePingSec_{0};
     std::atomic<bool> pulsePingBusy_{false};
+    std::atomic<bool> pulseHasPinged_{false};
     std::atomic<bool> updateCheckBusy_{false};
     std::atomic<bool> updateInstallBusy_{false};
     std::atomic<bool> justUpdated_{false};

@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 
-const TTL_MS = 3 * 60 * 1000; // Drop sessions silent for 3+ minutes.
+const TTL_MS = 90 * 1000; // Drop sessions silent for 90+ seconds (ping interval is 45s).
 const MAX_BODY_BYTES = 512;
 
 const CORS_HEADERS = {

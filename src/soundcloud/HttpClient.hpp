@@ -46,7 +46,8 @@ public:
         std::string_view url,
         const std::map<std::string, std::string>& headers = {},
         std::string_view body = {},
-        const std::atomic<bool>* cancelFlag = nullptr) const;
+        const std::atomic<bool>* cancelFlag = nullptr,
+        int timeoutMs = 0) const;
 
     [[nodiscard]] HttpResponse get(
         std::string_view url,

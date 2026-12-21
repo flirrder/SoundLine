@@ -429,6 +429,9 @@ AppController::~AppController() {
     persistPlaybackState();
     shuttingDown_.store(true);
     streamCancelFlag_.store(true);
+    if (pulseHasPinged_.load(std::memory_order_relaxed) && settings().shareOnlinePresence) {
+        pulseClient_.sendBye();
+    }
     discord_.clearActivity();
     audio_.stop();
     bypassProxy_.stop();
@@ -4443,6 +4446,9 @@ void AppController::handlePulsePing(bool force, bool notifyOnDone) {
         const auto p = audio_.progress();
         const bool listening = (p.state == audio::PlaybackState::Playing);
         st = pulseClient_.sendPing(listening, SOUNDLINE_VERSION, &shuttingDown_);
+        if (st) {
+            pulseHasPinged_.store(true, std::memory_order_relaxed);
+        }
     } else if (force) {
         st = pulseClient_.fetchStats(&shuttingDown_);
     }

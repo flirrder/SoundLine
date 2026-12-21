@@ -7,6 +7,9 @@ namespace our::platform {
 
 [[nodiscard]] std::filesystem::path currentExecutablePath();
 
+// Reads the Windows Cryptography MachineGuid (without admin rights) for anonymous hashing.
+[[nodiscard]] std::string readOsMachineGuid();
+
 // Removes stale .old / .new files left by a previous self-update.
 void cleanupStaleUpdateFiles();
 

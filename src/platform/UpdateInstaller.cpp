@@ -24,6 +24,43 @@ std::filesystem::path currentExecutablePath() {
     }
 }
 
+std::string readOsMachineGuid() {
+    HKEY hKey = nullptr;
+    if (RegOpenKeyExW(
+            HKEY_LOCAL_MACHINE,
+            L"SOFTWARE\\Microsoft\\Cryptography",
+            0,
+            KEY_READ | KEY_WOW64_64KEY,
+            &hKey) != ERROR_SUCCESS || !hKey) {
+        return {};
+    }
+    wchar_t value[256]{};
+    DWORD sizeBytes = sizeof(value) - sizeof(wchar_t);
+    DWORD type = 0;
+    const LONG status = RegQueryValueExW(
+        hKey,
+        L"MachineGuid",
+        nullptr,
+        &type,
+        reinterpret_cast<LPBYTE>(value),
+        &sizeBytes);
+    RegCloseKey(hKey);
+    if (status != ERROR_SUCCESS || (type != REG_SZ && type != REG_EXPAND_SZ)) {
+        return {};
+    }
+    const int wideLen = static_cast<int>(wcsnlen(value, 255));
+    if (wideLen <= 0) {
+        return {};
+    }
+    const int utf8Len = WideCharToMultiByte(CP_UTF8, 0, value, wideLen, nullptr, 0, nullptr, nullptr);
+    if (utf8Len <= 0) {
+        return {};
+    }
+    std::string out(static_cast<size_t>(utf8Len), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, value, wideLen, out.data(), utf8Len, nullptr, nullptr);
+    return out;
+}
+
 void cleanupStaleUpdateFiles() {
     const auto exe = currentExecutablePath();
     if (exe.empty()) {

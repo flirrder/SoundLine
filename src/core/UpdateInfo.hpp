@@ -49,4 +49,7 @@ struct PulseStats {
 // Generates a random ephemeral UUID v4 stored only in memory (never written to disk).
 [[nodiscard]] std::string generateEphemeralSessionId();
 
+// Derives a stable, irreversible anonymous device ID (SHA-256 salted hash) from OS machine GUID.
+[[nodiscard]] std::string deriveAnonymousDeviceId(std::string_view rawMachineId);
+
 }  // namespace our::core

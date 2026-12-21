@@ -320,4 +320,15 @@ std::string generateEphemeralSessionId() {
     return std::string(out);
 }
 
+std::string deriveAnonymousDeviceId(std::string_view rawMachineId) {
+    if (rawMachineId.empty()) {
+        return {};
+    }
+    const std::string salted = "soundline-pulse-v1:" + std::string(rawMachineId);
+    const std::string digest = sha256Hex(
+        reinterpret_cast<const uint8_t*>(salted.data()),
+        salted.size());
+    return "pc-" + digest.substr(0, 32);
+}
+
 }  // namespace our::core

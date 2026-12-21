@@ -1,4 +1,5 @@
 #include "soundcloud/PulseClient.hpp"
+#include "platform/UpdateInstaller.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -8,8 +9,12 @@
 
 namespace our::soundcloud {
 
-PulseClient::PulseClient()
-    : sessionId_(core::generateEphemeralSessionId()) {}
+PulseClient::PulseClient() {
+    sessionId_ = core::deriveAnonymousDeviceId(platform::readOsMachineGuid());
+    if (sessionId_.empty()) {
+        sessionId_ = core::generateEphemeralSessionId();
+    }
+}
 
 std::optional<core::PulseStats> PulseClient::sendPing(
     bool listening,
@@ -40,7 +45,8 @@ void PulseClient::sendBye() const {
         std::string(kPulseBaseUrl) + "/bye",
         {{"Content-Type", "application/json"}},
         body.dump(),
-        nullptr);
+        nullptr,
+        800);
 }
 
 std::optional<core::PulseStats> PulseClient::fetchStats(

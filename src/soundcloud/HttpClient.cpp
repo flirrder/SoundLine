@@ -223,7 +223,8 @@ HttpResponse HttpClient::request(
     std::string_view url,
     const std::map<std::string, std::string>& headers,
     std::string_view body,
-    const std::atomic<bool>* cancelFlag) const {
+    const std::atomic<bool>* cancelFlag,
+    int timeoutMs) const {
     const ParsedUrl parsed = parseUrl(url);
     if (!parsed.valid) {
         HttpResponse errResp;
@@ -269,6 +270,9 @@ HttpResponse HttpClient::request(
             outWinErr = GetLastError();
             resp.error = formatWinError(outWinErr);
             return resp;
+        }
+        if (timeoutMs > 0) {
+            WinHttpSetTimeouts(hRequest, timeoutMs, timeoutMs, timeoutMs, timeoutMs);
         }
 
         const std::wstring headerBlock = buildHeaderBlock(headers);

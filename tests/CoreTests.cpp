@@ -1233,6 +1233,15 @@ void testUpdateInfoAndPulse() {
     CHECK(sid2.size() == 36);
     CHECK(sid1 != sid2);
     CHECK(sid1[14] == '4');
+
+    const std::string dev1 = core::deriveAnonymousDeviceId("11111111-2222-3333-4444-555555555555");
+    const std::string dev2 = core::deriveAnonymousDeviceId("11111111-2222-3333-4444-555555555555");
+    const std::string dev3 = core::deriveAnonymousDeviceId("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
+    CHECK(dev1.size() == 35);
+    CHECK(dev1.rfind("pc-", 0) == 0);
+    CHECK(dev1 == dev2);
+    CHECK(dev1 != dev3);
+    CHECK(core::deriveAnonymousDeviceId("").empty());
 }
 
 }  // namespace
