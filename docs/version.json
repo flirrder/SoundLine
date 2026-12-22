@@ -1,15 +1,15 @@
 {
   "windows": {
-    "version": "0.1.0",
-    "commit": "9f02185",
-    "builtAt": "2026-12-21T18:29:40Z",
-    "sha256": "c9479a10596fe2a134844c3848aed7924becbdbf2afb725488d00682c849daaa",
-    "size": 2928128,
+    "version": "1.0.0",
+    "commit": "12680dd",
+    "builtAt": "2026-12-22T18:20:32Z",
+    "sha256": "801709905e25e0cabdd5cbf0ce97e0ace73797abe96cec45be02175c6f1f739d",
+    "size": 2929664,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-    "notes": "Optimize rendering and DSP, add UI FPS limit (30-240), reduce animations, and fix Now Playing/topbar layout"
+    "notes": "Release Soundline 1.0.0: GPLv3, anti-downgrade updater, selectable Now Playing title, refreshed site & demo"
   },
   "android": {
-    "version": "0.1.0-beta",
+    "version": "1.0.0-beta",
     "sha256": "470a07c49b4b63df505b3a2c75980395772c021db983b1d0959284453150fc4a",
     "size": 2814654,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.apk"
