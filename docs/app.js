@@ -5,15 +5,15 @@
   const EN = {
     skip: "Skip to content",
     navAria: "Sections", navDemo: "Try it", navSound: "Sound", navFeatures: "Features", navAndroid: "Android", navFaq: "FAQ", langAria: "Language", navDownload: "Download",
-    heroTitle: "SoundCloud without ads. One file, 2.6&nbsp;MB.",
+    heroTitle: "SoundCloud without ads. One file, 2.8&nbsp;MB.",
     heroLead: "Soundline is a real C++20 application, not a wrapper around a website. Its own audio path, an equalizer, built-in block bypass and no Electron.",
     ctaWin: "Download for Windows", ctaAndroid: "Android beta",
-    heroFine: "Windows 10 and 11, x64. Free, MIT license.",
+    heroFine: "Windows 10 and 11, x64. Free, GPLv3 license.",
     stageNote: "<b>This is not a screenshot.</b> The app's own interface runs right here. Press play, open the equalizer with the button at the bottom right, switch the theme.",
     stageNoteM: "This is how the app's interface looks. Open the site on a computer to click around, play sound and switch themes live.",
     themesAria: "Theme", demoTitle: "Soundline interface",
     stageFoot: "Tracks in the demo are made up, and the music comes from a small synthesizer in your browser. In the real app the sound comes from your SoundCloud.",
-    proof1: "<b>Nothing to install.</b> The whole interface is baked into one .exe. Run it and listen.",
+    proof1: "<b>Nothing to install.</b> The whole interface is baked into one .exe. Run it and listen — updates install automatically with SHA-256 verification.",
     proof2: "<b>No ads.</b> The player shows no ad inserts and doesn't drag a browser engine along.",
     proof3: "<b>Your data stays with you.</b> The token, history and cache live in your Windows profile. The optional online counter sends only an anonymous device hash and playing/idle status.",
     soundTitle: "Sound runs through its own audio path, not an audio tag",
@@ -36,18 +36,18 @@
     f3Title: "Lives in Windows like a native app",
     f3Text: "System playback widget, media keys, a tray icon and a mini player you can keep on top. Shortcuts work even in games, and you can change them.",
     kPlay: "Play and pause", kNext: "Next track", kLike: "Like", kMini: "Mini mode",
-    f3Text2: "Discord Rich Presence shows what you're listening to. The title and status text use templates you can edit.",
+    f3Text2: "Discord Rich Presence shows what you're listening to. Includes silent auto-relogin, UI FPS limit (30–240) and a Reduce Animations toggle to lower CPU usage.",
     f4Title: "Your library, offline and stats",
     f4Text: "Save tracks to the offline cache and export them to the Music\\Soundline folder. Listening stats are counted for a day, a week, a month and all time.",
-    f4Text2: "Seven themes, five icon sets and any system font. You can try the themes in the demo above.",
+    f4Text2: "Six settings tabs, seven themes, five icon sets and any system font (Segoe UI by default). Plus GitHub auto-updates and a live online counter.",
     andTitle: "And in your pocket too. Android beta",
     andLead: "A separate native app on Kotlin, Jetpack Compose and Media3 ExoPlayer. The same sound toolkit and the same block bypass.",
     andBtn: "Download Soundline.apk", andFine: "Android 8.0 and newer, 2.7 MB. Beta: some devices may have rough edges.",
     a1: "10-band equalizer, gain up to 600%, reverb, a 24-band spectrum", a2: "Speed with pitch preservation and a varispeed mode", a3: "DNS-over-HTTPS and SNI splitting built into the network layer", a4: "My Wave, Mix Lab, offline cache, local files, notification controls", a5: "All 7 themes",
-    dlTitle: "Download Soundline", dlLead: "One file, no installer. Version 0.1.0.",
-    dlWin: "Windows", dlWinMeta: "Soundline.exe, 2.6 MB, x64",
-    dlReq1: "Windows 10 or 11", dlReq2: "Microsoft Edge WebView2 Runtime. Modern Windows already has it.", dlReq3: "The token, history and cache live in %APPDATA%\\Soundline",
-    dlWinBtn: "Download Soundline.exe", dlAndMeta: "Soundline.apk, 2.7 MB, beta", dlAndReq1: "Android 8.0 and newer", dlAndReq2: "Allow installs from unknown sources for your browser or file manager", dlAndBtn: "Download Soundline.apk",
+    dlTitle: "Download Soundline", dlLead: "One file, no installer. Version 1.0.0.",
+    dlWin: "Windows", dlWinMeta: "Soundline.exe, 2.8 MB, x64",
+    dlReq1: "Windows 10 or 11", dlReq2: "Microsoft Edge WebView2 Runtime. Modern Windows already has it.", dlReq3: "The token, history and cache live in %APPDATA%\\Soundline", dlReq4: "Startup auto-update with SHA-256 verification (can be disabled in Settings)",
+    dlWinBtn: "Download Soundline.exe", dlReleasesBtn: "Releases", dlAndMeta: "Soundline.apk, 2.7 MB, beta", dlAndReq1: "Android 8.0 and newer", dlAndReq2: "Allow installs from unknown sources for your browser or file manager", dlAndBtn: "Download Soundline.apk",
     buildTitle: "Build from source", buildAria: "Build platform", copy: "Copy", copied: "Copied",
     buildNote: "You need Visual Studio 2022 (C++20) and CMake 3.24 or newer. Dependencies download during the build.",
     faqTitle: "Questions",
@@ -57,7 +57,9 @@
     q4: "Where is my data stored?", a4x: "On your computer: settings, history, cache and session live in %APPDATA%\\Soundline. For the optional live online counter (can be turned off in Settings), only an irreversible SHA-256 device hash and playing/idle status are sent.",
     q5: "Will the bypass definitely work?", a5x: "We can't promise it. Providers block in different ways. That's why there are auto, bypass, direct and own-proxy modes, and a network check in settings.",
     q6: "Where do I report bugs?", a6x: "The issues page on GitHub",
-    footLic: "MIT license, 2026, flirrder. Soundline is an unofficial SoundCloud client.", footAria: "Links", footDocs: "Documentation", footCi: "Builds", footIssues: "Report a bug",
+    q7: "Why does Windows SmartScreen warn on first launch?", a7x: "The binary is not signed with a paid code-signing certificate. The source code is open on GitHub and every release is built by GitHub Actions — click More info → Run anyway.",
+    q8: "How do auto-updates work?", a8x: "On startup Soundline reads version.json from GitHub, downloads the latest .exe, verifies SHA-256, safely swaps the binary and restarts. Newer local builds are never downgraded, and auto-updates can be turned off in the Updates tab.",
+    footLic: "GPLv3 license (with WebView2 exception), 2026, flirrder. Soundline is an unofficial SoundCloud client.", footAria: "Links", footReleases: "Releases", footDocs: "Documentation", footCi: "Builds", footIssues: "Report a bug",
   };
   const ALT = {
     ru: { imgDsp: "Панель эквалайзера Soundline", imgWave: "Экран «Моя волна»", imgMini: "Мини-плеер Soundline", imgLikes: "Раздел «Лайки»", frameStatic: "Интерфейс Soundline: экран «Моя волна»" },
@@ -112,6 +114,7 @@
     $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === next)));
     renderThemes();
     renderOnline();
+    renderVersion();
     toDemo("settingsUpdated", { language: next });
     try { if (persist) localStorage.setItem("sl-lang", next); } catch (_) {}
   }
@@ -123,7 +126,7 @@
   }
   function loadDemo() {
     if (!wide() || frame.getAttribute("src")) return;
-    frame.src = `demo/index.html?lang=${lang}`;
+    frame.src = `demo/index.html?lang=${lang}&v=2`;
   }
   function renderThemes() {
     const box = $("#themes");
@@ -243,6 +246,69 @@
     } catch (_) {}
   }
 
+  /* ---------- dynamic version from version.json ---------- */
+  let latestWinMeta = null;
+  function formatMb(bytes) {
+    const num = (Number(bytes || 0) / (1024 * 1024)).toFixed(1);
+    return lang === "en" ? `${num} MB` : `${num.replace(".", ",")} МБ`;
+  }
+  function renderVersion() {
+    if (!latestWinMeta) return;
+    const v = latestWinMeta.version;
+    const el = $("#dlLead");
+    if (el && v) {
+      el.textContent = lang === "en"
+        ? `One file, no installer. Version ${v}.`
+        : `Один файл, без установщика. Версия ${v}.`;
+    }
+    const pill = $("#heroVerPill");
+    if (pill && v) {
+      pill.textContent = `v${v}`;
+    }
+    const metaEl = $("#dlWinMeta");
+    if (metaEl && latestWinMeta.size) {
+      metaEl.textContent = `Soundline.exe, ${formatMb(latestWinMeta.size)}, x64`;
+    }
+    const shaBtn = $("#dlShaBtn"), shaVal = $("#dlShaVal");
+    if (shaBtn && shaVal && latestWinMeta.sha256) {
+      const h = latestWinMeta.sha256;
+      shaVal.textContent = `${h.slice(0, 12)}…${h.slice(-8)}`;
+      shaBtn.title = lang === "en" ? "Copy full SHA-256" : "Скопировать полный SHA-256";
+      shaBtn.hidden = false;
+    }
+  }
+  const dlShaBtn = $("#dlShaBtn");
+  if (dlShaBtn) {
+    dlShaBtn.addEventListener("click", async () => {
+      if (!latestWinMeta || !latestWinMeta.sha256) return;
+      try {
+        await navigator.clipboard.writeText(latestWinMeta.sha256);
+        const val = $("#dlShaVal");
+        if (val) {
+          const prev = val.textContent;
+          val.textContent = lang === "en" ? "Copied" : "Скопировано";
+          setTimeout(() => { val.textContent = prev; }, 1400);
+        }
+      } catch (_) {}
+    });
+  }
+  async function loadVersion() {
+    try {
+      const r = await fetch("version.json", { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      const w = data && data.windows;
+      if (w && typeof w.version === "string" && w.version.trim()) {
+        latestWinMeta = {
+          version: w.version.trim(),
+          size: Number(w.size || 0),
+          sha256: typeof w.sha256 === "string" ? w.sha256.trim() : "",
+        };
+        renderVersion();
+      }
+    } catch (_) {}
+  }
+
   /* ---------- init ---------- */
   let saved = null;
   try { saved = localStorage.getItem("sl-lang"); } catch (_) {}
@@ -252,6 +318,7 @@
   fit();
   if (startLang === "en") setLang("en", false);
   pollOnline();
+  loadVersion();
   setInterval(pollOnline, 30000);
   loadDemo();
   frame.addEventListener("load", () => setTimeout(() => toDemo("settingsUpdated", { theme, iconPack: THEMES.find((t) => t[0] === theme)[2], language: lang }), 400));

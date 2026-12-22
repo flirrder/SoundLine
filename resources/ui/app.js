@@ -369,13 +369,13 @@
       aboutSiteLabel: "Сайт",
       aboutStorageLabel: "Данные и кэш",
       aboutLicenseLabel: "Лицензия",
-      aboutLicenseVal: "MIT License · Open Source",
+      aboutLicenseVal: "GPLv3 License · Open Source",
       aboutStatPlatformLabel: "Платформа",
       aboutStatPlatformVal: "Windows 10/11 x64",
       aboutStatEngineLabel: "Движок",
       aboutStatEngineVal: "C++20 · Native",
       aboutStatLicenseLabel: "Лицензия",
-      aboutStatLicenseVal: "MIT License",
+      aboutStatLicenseVal: "GPLv3 License",
       aboutStatMobileLabel: "Мобильная версия",
       aboutStatMobileVal: "Android 8+ (Beta)",
       aboutCardAudioTitle: "Звук и DSP",
@@ -446,7 +446,7 @@
       discordShowButtonLabel: "Показывать кнопку ссылки",
       discordPreviewLabel: "Предпросмотр карточки Discord",
       discordListeningPrefix: "Слушает",
-      copyLikesBtn: "Скопировать у человека",
+      copyLikesBtn: "Скопировать у пользователя",
       copyLikesPanelTitle: "Копирование лайков пользователя",
       copyLikesPanelHint: "Вставьте ссылку на профиль SoundCloud или ник — загрузим треки и добавим новые в ваши лайки",
       copyLikesPlaceholder: "https://soundcloud.com/username или ник",
@@ -842,13 +842,13 @@
       aboutSiteLabel: "Website",
       aboutStorageLabel: "Local storage",
       aboutLicenseLabel: "License",
-      aboutLicenseVal: "MIT License · Open Source",
+      aboutLicenseVal: "GPLv3 License · Open Source",
       aboutStatPlatformLabel: "Platform",
       aboutStatPlatformVal: "Windows 10/11 x64",
       aboutStatEngineLabel: "Engine",
       aboutStatEngineVal: "C++20 · Native",
       aboutStatLicenseLabel: "License",
-      aboutStatLicenseVal: "MIT License",
+      aboutStatLicenseVal: "GPLv3 License",
       aboutStatMobileLabel: "Mobile",
       aboutStatMobileVal: "Android 8+ (Beta)",
       aboutCardAudioTitle: "Audio & DSP",
@@ -1015,7 +1015,7 @@
       latencyMs: 0,
       summary: "",
     },
-    appVersion: "0.1.0",
+    appVersion: "1.0.0",
     appCommit: "dev",
     update: {
       checking: false,
@@ -6977,7 +6977,7 @@
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
       const siteUrl = "https://flirrder.github.io/SoundLine/";
-      const appVersion = "0.1.0";
+      const appVersion = state.appVersion || "1.0.0";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
       const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
@@ -6992,7 +6992,7 @@
           <div class="about-title-row">
             <h2 class="about-title">Soundline</h2>
             <span class="about-version-pill">v${appVersion}</span>
-            <span class="about-license-pill">MIT</span>
+            <span class="about-license-pill">GPL-3.0</span>
           </div>
           <p class="about-tagline">${escapeHtml(t("aboutTagline"))}</p>
           <div class="about-cta-row">

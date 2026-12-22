@@ -9,6 +9,9 @@
 #ifndef SOUNDLINE_COMMIT_SHA
 #define SOUNDLINE_COMMIT_SHA "dev"
 #endif
+#ifndef SOUNDLINE_BUILD_EPOCH
+#define SOUNDLINE_BUILD_EPOCH 0LL
+#endif
 
 #include <nlohmann/json.hpp>
 
@@ -4381,7 +4384,7 @@ void AppController::handleCheckUpdates(bool silent) {
         return;
     }
     emitUpdateState(true, false, 0, "");
-    const auto res = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_);
+    const auto res = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_, SOUNDLINE_BUILD_EPOCH);
     updateCheckBusy_.store(false);
     if (shuttingDown_.load()) {
         return;
@@ -4462,7 +4465,7 @@ void AppController::handleInstallUpdate() {
 
     // If the cached manifest went stale while a new CI build landed, refresh it once and retry.
     if (!downloaded && dlErr.find("SHA-256") != std::string::npos && !shuttingDown_.load()) {
-        const auto fresh = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_);
+        const auto fresh = pulseClient_.checkForUpdates(SOUNDLINE_VERSION, SOUNDLINE_COMMIT_SHA, &shuttingDown_, SOUNDLINE_BUILD_EPOCH);
         if (fresh.ok && fresh.updateAvailable && core::isValidSha256Hex(fresh.remote.sha256)) {
             {
                 std::scoped_lock lock(updateMutex_);

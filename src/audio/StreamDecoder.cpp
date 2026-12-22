@@ -607,7 +607,7 @@ void StreamDecoder::runLocalFile(uint64_t generation, const std::string& filePat
     {
         PROPVARIANT durVar{};
         PropVariantInit(&durVar);
-        if (SUCCEEDED(reader->GetPresentationAttribute(MF_SOURCE_READER_MEDIASOURCE, MF_PD_DURATION, &durVar))) {
+        if (SUCCEEDED(reader->GetPresentationAttribute(static_cast<DWORD>(MF_SOURCE_READER_MEDIASOURCE), MF_PD_DURATION, &durVar))) {
             if (durVar.vt == VT_UI8 && durVar.uhVal.QuadPart > 0) {
                 durationSec_.store(static_cast<double>(durVar.uhVal.QuadPart) / 10000000.0);
             } else if (durVar.vt == VT_I8 && durVar.hVal.QuadPart > 0) {

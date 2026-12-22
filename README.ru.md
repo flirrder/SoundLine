@@ -8,7 +8,7 @@
     <a href="https://flirrder.github.io/SoundLine/"><img src="https://soundline-pulse.flirrder.workers.dev/badge.svg?lang=ru" alt="Онлайн" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3 License" /></a>
   </p>
 
   <p>
@@ -92,4 +92,4 @@ Soundline — неофициальный клиент SoundCloud. Все тре�
 
 ## Лицензия
 
-[MIT License](LICENSE) © 2026 flirrder
+[GPLv3 License](LICENSE) (с исключением для линковки Microsoft Edge WebView2) © 2026 flirrder

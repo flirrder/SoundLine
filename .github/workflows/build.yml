@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
     paths-ignore:
       - 'builds/**'
       - 'docs/**'
@@ -92,6 +94,7 @@ jobs:
           Get-Content "docs/version.json"
 
       - name: Commit and push builds/Soundline.exe and docs/version.json
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -108,3 +111,12 @@ jobs:
           } else {
             Write-Host "builds/Soundline.exe and docs/version.json are already up to date."
           }
+
+      - name: Create GitHub Release for version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            builds/Soundline.exe
+            builds/Soundline.apk
+          generate_release_notes: true

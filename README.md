@@ -8,7 +8,7 @@
     <a href="https://flirrder.github.io/SoundLine/"><img src="https://soundline-pulse.flirrder.workers.dev/badge.svg?lang=en" alt="Live Online" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C" alt="C++20" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3 License" /></a>
   </p>
 
   <p>
@@ -92,4 +92,4 @@ Soundline is an unofficial SoundCloud desktop client. All audio streams and meta
 
 ## License
 
-[MIT License](LICENSE) © 2026 flirrder
+[GPLv3 License](LICENSE) (with Microsoft Edge WebView2 linking exception) © 2026 flirrder

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Soundline VERSION 0.1.0 LANGUAGES CXX)
+project(Soundline VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -77,6 +77,7 @@ execute_process(
 if(NOT SOUNDLINE_COMMIT_SHA)
     set(SOUNDLINE_COMMIT_SHA "dev")
 endif()
+string(TIMESTAMP SOUNDLINE_BUILD_EPOCH "%s" UTC)
 
 # Shared core / platform / soundcloud / audio library
 add_library(our_core STATIC
@@ -106,6 +107,7 @@ add_library(our_core STATIC
 target_compile_definitions(our_core PUBLIC
     SOUNDLINE_VERSION="${PROJECT_VERSION}"
     SOUNDLINE_COMMIT_SHA="${SOUNDLINE_COMMIT_SHA}"
+    SOUNDLINE_BUILD_EPOCH=${SOUNDLINE_BUILD_EPOCH}LL
 )
 
 target_include_directories(our_core PUBLIC

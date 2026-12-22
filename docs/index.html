@@ -5,14 +5,14 @@
   <meta name="color-scheme" content="dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Soundline — плеер SoundCloud без рекламы для Windows и Android</title>
-  <meta name="description" content="Нативный плеер SoundCloud на C++20: без рекламы, без Electron, 10-полосный эквалайзер, встроенный обход блокировок. Один файл 2,6 МБ для Windows, бета для Android." />
+  <meta name="description" content="Нативный плеер SoundCloud на C++20: без рекламы, без Electron, 10-полосный эквалайзер, обход блокировок и автообновление. Один файл 2,8 МБ для Windows, бета для Android." />
   <meta name="theme-color" content="#0d0f11" />
-  <meta property="og:title" content="Soundline — SoundCloud без рекламы. Один файл на 2,8 МБ" />
-  <meta property="og:description" content="Нативный плеер на C++20 с настоящим DSP. Попробуйте интерфейс прямо на странице." />
+  <meta property="og:title" content="Soundline 1.0.0 — SoundCloud без рекламы. Один файл на 2,8 МБ" />
+  <meta property="og:description" content="Нативный плеер на C++20 с настоящим DSP, вкладками настроек и автообновлением. Попробуйте интерфейс прямо на странице." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <link rel="preload" href="assets/fonts/Bitter-var.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <div class="progress" id="progress" aria-hidden="true"></div>
@@ -47,7 +47,7 @@
     <!-- ===== HERO ===== -->
     <section class="hero" id="top">
       <div class="wrap hero-grid">
-        <h1 class="hero-title" data-i18n="heroTitle">SoundCloud без рекламы. Один файл на&nbsp;2,6&nbsp;МБ.</h1>
+        <h1 class="hero-title" data-i18n="heroTitle">SoundCloud без рекламы. Один файл на&nbsp;2,8&nbsp;МБ.</h1>
         <div class="hero-side">
           <p class="lead" data-i18n="heroLead">Soundline — настоящее приложение на C++20, а не обёртка над сайтом. Свой звуковой тракт, эквалайзер, обход блокировок и никакого Electron.</p>
           <div class="cta">
@@ -57,10 +57,13 @@
             </a>
             <a class="btn btn-line btn-lg" href="#android" data-i18n="ctaAndroid">Android, бета</a>
           </div>
-          <p class="fine" data-i18n="heroFine">Windows 10 и 11, x64. Бесплатно, лицензия MIT.</p>
-          <div class="live-online" id="liveOnline" hidden>
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="liveOnlineText"></span>
+          <p class="fine" data-i18n="heroFine">Windows 10 и 11, x64. Бесплатно, лицензия GPLv3.</p>
+          <div class="hero-status-row">
+            <a class="ver-pill" id="heroVerPill" href="https://github.com/flirrder/SoundLine/releases" target="_blank" rel="noopener noreferrer">v1.0.0</a>
+            <div class="live-online" id="liveOnline" hidden>
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="liveOnlineText"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -84,7 +87,7 @@
     <!-- ===== PROOF ===== -->
     <section class="proof">
       <div class="wrap proof-grid">
-        <p data-i18n="proof1"><b>Ничего не нужно ставить.</b> Весь интерфейс зашит в один .exe. Запустили и слушаете.</p>
+        <p data-i18n="proof1"><b>Ничего не нужно ставить.</b> Весь интерфейс зашит в один .exe. Запустили и слушаете — обновления приходят сами с проверкой SHA-256.</p>
         <p data-i18n="proof2"><b>Без рекламы.</b> Плеер не показывает рекламные вставки и не тянет за собой браузерный движок.</p>
         <p data-i18n="proof3"><b>Данные остаются у вас.</b> Токен, история и кэш лежат в вашем профиле Windows. Счётчик онлайна (отключаемый) шлёт только анонимный хэш ПК и статус «играет/нет».</p>
       </div>
@@ -149,7 +152,7 @@
               <li data-i18n="f1a">Поиск по трекам, плейлистам, альбомам и артистам</li>
               <li data-i18n="f1b">Лайки, репосты, подписки, закреплённые плейлисты</li>
               <li data-i18n="f1c">Комментарии с привязкой к времени трека</li>
-              <li data-i18n="f1d">Копирование публичных лайков другого человека</li>
+              <li data-i18n="f1d">Копирование публичных лайков другого пользователя</li>
             </ul>
           </div>
           <figure class="shot"><img id="imgWave" src="assets/shots/wave-ru.webp" alt="Экран «Моя волна»" width="1600" height="1000" loading="lazy" /></figure>
@@ -198,7 +201,7 @@
               <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></dt><dd data-i18n="kLike">Лайк</dd></div>
               <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>M</kbd></dt><dd data-i18n="kMini">Мини-режим</dd></div>
             </dl>
-            <p data-i18n="f3Text2">Discord Rich Presence показывает, что вы слушаете. Заголовок и текст статуса настраиваются шаблонами.</p>
+            <p data-i18n="f3Text2">Discord Rich Presence показывает, что вы слушаете. В настройках есть автоперевход, лимит FPS интерфейса (30–240) и режим «Уменьшить анимации» для экономии CPU.</p>
           </div>
           <figure class="shot shot-mini"><img id="imgMini" src="assets/shots/mini-ru.webp" alt="Мини-плеер Soundline" width="840" height="360" loading="lazy" /></figure>
         </article>
@@ -207,7 +210,7 @@
           <div class="row-text">
             <h3 data-i18n="f4Title">Своя медиатека, офлайн и статистика</h3>
             <p data-i18n="f4Text">Сохраняйте треки в офлайн-кэш и выгружайте их в папку «Музыка\Soundline». Статистика прослушиваний считается за день, неделю, месяц и всё время.</p>
-            <p data-i18n="f4Text2">Семь тем оформления, пять наборов иконок и любой системный шрифт. Выбор темы можно проверить в демо выше.</p>
+            <p data-i18n="f4Text2">Шесть вкладок настроек, семь тем оформления, пять наборов иконок и любой системный шрифт (по умолчанию Segoe UI). Плюс автообновление с GitHub и живой счётчик онлайна.</p>
           </div>
           <figure class="shot"><img id="imgLikes" src="assets/shots/likes-ru.webp" alt="Раздел «Лайки»" width="1600" height="1000" loading="lazy" /></figure>
         </article>
@@ -243,19 +246,27 @@
       <div class="wrap">
         <div class="sec-head">
           <h2 data-i18n="dlTitle">Скачать Soundline</h2>
-          <p class="lead" data-i18n="dlLead">Один файл, без установщика. Версия 0.1.0.</p>
+          <p class="lead" id="dlLead" data-i18n="dlLead">Один файл, без установщика. Версия 1.0.0.</p>
         </div>
 
         <div class="dl-grid">
           <div class="dl-card dl-main">
             <h3 data-i18n="dlWin">Windows</h3>
-            <p class="dl-meta" data-i18n="dlWinMeta">Soundline.exe, 2,6 МБ, x64</p>
+            <p class="dl-meta" id="dlWinMeta" data-i18n="dlWinMeta">Soundline.exe, 2,8 МБ, x64</p>
             <ul class="plain">
               <li data-i18n="dlReq1">Windows 10 или 11</li>
               <li data-i18n="dlReq2">Microsoft Edge WebView2 Runtime. Он уже есть в современных Windows.</li>
               <li data-i18n="dlReq3">Токен, история и кэш лежат в %APPDATA%\Soundline</li>
+              <li data-i18n="dlReq4">Автообновление при запуске с проверкой SHA-256 (отключается в настройках)</li>
             </ul>
-            <a class="btn btn-orange btn-lg" href="https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe" download="Soundline.exe" data-i18n="dlWinBtn">Скачать Soundline.exe</a>
+            <div class="dl-actions">
+              <a class="btn btn-orange btn-lg" href="https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe" download="Soundline.exe" data-i18n="dlWinBtn">Скачать Soundline.exe</a>
+              <a class="btn btn-line btn-lg" href="https://github.com/flirrder/SoundLine/releases" target="_blank" rel="noopener noreferrer" data-i18n="dlReleasesBtn">Релизы</a>
+            </div>
+            <button class="dl-hash" id="dlShaBtn" type="button" hidden title="Скопировать SHA-256">
+              <span class="dl-hash-lbl">SHA-256</span>
+              <code id="dlShaVal"></code>
+            </button>
           </div>
           <div class="dl-card">
             <h3>Android</h3>
@@ -313,6 +324,14 @@
             <summary data-i18n="q6">Где искать исправления и сообщать об ошибках?</summary>
             <p><a href="https://github.com/flirrder/SoundLine/issues" target="_blank" rel="noopener noreferrer" data-i18n="a6x">Страница задач на GitHub</a></p>
           </details>
+          <details>
+            <summary data-i18n="q7">Почему Windows SmartScreen предупреждает при первом запуске?</summary>
+            <p data-i18n="a7x">Файл не подписан платным сертификатом разработчика. Исходный код открыт на GitHub, а каждый релиз собирается автоматически в GitHub Actions — нажмите «Подробнее» → «Выполнить в любом случае».</p>
+          </details>
+          <details>
+            <summary data-i18n="q8">Как работает автообновление?</summary>
+            <p data-i18n="a8x">При запуске Soundline читает version.json с GitHub, скачивает свежий .exe, сверяет SHA-256, аккуратно подменяет файл и перезапускается. Локальные более свежие сборки не откатываются, а автообновление можно выключить во вкладке «Обновления».</p>
+          </details>
         </div>
       </div>
     </section>
@@ -325,10 +344,11 @@
           <svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.7" y="7" width="2.2" height="6" rx="1" fill="#ff5500"/><rect x="5.3" y="4.5" width="2.2" height="11" rx="1" fill="#ff5500"/><rect x="8.9" y="2" width="2.2" height="16" rx="1" fill="#ff5500"/><rect x="12.5" y="5" width="2.2" height="10" rx="1" fill="currentColor"/><rect x="16.1" y="3.5" width="2.2" height="13" rx="1" fill="currentColor"/></svg>
           <span>Soundline</span>
         </a>
-        <p class="fine" data-i18n="footLic">Лицензия MIT, 2026, flirrder. Soundline — неофициальный клиент SoundCloud.</p>
+        <p class="fine" data-i18n="footLic">Лицензия GPLv3 (с исключением для WebView2), 2026, flirrder. Soundline — неофициальный клиент SoundCloud.</p>
       </div>
       <nav class="foot-links" aria-label="Ссылки" data-i18n-aria="footAria">
         <a href="https://github.com/flirrder/SoundLine" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/flirrder/SoundLine/releases" target="_blank" rel="noopener noreferrer" data-i18n="footReleases">Релизы</a>
         <a href="https://github.com/flirrder/SoundLine/blob/main/README.ru.md" target="_blank" rel="noopener noreferrer" data-i18n="footDocs">Документация</a>
         <a href="https://github.com/flirrder/SoundLine/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer" data-i18n="footCi">Сборки</a>
         <a href="https://github.com/flirrder/SoundLine/issues" target="_blank" rel="noopener noreferrer" data-i18n="footIssues">Сообщить об ошибке</a>
@@ -336,6 +356,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

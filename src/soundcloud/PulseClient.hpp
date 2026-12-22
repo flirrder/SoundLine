@@ -44,7 +44,8 @@ public:
     [[nodiscard]] UpdateCheckResult checkForUpdates(
         std::string_view localVersion,
         std::string_view localCommit,
-        const std::atomic<bool>* cancelFlag = nullptr) const;
+        const std::atomic<bool>* cancelFlag = nullptr,
+        int64_t localBuildEpoch = 0) const;
 
     [[nodiscard]] bool downloadUpdate(
         const core::UpdateManifest& manifest,

@@ -36,10 +36,13 @@ struct PulseStats {
 // Returns <0 if a < b, 0 if equal, >0 if a > b. Ignores leading 'v' and suffixes like '-beta'.
 [[nodiscard]] int compareSemver(std::string_view a, std::string_view b);
 
+[[nodiscard]] int64_t parseIso8601UtcEpoch(std::string_view iso);
+
 [[nodiscard]] bool isUpdateAvailable(
     const UpdateManifest& remote,
     std::string_view localVersion,
-    std::string_view localCommit);
+    std::string_view localCommit,
+    int64_t localBuildEpoch = 0);
 
 [[nodiscard]] bool isValidSha256Hex(std::string_view hex) noexcept;
 

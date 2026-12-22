@@ -79,7 +79,8 @@ std::optional<core::PulseStats> PulseClient::fetchStats(
 UpdateCheckResult PulseClient::checkForUpdates(
     std::string_view localVersion,
     std::string_view localCommit,
-    const std::atomic<bool>* cancelFlag) const {
+    const std::atomic<bool>* cancelFlag,
+    int64_t localBuildEpoch) const {
     UpdateCheckResult result;
     // Prefer raw.githubusercontent.com first so the manifest stays in sync with raw/main/builds/Soundline.exe.
     const std::array<std::string_view, 2> urls{kRawManifestUrl, kPagesManifestUrl};
@@ -105,7 +106,7 @@ UpdateCheckResult PulseClient::checkForUpdates(
         }
         result.ok = true;
         result.remote = std::move(*parsed);
-        result.updateAvailable = core::isUpdateAvailable(result.remote, localVersion, localCommit);
+        result.updateAvailable = core::isUpdateAvailable(result.remote, localVersion, localCommit, localBuildEpoch);
         return result;
     }
 

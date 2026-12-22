@@ -2880,6 +2880,14 @@ body.is-maximized .app-shell {
   max-width: 100%;
   font-size: clamp(19px, 1.45vw, 24px);
   line-height: 1.25;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.now-title * {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .marquee-track {

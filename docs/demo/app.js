@@ -64,7 +64,31 @@
       settingsPlayback: "Воспроизведение и эквалайзер",
       settingsNetwork: "Сеть и авто-обход РФ",
       settingsApp: "Интеграции и система",
+      settingsUpdates: "Обновления и онлайн",
+      autoCheckUpdates: "Проверять обновления при запуске",
+      autoCheckUpdatesHint: "Сверяет сборку с GitHub и предлагает обновить .exe в один клик",
+      autoInstallUpdates: "Автообновление при запуске",
+      autoInstallUpdatesHint: "Автоматически скачивает, проверяет SHA-256 и перезапускает плеер, если вышла новая версия",
+      refreshOnlineBtn: "Обновить",
+      refreshingOnlineBtn: "…",
+      shareOnlinePresence: "Показывать меня в общем онлайне",
+      shareOnlinePresenceHint: "Отправляет только анонимный SHA-256 хэш ПК и статус «играет/нет», без аккаунта и треков",
+      checkUpdatesBtn: "Проверить обновления",
+      checkingUpdatesBtn: "Проверка…",
+      installUpdateBtn: "Обновить и перезапустить",
+      installingUpdateBtn: "Загрузка",
+      updateAvailableTitle: "Доступно обновление",
+      updateUpToDate: "Актуальная сборка",
+      onlineStatusLabel: "Сейчас онлайн",
+      onlineListeningSuffix: "слушают",
+      onlineTotalSuffix: "в сети",
       settingsShortcuts: "Клавиатура и мышь",
+      stabAppearance: "Оформление",
+      stabAudio: "Звук",
+      stabSystem: "Система",
+      stabNetwork: "Сеть",
+      stabUpdates: "Обновления",
+      stabShortcuts: "Клавиши",
       audioDevice: "Устройство вывода",
       language: "Язык интерфейса",
       globalHotkeys: "Глобальные медиаклавиши",
@@ -145,6 +169,10 @@
       waveKicker: "Бесконечный поток по вашим интересам",
       wavePlayingTag: "В эфире · Бесконечный поток",
       waveTitle: "Моя волна",
+      waveUpNextTitle: "Далее в волне",
+      waveDislikeHint: "«Не моё» скрывает трек из подборки",
+      tasteSourcesGroupLabel: "Источники вкуса",
+      tasteSyncDoneToast: "Профиль вкуса обновлён",
       startWaveBtn: "Запустить волну",
       waveBasisLikes: "Подобрано на основе ваших лайков, истории и миксов",
       waveBasisHistory: "Подобрано на основе недавно прослушанных треков",
@@ -205,6 +233,16 @@
       statsTotalPlays: "Всего прослушиваний",
       statsTotalTime: "Время в плеере",
       statsUniqueLabel: "Треков / артистов",
+      statsUniqueTracksLabel: "Уникальных треков",
+      statsUniqueArtistsLabel: "Артистов",
+      statsAvgPlaysFmt: "в среднем {n} на трек",
+      statsPeriodDay: "День",
+      statsPeriodWeek: "Неделя",
+      statsPeriodMonth: "Месяц",
+      statsPeriodAll: "Всё время",
+      statsSpotlightTrack: "Топ-1 трек",
+      statsSpotlightArtist: "Топ-1 артист",
+      statsPeriodEmpty: "За выбранный период пока нет прослушиваний",
       statsTopTracks: "Топ треков",
       statsTopArtists: "Топ артистов",
       statsTopMixes: "Топ миксов и плейлистов",
@@ -318,25 +356,38 @@
       signInShort: "Войти",
       tokenShort: "Токен",
       about: "О программе",
-      aboutTagline: "Быстрый десктопный клиент для SoundCloud на нативном C++20 без рекламы, лишнего визуального шума и Electron.",
+      aboutTagline: "Быстрый нативный плеер для SoundCloud на C++20 без рекламы, Electron и лишнего визуального шума.",
       aboutGithubBtn: "Открыть на GitHub",
+      aboutSiteBtn: "Сайт проекта",
       aboutCopyInfoBtn: "Скопировать о сборке",
       aboutInfoCopied: "Информация о сборке скопирована",
-      aboutAuthorsTitle: "Автор и проект",
+      aboutAuthorsTitle: "Проект и ссылки",
       aboutAuthorsLabel: "Автор",
       aboutVersionLabel: "Версия",
       aboutBuildLabel: "Сборка",
       aboutRepoLabel: "GitHub",
-      aboutLicenseLabel: "Лицензия и статус",
-      aboutLicenseVal: "Open Source · Unofficial Client",
-      aboutFeaturesTitle: "Что внутри",
-      aboutFeat1: "Потоковое аудио HLS (fMP4 AAC) и прогрессивный MP3 через WASAPI",
-      aboutFeat2: "«Моя волна» и «Подбор микса» — умные подборки по вкусу и трекам",
-      aboutFeat3: "10-полосный эквалайзер, Bass Boost 0–600%, нормализация и кроссфейд",
-      aboutFeat4: "Встроенный DoH + Anti-DPI SNI-прокси для работы без стороннего VPN",
-      aboutFeat5: "Windows SMTC, глобальные медиаклавиши, локальные файлы и Discord RPC",
-      aboutStackTitle: "Спецификация и хранение",
-      aboutDisclaimer: "Soundline — неофициальный клиент SoundCloud. Все треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, история и кэш хранятся локально только в вашем профиле Windows (%APPDATA%\\Soundline).",
+      aboutSiteLabel: "Сайт",
+      aboutStorageLabel: "Данные и кэш",
+      aboutLicenseLabel: "Лицензия",
+      aboutLicenseVal: "GPLv3 License · Open Source",
+      aboutStatPlatformLabel: "Платформа",
+      aboutStatPlatformVal: "Windows 10/11 x64",
+      aboutStatEngineLabel: "Движок",
+      aboutStatEngineVal: "C++20 · Native",
+      aboutStatLicenseLabel: "Лицензия",
+      aboutStatLicenseVal: "GPLv3 License",
+      aboutStatMobileLabel: "Мобильная версия",
+      aboutStatMobileVal: "Android 8+ (Beta)",
+      aboutCardAudioTitle: "Звук и DSP",
+      aboutCardAudioDesc: "HLS (fMP4 AAC), прогрессивный MP3 и локальные файлы через WASAPI. Усиление 0–600%, 10-полосный EQ, реверберация, нормализация, WSOLA-скорость и кроссфейд.",
+      aboutCardCloudTitle: "SoundCloud и рекомендации",
+      aboutCardCloudDesc: "«Моя волна» с фильтрами вкуса, «Подбор микса», дизлайки и восстановление скрытых треков, копирование лайков и комментарии по таймкодам.",
+      aboutCardNetTitle: "Авто-вход и стабильная сеть",
+      aboutCardNetDesc: "Тихое авто-продление сессии без повторного входа, экран загрузки с проверкой соединения и встроенный DoH + Anti-DPI SNI-прокси без VPN.",
+      aboutCardDeskTitle: "Система и кастомизация",
+      aboutCardDeskDesc: "7 тем, 5 наборов иконок, свои шрифты, мини-плеер, трей, глобальные хоткеи, Windows SMTC, Discord Rich Presence и офлайн-экспорт.",
+      aboutStackTitle: "Технологии",
+      aboutDisclaimer: "Soundline — неофициальный клиент SoundCloud. Треки и метаданные загружаются напрямую с серверов SoundCloud. Токены сессии, настройки, история и кэш хранятся локально в %APPDATA%\\Soundline.",
       settingsAppearance: "Оформление и шрифт",
       themeLabel: "Тема интерфейса",
       themeHint: "Палитра поверхностей, акцент и стиль иконок",
@@ -353,6 +404,10 @@
       fontCustomLabel: "Свой системный шрифт",
       fontCustomPlaceholder: "Название установленного шрифта",
       fontSample: "Чистый звук · 03:42 · Soundline",
+      fpsLimitLabel: "Лимит FPS интерфейса",
+      fpsLimitHint: "Ограничивает частоту отрисовки спектра и графики для снижения нагрузки на CPU",
+      reduceAnimLabel: "Уменьшить анимации",
+      reduceAnimHint: "Отключает бегущую строку, переливание волны и анимацию полосок",
       openLocalFile: "Открыть файл с ПК",
       openWithRegLabel: "Меню «Открыть с помощью» Windows",
       openWithRegHint: "Запускайте MP3, FLAC, WAV и M4A через ПКМ → Открыть с помощью Soundline",
@@ -391,7 +446,7 @@
       discordShowButtonLabel: "Показывать кнопку ссылки",
       discordPreviewLabel: "Предпросмотр карточки Discord",
       discordListeningPrefix: "Слушает",
-      copyLikesBtn: "Скопировать у человека",
+      copyLikesBtn: "Скопировать у пользователя",
       copyLikesPanelTitle: "Копирование лайков пользователя",
       copyLikesPanelHint: "Вставьте ссылку на профиль SoundCloud или ник — загрузим треки и добавим новые в ваши лайки",
       copyLikesPlaceholder: "https://soundcloud.com/username или ник",
@@ -405,6 +460,20 @@
       copyLikesProgressFmt: "Добавляем в ваши лайки: {done} из {total} (успешно: {added})",
       copyLikesEmptyUser: "У этого пользователя нет открытых лайков",
       copyLikesFromProfileBtn: "Скопировать лайки себе",
+      splashConnecting: "Подключаемся к SoundCloud...",
+      splashLoadingHome: "Загружаем главную...",
+      splashLoadingCovers: "Подгружаем обложки...",
+      splashRetrying: "Повторяем подключение...",
+      splashSlowTitle: "Что-то долго грузится",
+      splashSlowText: "Проверьте интернет-соединение, VPN или режим обхода РФ в настройках.",
+      splashTimeoutTitle: "Превышено время ожидания",
+      splashTimeoutText: "SoundCloud не отвечает. Проверьте соединение или попробуйте снова.",
+      splashErrorTitle: "Не удалось загрузить SoundCloud",
+      splashErrorFallback: "Проверьте интернет-соединение или настройки сети.",
+      splashSkipBtn: "Открыть плеер",
+      splashWinMinTitle: "Свернуть",
+      splashWinMaxTitle: "Развернуть",
+      splashWinCloseTitle: "Закрыть",
     },
     en: {
       navCollection: "Library",
@@ -468,7 +537,31 @@
       settingsPlayback: "Audio and equalizer",
       settingsNetwork: "Network & RU Auto-Bypass",
       settingsApp: "Integrations and system",
+      settingsUpdates: "Updates & online",
+      autoCheckUpdates: "Check for updates on startup",
+      autoCheckUpdatesHint: "Checks GitHub manifest and offers one-click .exe self-update",
+      autoInstallUpdates: "Auto-update on startup",
+      autoInstallUpdatesHint: "Automatically downloads, verifies SHA-256, and restarts when a new build is available",
+      refreshOnlineBtn: "Refresh",
+      refreshingOnlineBtn: "…",
+      shareOnlinePresence: "Include me in live online count",
+      shareOnlinePresenceHint: "Sends only an anonymous SHA-256 device hash and playing/idle status — no account or track info",
+      checkUpdatesBtn: "Check for updates",
+      checkingUpdatesBtn: "Checking…",
+      installUpdateBtn: "Update & restart",
+      installingUpdateBtn: "Downloading",
+      updateAvailableTitle: "Update available",
+      updateUpToDate: "Up to date",
+      onlineStatusLabel: "Live online",
+      onlineListeningSuffix: "listening",
+      onlineTotalSuffix: "online",
       settingsShortcuts: "Keyboard and mouse",
+      stabAppearance: "Appearance",
+      stabAudio: "Audio",
+      stabSystem: "System",
+      stabNetwork: "Network",
+      stabUpdates: "Updates",
+      stabShortcuts: "Shortcuts",
       audioDevice: "Output device",
       language: "Interface language",
       globalHotkeys: "Global media keys",
@@ -549,6 +642,10 @@
       waveKicker: "Infinite personalized stream",
       wavePlayingTag: "Live • Infinite stream",
       waveTitle: "My Wave",
+      waveUpNextTitle: "Up next",
+      waveDislikeHint: "Dislike hides a track from the wave",
+      tasteSourcesGroupLabel: "Taste sources",
+      tasteSyncDoneToast: "Taste profile updated",
       startWaveBtn: "Start Wave",
       waveBasisLikes: "Tuned to your likes, history, and mixes",
       waveBasisHistory: "Tuned to your recently played tracks",
@@ -609,6 +706,16 @@
       statsTotalPlays: "Total plays",
       statsTotalTime: "Time listened",
       statsUniqueLabel: "Tracks / artists",
+      statsUniqueTracksLabel: "Unique tracks",
+      statsUniqueArtistsLabel: "Artists",
+      statsAvgPlaysFmt: "avg {n} per track",
+      statsPeriodDay: "Day",
+      statsPeriodWeek: "Week",
+      statsPeriodMonth: "Month",
+      statsPeriodAll: "All time",
+      statsSpotlightTrack: "#1 Track",
+      statsSpotlightArtist: "#1 Artist",
+      statsPeriodEmpty: "No plays recorded for this period yet",
       statsTopTracks: "Top tracks",
       statsTopArtists: "Top artists",
       statsTopMixes: "Top mixes & playlists",
@@ -724,23 +831,36 @@
       about: "About",
       aboutTagline: "Fast native C++20 desktop player for SoundCloud with zero ads, minimal clutter, and no Electron overhead.",
       aboutGithubBtn: "Open on GitHub",
+      aboutSiteBtn: "Website",
       aboutCopyInfoBtn: "Copy build info",
       aboutInfoCopied: "Build info copied to clipboard",
-      aboutAuthorsTitle: "Author & Project",
+      aboutAuthorsTitle: "Project & Links",
       aboutAuthorsLabel: "Author",
       aboutVersionLabel: "Version",
       aboutBuildLabel: "Build",
       aboutRepoLabel: "GitHub",
-      aboutLicenseLabel: "Project status",
-      aboutLicenseVal: "Open Source · Unofficial Client",
-      aboutFeaturesTitle: "Highlights",
-      aboutFeat1: "Direct HLS (fMP4 AAC) and progressive MP3 streaming via WASAPI",
-      aboutFeat2: "My Wave & Mix Lab — smart streams and track-seeded style mixes",
-      aboutFeat3: "10-band equalizer, 0–600% Bass Boost, loudness normalization, and crossfade",
-      aboutFeat4: "Built-in DoH + Anti-DPI SNI proxy without requiring external VPNs",
-      aboutFeat5: "Windows SMTC media overlay, global hotkeys, local files, and Discord RPC",
-      aboutStackTitle: "Stack & Storage",
-      aboutDisclaimer: "Soundline is an unofficial SoundCloud desktop client. Audio streams and metadata are fetched directly from SoundCloud. Session tokens, local history, and cache stay strictly on your PC in %APPDATA%\\Soundline.",
+      aboutSiteLabel: "Website",
+      aboutStorageLabel: "Local storage",
+      aboutLicenseLabel: "License",
+      aboutLicenseVal: "GPLv3 License · Open Source",
+      aboutStatPlatformLabel: "Platform",
+      aboutStatPlatformVal: "Windows 10/11 x64",
+      aboutStatEngineLabel: "Engine",
+      aboutStatEngineVal: "C++20 · Native",
+      aboutStatLicenseLabel: "License",
+      aboutStatLicenseVal: "GPLv3 License",
+      aboutStatMobileLabel: "Mobile",
+      aboutStatMobileVal: "Android 8+ (Beta)",
+      aboutCardAudioTitle: "Audio & DSP",
+      aboutCardAudioDesc: "HLS (fMP4 AAC), progressive MP3, and local files over WASAPI. 0–600% boost, 10-band EQ, reverb, loudness normalization, WSOLA speed, and crossfade.",
+      aboutCardCloudTitle: "SoundCloud & Discovery",
+      aboutCardCloudDesc: "My Wave with taste filters, Mix Lab, dislikes with restore support, copying public likes from other profiles, and timestamped comments.",
+      aboutCardNetTitle: "Auto-login & Network",
+      aboutCardNetDesc: "Seamless silent session renewal without re-clicking Sign In, connection-aware loading screen, and built-in DoH + Anti-DPI SNI proxy without VPNs.",
+      aboutCardDeskTitle: "Desktop & Customization",
+      aboutCardDeskDesc: "7 themes, 5 icon packs, custom fonts, mini-player, tray mode, global hotkeys, Windows SMTC, Discord Rich Presence, and offline export.",
+      aboutStackTitle: "Tech Stack",
+      aboutDisclaimer: "Soundline is an unofficial SoundCloud client. Audio streams and metadata are fetched directly from SoundCloud. Session tokens, settings, history, and cache stay strictly local in %APPDATA%\\Soundline.",
       settingsAppearance: "Appearance & Font",
       themeLabel: "Color theme",
       themeHint: "Surface palette, accent color, and matched icon style",
@@ -757,6 +877,10 @@
       fontCustomLabel: "Custom system font",
       fontCustomPlaceholder: "Installed font family name",
       fontSample: "Clean audio · 03:42 · Soundline",
+      fpsLimitLabel: "UI FPS limit",
+      fpsLimitHint: "Caps spectrum and canvas refresh rate to lower CPU usage",
+      reduceAnimLabel: "Reduce animations",
+      reduceAnimHint: "Disables marquee titles, ambient wave drift, and playing bar animations",
       openLocalFile: "Open local file",
       openWithRegLabel: "Windows Open With menu",
       openWithRegHint: "Launch MP3, FLAC, WAV, and M4A via right-click → Open with Soundline",
@@ -809,6 +933,20 @@
       copyLikesProgressFmt: "Adding to your likes: {done} of {total} (added: {added})",
       copyLikesEmptyUser: "This user has no public likes",
       copyLikesFromProfileBtn: "Copy likes to mine",
+      splashConnecting: "Connecting to SoundCloud...",
+      splashLoadingHome: "Loading home...",
+      splashLoadingCovers: "Loading artwork...",
+      splashRetrying: "Reconnecting...",
+      splashSlowTitle: "Taking longer than expected",
+      splashSlowText: "Check your internet connection, VPN, or proxy settings.",
+      splashTimeoutTitle: "Connection timed out",
+      splashTimeoutText: "SoundCloud isn't responding. Check your connection or try again.",
+      splashErrorTitle: "Couldn't load SoundCloud",
+      splashErrorFallback: "Check your internet connection or network settings.",
+      splashSkipBtn: "Continue",
+      splashWinMinTitle: "Minimize",
+      splashWinMaxTitle: "Maximize",
+      splashWinCloseTitle: "Close",
     },
   };
 
@@ -835,6 +973,8 @@
       iconPack: "auto",
       fontFamily: "segoe",
       customFontName: "",
+      fpsLimit: 60,
+      reduceAnimations: false,
       cacheMaxMb: 128,
       globalMediaKeys: true,
       minimizeToTray: true,
@@ -853,6 +993,9 @@
       discordShowArtwork: true,
       discordShowTimestamps: true,
       discordShowButton: false,
+      autoCheckUpdates: true,
+      autoInstallUpdates: true,
+      shareOnlinePresence: true,
       networkMode: "auto",
       customProxy: "",
       tasteUseLikes: true,
@@ -872,8 +1015,39 @@
       latencyMs: 0,
       summary: "",
     },
+    appVersion: "1.0.0",
+    appCommit: "dev",
+    update: {
+      checking: false,
+      available: false,
+      installing: false,
+      progress: 0,
+      error: "",
+      version: "",
+      commit: "",
+      notes: "",
+      url: "",
+      sizeBytes: 0,
+    },
+    pulse: {
+      loaded: false,
+      refreshing: false,
+      online: 0,
+      listening: 0,
+      win: 0,
+      android: 0,
+    },
     audioDevices: [],
     cacheBytes: 0,
+    settingsTab: (() => {
+      try {
+        const saved = localStorage.getItem("sl-settings-tab");
+        if (["appearance", "audio", "system", "network", "updates", "shortcuts"].includes(saved)) {
+          return saved;
+        }
+      } catch (_) {}
+      return "appearance";
+    })(),
     view: "discover",
     routeStack: [{ view: "discover" }],
     routeIndex: 0,
@@ -886,6 +1060,7 @@
     tasteDraft: null,
     stream: { tracks: [], playlists: [], nextHref: "", loadedAt: 0, loading: false, error: "" },
     tasteDirty: false,
+    tasteSyncPending: false,
     likes: { tracks: [], nextHref: "", loading: false, error: "" },
     likesSort: "recent",
     likesGenre: "",
@@ -909,6 +1084,7 @@
     dislikedList: { tracks: [], loading: false },
     offline: { tracks: [], totalBytes: 0, loading: false },
     stats: { totalPlays: 0, totalDurationMs: 0, uniqueTracks: 0, uniqueArtists: 0, topTracks: [], topArtists: [], topMixes: [], periods: null, loading: false },
+    statsPeriod: "all",
     pinnedPlaylists: [],
     profileTopPeriod: "day",
     search: { query: "", category: "tracks", tracks: [], playlists: [], users: [], nextHref: "", loading: false, error: "" },
@@ -959,6 +1135,7 @@
     spectrumPeaks: new Array(64).fill(0),
     spectrumCount: 24,
     spectrumRafId: 0,
+    windowHidden: false,
   };
 
   const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.ru[key] || key;
@@ -1257,7 +1434,7 @@
     const clean = url ? escapeHtml(url) : "";
     const emptyCls = clean ? "" : " is-empty";
     const loadingAttr = eager ? "" : ' loading="lazy"';
-    return `<img class="${cls}${emptyCls}" src="${clean}" alt=""${loadingAttr} referrerpolicy="no-referrer" onerror="this.classList.add('is-empty')" />`;
+    return `<img class="${cls}${emptyCls}" src="${clean}" alt=""${loadingAttr} decoding="async" referrerpolicy="no-referrer" onerror="this.classList.add('is-empty')" />`;
   }
 
   const THEMES = [
@@ -1477,15 +1654,13 @@
     }
   }
 
-  function renderBrandMark(size = 18) {
-    const pack = getEffectiveIconPack();
-    const rx = pack === "sharp" ? "0" : pack === "minimal" ? "0.6" : "1";
-    return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
-      <rect class="brand-bar-accent" x="1.7" y="7" width="2.2" height="6" rx="${rx}" />
-      <rect class="brand-bar-accent" x="5.3" y="4.5" width="2.2" height="11" rx="${rx}" />
-      <rect class="brand-bar-accent" x="8.9" y="2" width="2.2" height="16" rx="${rx}" />
-      <rect class="brand-bar-ink" x="12.5" y="5" width="2.2" height="10" rx="${rx}" />
-      <rect class="brand-bar-ink" x="16.1" y="3.5" width="2.2" height="13" rx="${rx}" />
+  function renderBrandMark(size = 20) {
+    return `<svg class="brand-icon-svg" width="${size}" height="${size}" viewBox="30 34 198 188" fill="none">
+      <rect class="brand-bar-accent" x="35" y="93" width="24" height="71" />
+      <rect class="brand-bar-accent" x="76" y="65" width="24" height="127" />
+      <rect class="brand-bar-accent" x="116" y="42" width="25" height="173" />
+      <rect class="brand-bar-ink" x="157" y="75" width="25" height="107" />
+      <rect class="brand-bar-ink" x="198" y="57" width="25" height="143" />
     </svg>`;
   }
 
@@ -1500,7 +1675,7 @@
 
   function syncStaticIcons() {
     document.querySelectorAll("[data-brand-mark]").forEach((el) => {
-      el.innerHTML = renderBrandMark(Number(el.dataset.brandSize || 18));
+      el.innerHTML = renderBrandMark(Number(el.dataset.brandSize || 20));
     });
     document.querySelectorAll("[data-icon]").forEach((el) => {
       const iconName = el.dataset.icon;
@@ -1542,6 +1717,16 @@
     REFRESH_SVG = renderIcon("refresh", 14);
 
     syncStaticIcons();
+    const reduceAnim = Boolean(state.settings.reduceAnimations);
+    const prevReduceAnim = document.body.classList.contains("reduce-animations");
+    document.body.classList.toggle("reduce-animations", reduceAnim);
+    if (prevReduceAnim !== reduceAnim) {
+      document.querySelectorAll("[data-marquee-width]").forEach((el) => {
+        delete el.dataset.marqueeWidth;
+      });
+      refreshMarqueeTitles();
+    }
+    invalidateCanvasThemeCache();
     drawWaveform();
     drawMiniWaveform();
     if (state.view === "now") drawSpectrum();
@@ -1568,15 +1753,22 @@
     return tags;
   }
 
+  const shortDateFormatters = new Map();
   function formatShortDate(iso) {
     if (!iso) return "";
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return "";
-    return new Intl.DateTimeFormat(state.lang === "ru" ? "ru-RU" : "en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(d);
+    const locale = state.lang === "ru" ? "ru-RU" : "en-US";
+    let fmt = shortDateFormatters.get(locale);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+      shortDateFormatters.set(locale, fmt);
+    }
+    return fmt.format(d);
   }
 
   function formatRichTextHtml(raw) {
@@ -1780,15 +1972,19 @@
     } else if (route.view === "stream") {
       if (state.streamTab === "wave") {
         if (state.wave.tracks.length === 0 && !state.wave.loading && state.wave.loadedAt === 0) {
+          const force = Boolean(state.tasteDirty);
           state.wave.loading = true;
           state.wave.error = "";
           state.tasteDirty = false;
           send("loadWave", {
             append: false,
-            forceRefresh: false,
+            forceRefresh: force,
             seedTrackId: state.nowPlaying ? state.nowPlaying.id : 0,
             excludeIds: [],
           });
+        } else if (state.tasteDirty && !state.wave.loading) {
+          state.tasteDirty = false;
+          send("syncTasteProfile");
         }
       } else if (state.user) {
         const streamStale = !state.stream.loadedAt || (Date.now() - state.stream.loadedAt) > 60000;
@@ -3805,7 +4001,7 @@
 
       html += `
         <div class="now-stage">
-          <div class="now-ambient-bg" aria-hidden="true">${imgTag(tr.artworkUrl, "now-ambient-img")}</div>
+          <div class="now-ambient-bg" aria-hidden="true"><canvas id="nowAmbientCanvas" class="now-ambient-canvas is-empty" width="64" height="36"></canvas></div>
           <div class="now-studio-grid">
             <div class="now-deck-card">
               <div class="now-deck-cover">
@@ -3825,7 +4021,6 @@
                 <span>${formatNumber(tr.playbackCount)} ${escapeHtml(t("playsWord"))}</span>
                 <span>${formatNumber(tr.likesCount)} ${escapeHtml(t("likes").toLowerCase())}</span>
                 <span>${formatTime((tr.durationMs || 0) / 1000)}</span>
-                ${state.codecLabel ? `<span>${escapeHtml(state.codecLabel)}</span>` : ""}
               </div>
               <div class="detail-actions">
                 <button class="btn-accent" id="btnNowStation" type="button">${escapeHtml(t("station"))}</button>
@@ -3859,6 +4054,7 @@
                 <div class="section-head-left">
                   <h2 class="section-title">${escapeHtml(t("spectrumTitle"))}</h2>
                   <span class="section-meta" id="nowSpectrumBandBadge">${state.spectrumCount || 24}-band</span>
+                  <span class="section-meta${state.codecLabel ? "" : " hidden"}" id="nowCodecLabel">${state.codecLabel ? escapeHtml(`· ${state.codecLabel}`) : ""}</span>
                 </div>
                 <button class="spectrum-chain-btn ${isDspModified() ? "active" : ""}" id="nowSpectrumChainBtn" type="button">${escapeHtml(getDspChainSummary())}</button>
               </div>
@@ -4107,6 +4303,7 @@
           send("postComment", { trackId: tr.id, body, timestampMs: tsMs });
         });
       }
+      renderNowAmbient(tr.artworkUrl);
       drawSpectrum();
       requestAnimationFrame(() => applyMarqueeTitle(document.getElementById("nowTrackTitle"), tr.title || ""));
       bindTrackListEvents(document.getElementById("nowRelatedList"), state.related.tracks);
@@ -4128,13 +4325,12 @@
         state.wave.basis === "mixes" ? "waveBasisMixes" : "waveBasisCharts";
 
       html += `
-        <div class="page-header">
-          <h1 class="page-title">${escapeHtml(isWaveTab ? t("waveTab") : t("followingTab"))}</h1>
-          ${canRefresh ? `<div class="page-actions"><button class="btn-secondary btn-compact" id="btnRefreshStream" type="button" ${isRefreshing ? "disabled" : ""}>${REFRESH_SVG}<span>${escapeHtml(isRefreshing ? t("refreshing") : t("refresh"))}</span></button></div>` : ""}
-        </div>
-        <div class="tab-row">
-          <button class="tab-btn ${isWaveTab ? "active" : ""}" data-stream-tab="wave" type="button">${escapeHtml(t("waveTab"))}</button>
-          <button class="tab-btn ${!isWaveTab ? "active" : ""}" data-stream-tab="following" type="button">${escapeHtml(t("followingTab"))}</button>
+        <div class="stream-top-row">
+          <div class="tab-row">
+            <button class="tab-btn ${isWaveTab ? "active" : ""}" data-stream-tab="wave" type="button">${escapeHtml(t("waveTab"))}</button>
+            <button class="tab-btn ${!isWaveTab ? "active" : ""}" data-stream-tab="following" type="button">${escapeHtml(t("followingTab"))}</button>
+          </div>
+          ${(!isWaveTab && canRefresh) ? `<button class="btn-secondary btn-compact" id="btnRefreshStream" type="button" ${isRefreshing ? "disabled" : ""}>${REFRESH_SVG}<span>${escapeHtml(isRefreshing ? t("refreshing") : t("refresh"))}</span></button>` : ""}
         </div>
       `;
 
@@ -4188,35 +4384,68 @@
         };
         const draftMinPlays = Number(draft.waveMinPlays ?? minPlaysVal);
         const tasteChipsHtml = tasteTokens.length > 0
-          ? `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span><span class="wave-taste-items">${tasteTokens.map((tok) => `<span class="wave-taste-item">${tok}</span>`).join(`<span class="wave-taste-sep">·</span>`)}</span></div>`
-          : "";
-        const syncMetaHtml = `<div class="wave-taste-meta"><span>${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span><button class="btn-ghost btn-compact" id="btnSyncTasteNow" type="button">${escapeHtml(t("tasteSyncBtn"))}</button><button class="btn-ghost btn-compact ${state.tasteConfigOpen ? "active" : ""}" id="btnToggleTasteConfig" type="button">${renderIcon("settings", 12)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span></button></div>`;
+          ? `<div class="wave-taste-row">
+              <span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span>
+              <span class="wave-taste-items">
+                ${tasteArtists.slice(0, 4).map((a) => `<span class="wave-taste-item">${escapeHtml(a)}</span>`).join("")}
+                ${tasteGenres.slice(0, 3).map((g) => `<span class="wave-taste-item is-genre">#${escapeHtml(g)}</span>`).join("")}
+              </span>
+            </div>`
+          : `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(waveSubText)}</span></div>`;
+        const syncMetaHtml = `<div class="wave-taste-meta"><span>${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span></div>`;
+        const hasCustomTasteFilter = !allSourcesActive || minPlaysVal > 0;
         const tasteConfigPanelHtml = state.tasteConfigOpen ? `
           <div class="taste-config-panel" id="tasteConfigPanel">
-            <div class="taste-config-head">
-              <span class="taste-config-hint">${escapeHtml(t("tasteSourcesHint"))}</span>
-              <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
-            </div>
-            <div class="taste-source-pills">
-              ${tasteSourceDefs.map((item) => {
-                const on = draft[item.key] !== false;
-                return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
-              }).join("")}
-            </div>
-            <div class="taste-filter-group">
-              <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
-              <div class="taste-source-pills">
-                ${minPlaysOpts.map((opt) => {
-                  const active = draftMinPlays === opt.val;
-                  return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
-                }).join("")}
+            <div class="taste-config-grid">
+              <div class="taste-config-col">
+                <div class="taste-config-head">
+                  <span class="taste-filter-label">${escapeHtml(t("tasteSourcesGroupLabel"))}</span>
+                  <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
+                </div>
+                <div class="taste-source-pills">
+                  ${tasteSourceDefs.map((item) => {
+                    const on = draft[item.key] !== false;
+                    return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="taste-config-col">
+                <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
+                <div class="taste-source-pills">
+                  ${minPlaysOpts.map((opt) => {
+                    const active = draftMinPlays === opt.val;
+                    return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
+                  }).join("")}
+                </div>
               </div>
             </div>
-            <div class="taste-config-actions">
-              <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
+            <div class="taste-config-footer">
+              <span class="taste-config-hint">${escapeHtml(t("tasteSourcesHint"))}</span>
+              <div class="taste-config-actions">
+                <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
+              </div>
             </div>
           </div>
         ` : "";
+
+        const waveArts = [];
+        const seenArts = new Set();
+        for (const tr of (state.wave.tracks || [])) {
+          const url = tr && tr.artworkUrl ? String(tr.artworkUrl).trim() : "";
+          if (url && !seenArts.has(url)) {
+            seenArts.add(url);
+            waveArts.push(url);
+            if (waveArts.length >= 3) break;
+          }
+        }
+        const renderArtSlot = (idx, slotNum) => {
+          const url = waveArts[idx] || "";
+          if (url) {
+            return `<div class="wave-art-card slot-${slotNum}"><img src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer" /></div>`;
+          }
+          return `<div class="wave-art-card slot-${slotNum} is-empty">${renderIcon("disc", slotNum === 1 ? 38 : 26)}</div>`;
+        };
+
         html += `
           <section class="wave-banner ${waveActive ? "is-playing" : ""}" id="waveBanner">
             <div class="wave-copy">
@@ -4224,18 +4453,31 @@
                 <span class="wave-live-dot"></span>
                 <span id="waveKickerText">${escapeHtml(waveActive ? t("wavePlayingTag") : t("waveKicker"))}</span>
               </div>
-              <h2 class="wave-title">${escapeHtml(t("waveTitle"))}</h2>
+              <h1 class="wave-title">${escapeHtml(t("waveTitle"))}</h1>
               <p class="wave-sub">${escapeHtml(waveSubText)}</p>
-              ${tasteChipsHtml}
-              ${syncMetaHtml}
-              ${tasteConfigPanelHtml}
+              <div class="wave-controls">
+                <button class="btn-accent wave-play-btn" id="btnStartWave" type="button">
+                  ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
+                </button>
+                <button class="btn-secondary wave-sec-btn" id="btnSyncTasteNow" type="button" ${state.wave.loading ? "disabled" : ""}>
+                  ${REFRESH_SVG}<span>${escapeHtml(state.wave.loading ? t("refreshing") : t("tasteSyncBtn"))}</span>
+                </button>
+                <button class="btn-secondary wave-sec-btn ${(state.tasteConfigOpen || hasCustomTasteFilter) ? "active" : ""}" id="btnToggleTasteConfig" type="button">
+                  ${renderIcon("settings", 13)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span>
+                </button>
+              </div>
             </div>
-            <div class="wave-controls">
-              <button class="btn-accent" id="btnStartWave" type="button">
-                ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
-              </button>
+            <div class="wave-art-collage" aria-hidden="true">
+              ${renderArtSlot(2, 3)}
+              ${renderArtSlot(1, 2)}
+              ${renderArtSlot(0, 1)}
             </div>
           </section>
+          <div class="wave-taste-bar">
+            ${tasteChipsHtml}
+            ${syncMetaHtml}
+          </div>
+          ${tasteConfigPanelHtml}
         `;
         if (state.wave.loading && state.wave.tracks.length === 0) {
           html += renderTrackSkeletons(7);
@@ -4254,6 +4496,15 @@
             `<button class="btn-secondary" id="btnRetryWave" type="button">${escapeHtml(t("refresh"))}</button>`
           );
         } else {
+          html += `
+            <div class="wave-list-head">
+              <div class="wave-list-title-wrap">
+                <h3 class="wave-list-title">${escapeHtml(t("waveUpNextTitle"))}</h3>
+                <span class="wave-list-count">${state.wave.tracks.length}</span>
+              </div>
+              <span class="wave-list-hint">${escapeHtml(t("waveDislikeHint"))}</span>
+            </div>
+          `;
           html += renderTrackList(state.wave.tracks, "waveTrackList", false, { showDislike: true });
           html += `<div class="load-more-row"><button class="btn-secondary" id="btnLoadMoreWave" type="button" ${state.wave.loading ? "disabled" : ""}>${escapeHtml(state.wave.loading ? t("refreshing") : t("loadMore"))}</button></div>`;
         }
@@ -4314,15 +4565,19 @@
           state.streamTab = nextTab;
           if (nextTab === "wave") {
             if (state.wave.tracks.length === 0 && !state.wave.loading && state.wave.loadedAt === 0) {
+              const force = Boolean(state.tasteDirty);
               state.wave.loading = true;
               state.wave.error = "";
               state.tasteDirty = false;
               send("loadWave", {
                 append: false,
-                forceRefresh: false,
+                forceRefresh: force,
                 seedTrackId: state.nowPlaying ? state.nowPlaying.id : 0,
                 excludeIds: [],
               });
+            } else if (state.tasteDirty && !state.wave.loading) {
+              state.tasteDirty = false;
+              send("syncTasteProfile");
             }
           } else if (nextTab === "following" && state.user) {
             const streamStale = !state.stream.loadedAt || (Date.now() - state.stream.loadedAt) > 60000;
@@ -4392,6 +4647,8 @@
       const btnSyncTaste = document.getElementById("btnSyncTasteNow");
       if (btnSyncTaste) {
         btnSyncTaste.addEventListener("click", () => {
+          if (state.wave.loading) return;
+          state.tasteSyncPending = true;
           state.wave.tasteArtists = [];
           state.wave.tasteGenres = [];
           refreshActiveTabFn();
@@ -4419,6 +4676,7 @@
         state.settings = { ...state.settings, ...nextCfg };
         state.tasteDraft = null;
         state.tasteConfigOpen = false;
+        state.tasteSyncPending = true;
         state.wave.tasteArtists = [];
         state.wave.tasteGenres = [];
         send("updateSettings", { ...nextCfg, refreshTaste: false });
@@ -5311,14 +5569,40 @@
 
     if (state.view === "stats") {
       const st = state.stats;
-      const maxTrPlays = Math.max(1, ...((st.topTracks || []).map((x) => x.playCount || 0)));
-      const maxArPlays = Math.max(1, ...((st.topArtists || []).map((x) => x.playCount || 0)));
-      const maxMxPlays = Math.max(1, ...((st.topMixes || []).map((x) => x.playCount || 0)));
+      const periodKey = ["day", "week", "month", "all"].includes(state.statsPeriod) ? state.statsPeriod : "all";
+      const periodData = (st.periods && st.periods[periodKey]) ? st.periods[periodKey] : st;
+      const pPlays = Number(periodData.totalPlays || 0);
+      const pDurationMs = Number(periodData.totalDurationMs || 0);
+      const pUniqTracks = Number(periodData.uniqueTracks || 0);
+      const pUniqArtists = Number(periodData.uniqueArtists || 0);
+      const pTopTracks = periodData.topTracks || [];
+      const pTopArtists = periodData.topArtists || [];
+      const pTopMixes = (periodKey === "all" ? (st.topMixes || []) : []);
+      const maxTrPlays = Math.max(1, ...pTopTracks.map((x) => x.playCount || 0));
+      const maxArPlays = Math.max(1, ...pTopArtists.map((x) => x.playCount || 0));
+      const maxMxPlays = Math.max(1, ...pTopMixes.map((x) => x.playCount || 0));
+      const leadTrack = pTopTracks[0] || null;
+      const leadArtist = pTopArtists[0] || null;
+      const avgPerTrack = pUniqTracks > 0 ? (pPlays / pUniqTracks).toFixed(1) : "0";
+      const periodDefs = [
+        { key: "day", label: t("statsPeriodDay") },
+        { key: "week", label: t("statsPeriodWeek") },
+        { key: "month", label: t("statsPeriodMonth") },
+        { key: "all", label: t("statsPeriodAll") },
+      ];
+
       html += `
         <div class="page-header">
           <h1 class="page-title">${escapeHtml(t("statsNav"))}</h1>
           ${st.totalPlays > 0 ? `<button class="btn-secondary btn-compact" id="btnClearStats" type="button">${escapeHtml(t("statsClearBtn"))}</button>` : ""}
         </div>
+        ${st.totalPlays > 0 ? `
+          <div class="stats-period-row">
+            <div class="tab-row" style="margin-bottom:0;border-bottom:0">
+              ${periodDefs.map((d) => `<button class="tab-btn ${periodKey === d.key ? "active" : ""}" data-stats-period="${d.key}" type="button">${escapeHtml(d.label)}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
       `;
       if (state.stats.loading && st.totalPlays === 0) {
         html += renderTrackSkeletons(5);
@@ -5329,87 +5613,127 @@
           t("emptyStats"),
           `<button class="btn-accent" id="btnStatsGoDiscover" type="button">${escapeHtml(t("openDiscoverBtn"))}</button>`
         );
+      } else if (pPlays === 0) {
+        html += renderStudioEmpty(
+          "stats",
+          periodDefs.find((d) => d.key === periodKey)?.label || t("statsNav"),
+          t("statsPeriodEmpty"),
+          `<button class="btn-secondary" id="btnStatsShowAll" type="button">${escapeHtml(t("statsPeriodAll"))}</button>`
+        );
       } else {
         html += `
           <div class="stats-summary-strip">
-            <div class="stats-metric-col">
+            <div class="stats-metric-card">
               <div class="stats-metric-label">${escapeHtml(t("statsTotalPlays"))}</div>
-              <div class="stats-metric-value">${formatNumber(st.totalPlays)}</div>
+              <div class="stats-metric-value">${formatNumber(pPlays)}</div>
+              <div class="stats-metric-sub">${escapeHtml(t("statsAvgPlaysFmt").replace("{n}", avgPerTrack))}</div>
             </div>
-            <div class="stats-metric-col">
+            <div class="stats-metric-card">
               <div class="stats-metric-label">${escapeHtml(t("statsTotalTime"))}</div>
-              <div class="stats-metric-value">${escapeHtml(formatDurationVerbose(st.totalDurationMs))}</div>
+              <div class="stats-metric-value">${escapeHtml(formatDurationVerbose(pDurationMs))}</div>
+              <div class="stats-metric-sub">${escapeHtml(periodDefs.find((d) => d.key === periodKey)?.label || "")}</div>
             </div>
-            <div class="stats-metric-col">
-              <div class="stats-metric-label">${escapeHtml(t("statsUniqueLabel"))}</div>
-              <div class="stats-metric-value">${formatNumber(st.uniqueTracks)} <span class="stats-slash">/</span> ${formatNumber(st.uniqueArtists)}</div>
+            <div class="stats-metric-card">
+              <div class="stats-metric-label">${escapeHtml(t("statsUniqueTracksLabel"))}</div>
+              <div class="stats-metric-value">${formatNumber(pUniqTracks)}</div>
+            </div>
+            <div class="stats-metric-card">
+              <div class="stats-metric-label">${escapeHtml(t("statsUniqueArtistsLabel"))}</div>
+              <div class="stats-metric-value">${formatNumber(pUniqArtists)}</div>
             </div>
           </div>
 
+          ${(leadTrack || leadArtist) ? `
+            <div class="stats-spotlight-grid">
+              ${leadTrack ? `
+                <button class="stats-spotlight-card" id="btnStatLeadTrack" type="button">
+                  <div class="stats-spotlight-art">${PLACEHOLDER_DISC}${imgTag(leadTrack.artworkUrl, "track-thumb")}</div>
+                  <div class="stats-spotlight-body">
+                    <div class="stats-spotlight-kicker">${escapeHtml(t("statsSpotlightTrack"))}</div>
+                    <div class="stats-spotlight-title">${escapeHtml(leadTrack.title)}</div>
+                    <div class="stats-spotlight-sub">${escapeHtml(leadTrack.artistName)}</div>
+                  </div>
+                  <span class="stats-spotlight-pill">${formatNumber(leadTrack.playCount || 0)}</span>
+                </button>
+              ` : ""}
+              ${leadArtist ? `
+                <button class="stats-spotlight-card" id="btnStatLeadArtist" type="button" data-artist-id="${leadArtist.artistId}">
+                  <div class="stats-spotlight-art round">${PLACEHOLDER_DISC}${imgTag(leadArtist.avatarUrl, "track-thumb")}</div>
+                  <div class="stats-spotlight-body">
+                    <div class="stats-spotlight-kicker">${escapeHtml(t("statsSpotlightArtist"))}</div>
+                    <div class="stats-spotlight-title">${escapeHtml(leadArtist.artistName)}</div>
+                    <div class="stats-spotlight-sub">${escapeHtml(formatDurationVerbose(leadArtist.durationMs))}</div>
+                  </div>
+                  <span class="stats-spotlight-pill">${formatNumber(leadArtist.playCount || 0)}</span>
+                </button>
+              ` : ""}
+            </div>
+          ` : ""}
+
           <div class="stats-split">
             <section class="stats-col">
-              <div class="section-head">
-                <div class="section-head-left">
-                  <h2 class="section-title">${escapeHtml(t("statsTopTracks"))}</h2>
-                  <span class="section-meta">${(st.topTracks || []).length}</span>
+              <div class="stats-card">
+                <div class="stats-card-head">
+                  <h2 class="stats-card-title">${escapeHtml(t("statsTopTracks"))}</h2>
+                  <span class="stats-card-count">${pTopTracks.length}</span>
                 </div>
-              </div>
-              <div class="stats-rank-list">
-                ${(st.topTracks || []).map((tr, i) => `
-                  <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-track-idx="${i}">
-                    <span class="stats-rank-idx">${i + 1}</span>
-                    <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(tr.artworkUrl, "track-thumb")}</div>
-                    <div class="stats-rank-info">
-                      <div class="stats-rank-title">${escapeHtml(tr.title)}</div>
-                      <div class="stats-rank-sub">${escapeHtml(tr.artistName)}</div>
-                      <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((tr.playCount || 0) / maxTrPlays) * 100)}%"></div></div>
+                <div class="stats-rank-list">
+                  ${pTopTracks.map((tr, i) => `
+                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-track-idx="${i}">
+                      <span class="stats-rank-idx">${i + 1}</span>
+                      <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(tr.artworkUrl, "track-thumb")}</div>
+                      <div class="stats-rank-info">
+                        <div class="stats-rank-title">${escapeHtml(tr.title)}</div>
+                        <div class="stats-rank-sub">${escapeHtml(tr.artistName)}</div>
+                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((tr.playCount || 0) / maxTrPlays) * 100)}%"></div></div>
+                      </div>
+                      <span class="stats-rank-count">${formatNumber(tr.playCount || 0)}</span>
                     </div>
-                    <span class="stats-rank-count">${formatNumber(tr.playCount || 0)}</span>
-                  </div>
-                `).join("")}
+                  `).join("")}
+                </div>
               </div>
             </section>
 
             <section class="stats-col">
-              <div class="section-head">
-                <div class="section-head-left">
-                  <h2 class="section-title">${escapeHtml(t("statsTopArtists"))}</h2>
-                  <span class="section-meta">${(st.topArtists || []).length}</span>
-                </div>
-              </div>
-              <div class="stats-rank-list" style="margin-bottom:${(st.topMixes || []).length ? "28px" : "0"}">
-                ${(st.topArtists || []).map((ar, i) => `
-                  <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-artist-id="${ar.artistId}">
-                    <span class="stats-rank-idx">${i + 1}</span>
-                    <div class="track-thumb-wrap" style="border-radius:50%">${PLACEHOLDER_DISC}${imgTag(ar.avatarUrl, "track-thumb")}</div>
-                    <div class="stats-rank-info">
-                      <div class="stats-rank-title">${escapeHtml(ar.artistName)}</div>
-                      <div class="stats-rank-sub">${escapeHtml(formatDurationVerbose(ar.durationMs))}</div>
-                      <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((ar.playCount || 0) / maxArPlays) * 100)}%"></div></div>
-                    </div>
-                    <span class="stats-rank-count">${formatNumber(ar.playCount || 0)}</span>
-                  </div>
-                `).join("")}
-              </div>
-              ${(st.topMixes || []).length ? `
-                <div class="section-head">
-                  <div class="section-head-left">
-                    <h2 class="section-title">${escapeHtml(t("statsTopMixes"))}</h2>
-                    <span class="section-meta">${st.topMixes.length}</span>
-                  </div>
+              <div class="stats-card">
+                <div class="stats-card-head">
+                  <h2 class="stats-card-title">${escapeHtml(t("statsTopArtists"))}</h2>
+                  <span class="stats-card-count">${pTopArtists.length}</span>
                 </div>
                 <div class="stats-rank-list">
-                  ${st.topMixes.map((mx, i) => `
-                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-mix-idx="${i}">
+                  ${pTopArtists.map((ar, i) => `
+                    <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-artist-id="${ar.artistId}">
                       <span class="stats-rank-idx">${i + 1}</span>
-                      <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(mx.artworkUrl, "track-thumb")}</div>
+                      <div class="track-thumb-wrap" style="border-radius:50%">${PLACEHOLDER_DISC}${imgTag(ar.avatarUrl, "track-thumb")}</div>
                       <div class="stats-rank-info">
-                        <div class="stats-rank-title">${escapeHtml(mx.title)}</div>
-                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((mx.playCount || 0) / maxMxPlays) * 100)}%"></div></div>
+                        <div class="stats-rank-title">${escapeHtml(ar.artistName)}</div>
+                        <div class="stats-rank-sub">${escapeHtml(formatDurationVerbose(ar.durationMs))}</div>
+                        <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((ar.playCount || 0) / maxArPlays) * 100)}%"></div></div>
                       </div>
-                      <span class="stats-rank-count">${formatNumber(mx.playCount || 0)}</span>
+                      <span class="stats-rank-count">${formatNumber(ar.playCount || 0)}</span>
                     </div>
                   `).join("")}
+                </div>
+              </div>
+              ${pTopMixes.length ? `
+                <div class="stats-card">
+                  <div class="stats-card-head">
+                    <h2 class="stats-card-title">${escapeHtml(t("statsTopMixes"))}</h2>
+                    <span class="stats-card-count">${pTopMixes.length}</span>
+                  </div>
+                  <div class="stats-rank-list">
+                    ${pTopMixes.map((mx, i) => `
+                      <div class="stats-rank-row ${i === 0 ? "is-lead" : ""}" data-stat-mix-idx="${i}">
+                        <span class="stats-rank-idx">${i + 1}</span>
+                        <div class="track-thumb-wrap">${PLACEHOLDER_DISC}${imgTag(mx.artworkUrl, "track-thumb")}</div>
+                        <div class="stats-rank-info">
+                          <div class="stats-rank-title">${escapeHtml(mx.title)}</div>
+                          <div class="stats-rank-bar-track"><div class="stats-rank-bar-fill" style="width:${Math.round(((mx.playCount || 0) / maxMxPlays) * 100)}%"></div></div>
+                        </div>
+                        <span class="stats-rank-count">${formatNumber(mx.playCount || 0)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
                 </div>
               ` : ""}
             </section>
@@ -5422,9 +5746,35 @@
       if (clr) clr.addEventListener("click", () => send("clearStats"));
       const statsDisc = document.getElementById("btnStatsGoDiscover");
       if (statsDisc) statsDisc.addEventListener("click", () => navigateTo("discover"));
+      const showAllBtn = document.getElementById("btnStatsShowAll");
+      if (showAllBtn) showAllBtn.addEventListener("click", () => {
+        state.statsPeriod = "all";
+        renderMain();
+      });
+      root.querySelectorAll("[data-stats-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.statsPeriod;
+          if (!next || next === state.statsPeriod) return;
+          state.statsPeriod = next;
+          renderMain();
+        });
+      });
+      const leadTrBtn = document.getElementById("btnStatLeadTrack");
+      if (leadTrBtn && pTopTracks.length > 0) {
+        leadTrBtn.addEventListener("click", () => {
+          playTracks(pTopTracks, 0, { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
+        });
+      }
+      const leadArBtn = document.getElementById("btnStatLeadArtist");
+      if (leadArBtn) {
+        leadArBtn.addEventListener("click", () => {
+          const id = Number(leadArBtn.dataset.artistId || 0);
+          if (id > 0) openArtist(id);
+        });
+      }
       root.querySelectorAll("[data-stat-track-idx]").forEach((row) => {
         row.addEventListener("click", () => {
-          playTracks(st.topTracks, Number(row.dataset.statTrackIdx), { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
+          playTracks(pTopTracks, Number(row.dataset.statTrackIdx), { kind: "stats", id: 0, urn: "local:stats", title: t("statsNav"), permalinkUrl: "" });
         });
       });
       root.querySelectorAll("[data-stat-artist-id]").forEach((row) => {
@@ -5435,7 +5785,7 @@
       });
       root.querySelectorAll("[data-stat-mix-idx]").forEach((row) => {
         row.addEventListener("click", () => {
-          const mx = st.topMixes[Number(row.dataset.statMixIdx)];
+          const mx = pTopMixes[Number(row.dataset.statMixIdx)];
           if (mx) openPlaylist(mx);
         });
       });
@@ -5873,10 +6223,31 @@
         { key: "hkLike", label: t("hkLikeLabel") },
         { key: "hkMiniMode", label: t("hkMiniModeLabel") },
       ];
+      const activeTab = ["appearance", "audio", "system", "network", "updates", "shortcuts"].includes(state.settingsTab)
+        ? state.settingsTab
+        : "appearance";
+      const settingsTabs = [
+        { id: "appearance", label: t("stabAppearance"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>` },
+        { id: "audio", label: t("stabAudio"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>` },
+        { id: "system", label: t("stabSystem"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` },
+        { id: "network", label: t("stabNetwork"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
+        { id: "updates", label: t("stabUpdates"), dot: Boolean(state.update.available), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>` },
+        { id: "shortcuts", label: t("stabShortcuts"), icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>` },
+      ];
       html += `
         <div class="page-header"><h1 class="page-title">${escapeHtml(t("settings"))}</h1></div>
+        <div class="settings-tabs" role="tablist" aria-label="${escapeHtml(t("settings"))}">
+          ${settingsTabs.map((tb) => {
+            const isActive = tb.id === activeTab;
+            return `<button class="settings-tab-btn ${isActive ? "active" : ""}" data-settings-tab="${tb.id}" role="tab" aria-selected="${isActive}" tabindex="${isActive ? "0" : "-1"}" type="button">
+              <span class="settings-tab-icon" aria-hidden="true">${tb.icon}</span>
+              <span>${escapeHtml(tb.label)}</span>
+              ${tb.dot ? `<span class="settings-tab-dot" aria-hidden="true"></span>` : ""}
+            </button>`;
+          }).join("")}
+        </div>
         <div class="settings-stack">
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="appearance" role="tabpanel" ${activeTab === "appearance" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsAppearance"))}</h2>
             <div class="field-copy" style="margin-bottom:4px">
               <div class="field-label">${escapeHtml(t("themeLabel"))}</div>
@@ -5948,9 +6319,30 @@
               <span>${escapeHtml(t("fontLabel"))}</span>
               <span class="font-preview-sample">${escapeHtml(t("fontSample"))}</span>
             </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("fpsLimitLabel"))}</div>
+                <div class="field-hint">${escapeHtml(t("fpsLimitHint"))}</div>
+              </div>
+              <div class="field-control">
+                <select id="selFpsLimit" class="select-input">
+                  ${[240, 120, 60, 30].map((fps) => `<option value="${fps}" ${getFpsLimit() === fps ? "selected" : ""}>${fps} FPS</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("reduceAnimLabel"))}</div>
+                <div class="field-hint">${escapeHtml(t("reduceAnimHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkReduceAnimations" type="checkbox" ${s.reduceAnimations ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="audio" role="tabpanel" ${activeTab === "audio" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsPlayback"))}</h2>
             <div class="field-row">
               <div class="field-copy"><div class="field-label">${escapeHtml(t("audioDevice"))}</div></div>
@@ -5997,7 +6389,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="system" role="tabpanel" ${activeTab === "system" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsApp"))}</h2>
             <div class="field-row">
               <div class="field-copy"><div class="field-label">${escapeHtml(t("language"))}</div></div>
@@ -6096,7 +6488,7 @@
                 <div class="discord-preview-art" id="discordPreviewArt">
                   ${(s.discordShowArtwork !== false && state.nowPlaying && state.nowPlaying.artworkUrl)
                     ? `<img src="${escapeHtml(state.nowPlaying.artworkUrl)}" alt="" referrerpolicy="no-referrer" />`
-                    : renderBrandMark(22)}
+                    : renderBrandMark(28)}
                 </div>
                 <div class="discord-preview-copy">
                   <div class="discord-preview-app">${escapeHtml(t("discordListeningPrefix"))} Soundline</div>
@@ -6164,7 +6556,7 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="network" role="tabpanel" ${activeTab === "network" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsNetwork"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6202,7 +6594,79 @@
             </div>
           </section>
 
-          <section class="settings-section">
+          <section class="settings-section settings-tab-panel" data-settings-panel="updates" role="tabpanel" ${activeTab === "updates" ? "" : "hidden"}>
+            <h2 class="settings-section-title">${escapeHtml(t("settingsUpdates"))}</h2>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">Soundline ${escapeHtml(state.appVersion || "0.1.0")} · ${escapeHtml(state.appCommit || "dev")}</div>
+                <div class="field-hint">${
+                  state.update.available
+                    ? `${escapeHtml(t("updateAvailableTitle"))}: ${escapeHtml(state.update.version)}${state.update.commit ? " · " + escapeHtml(state.update.commit.slice(0, 7)) : ""}${state.update.notes ? " — " + escapeHtml(state.update.notes) : ""}`
+                    : (state.update.error ? escapeHtml(state.update.error) : escapeHtml(t("updateUpToDate")))
+                }</div>
+              </div>
+              <div class="field-control update-actions">
+                ${state.update.available
+                  ? `<button class="btn-primary btn-compact" id="btnInstallUpdate" type="button" ${state.update.installing ? "disabled" : ""}>${
+                      state.update.installing
+                        ? `${escapeHtml(t("installingUpdateBtn"))} ${Number(state.update.progress || 0)}%`
+                        : escapeHtml(t("installUpdateBtn"))
+                    }</button>`
+                  : `<button class="btn-secondary btn-compact" id="btnCheckUpdates" type="button" ${state.update.checking ? "disabled" : ""}>${
+                      state.update.checking ? escapeHtml(t("checkingUpdatesBtn")) : escapeHtml(t("checkUpdatesBtn"))
+                    }</button>`
+                }
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("autoCheckUpdates"))}</div>
+                <div class="field-hint">${escapeHtml(t("autoCheckUpdatesHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoCheckUpdates" type="checkbox" ${s.autoCheckUpdates !== false ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("autoInstallUpdates"))}</div>
+                <div class="field-hint">${escapeHtml(t("autoInstallUpdatesHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkAutoInstallUpdates" type="checkbox" ${s.autoInstallUpdates !== false ? "checked" : ""} ${s.autoCheckUpdates === false ? "disabled" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("shareOnlinePresence"))}</div>
+                <div class="field-hint">${escapeHtml(t("shareOnlinePresenceHint"))}</div>
+              </div>
+              <label class="switch">
+                <input id="chkShareOnline" type="checkbox" ${s.shareOnlinePresence !== false ? "checked" : ""} />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("onlineStatusLabel"))}</div>
+              </div>
+              <div class="field-control update-actions">
+                <span class="online-pill ${state.pulse.loaded && state.pulse.listening > 0 ? "is-live" : ""}">
+                  <span class="online-dot"></span>
+                  ${state.pulse.loaded
+                    ? `${Number(state.pulse.listening)} ${escapeHtml(t("onlineListeningSuffix"))} · ${Number(state.pulse.online)} ${escapeHtml(t("onlineTotalSuffix"))}`
+                    : "—"}
+                </span>
+                <button class="btn-secondary btn-compact" id="btnRefreshOnline" type="button" ${state.pulse.refreshing ? "disabled" : ""}>${
+                  state.pulse.refreshing ? escapeHtml(t("refreshingOnlineBtn")) : escapeHtml(t("refreshOnlineBtn"))
+                }</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section settings-tab-panel" data-settings-panel="shortcuts" role="tabpanel" ${activeTab === "shortcuts" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsShortcuts"))}</h2>
             <div class="field-row">
               <div class="field-copy">
@@ -6240,6 +6704,38 @@
       html += "</div>";
       root.innerHTML = html;
 
+      const tabBtns = Array.from(root.querySelectorAll(".settings-tab-btn[data-settings-tab]"));
+      const tabPanels = Array.from(root.querySelectorAll(".settings-tab-panel[data-settings-panel]"));
+      const switchSettingsTab = (tabId, focusBtn = false) => {
+        if (!tabId) return;
+        state.settingsTab = tabId;
+        try { localStorage.setItem("sl-settings-tab", tabId); } catch (_) {}
+        tabBtns.forEach((b) => {
+          const active = b.dataset.settingsTab === tabId;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+          b.tabIndex = active ? 0 : -1;
+          if (active && focusBtn) b.focus();
+        });
+        tabPanels.forEach((p) => {
+          p.hidden = p.dataset.settingsPanel !== tabId;
+        });
+      };
+      tabBtns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => switchSettingsTab(btn.dataset.settingsTab));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabBtns.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabBtns.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            switchSettingsTab(tabBtns[nextIdx].dataset.settingsTab, true);
+          }
+        });
+      });
+
       root.querySelectorAll(".theme-card[data-theme-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const th = btn.dataset.themeId;
@@ -6276,6 +6772,23 @@
           applyAppearance();
           send("updateSettings", { customFontName: val });
           renderMain();
+        });
+      }
+      const selFpsLimit = document.getElementById("selFpsLimit");
+      if (selFpsLimit) {
+        selFpsLimit.addEventListener("change", (e) => {
+          const fps = normalizeFpsLimit(e.target.value);
+          state.settings.fpsLimit = fps;
+          send("updateSettings", { fpsLimit: fps });
+        });
+      }
+      const chkReduceAnimations = document.getElementById("chkReduceAnimations");
+      if (chkReduceAnimations) {
+        chkReduceAnimations.addEventListener("change", (e) => {
+          const val = Boolean(e.target.checked);
+          state.settings.reduceAnimations = val;
+          applyAppearance();
+          send("updateSettings", { reduceAnimations: val });
         });
       }
       const syncDiscordPreview = () => {
@@ -6382,6 +6895,22 @@
       document.getElementById("chkMinimizeToTray").addEventListener("change", (e) => send("updateSettings", { minimizeToTray: e.target.checked }));
       document.getElementById("chkCustomHotkeys").addEventListener("change", (e) => send("updateSettings", { customHotkeysEnabled: e.target.checked }));
       document.getElementById("chkDiscordRpc").addEventListener("change", (e) => send("updateSettings", { discordRpc: e.target.checked }));
+      const chkAutoUpd = document.getElementById("chkAutoCheckUpdates");
+      if (chkAutoUpd) chkAutoUpd.addEventListener("change", (e) => send("updateSettings", { autoCheckUpdates: e.target.checked }));
+      const chkAutoInst = document.getElementById("chkAutoInstallUpdates");
+      if (chkAutoInst) chkAutoInst.addEventListener("change", (e) => send("updateSettings", { autoInstallUpdates: e.target.checked }));
+      const chkShareOn = document.getElementById("chkShareOnline");
+      if (chkShareOn) chkShareOn.addEventListener("change", (e) => send("updateSettings", { shareOnlinePresence: e.target.checked }));
+      const btnRefOn = document.getElementById("btnRefreshOnline");
+      if (btnRefOn) btnRefOn.addEventListener("click", () => {
+        state.pulse.refreshing = true;
+        renderMain();
+        send("refreshOnline");
+      });
+      const btnChkUpd = document.getElementById("btnCheckUpdates");
+      if (btnChkUpd) btnChkUpd.addEventListener("click", () => send("checkUpdates"));
+      const btnInstUpd = document.getElementById("btnInstallUpdate");
+      if (btnInstUpd) btnInstUpd.addEventListener("click", () => send("installUpdate"));
       document.getElementById("selLang").addEventListener("change", (e) => send("updateSettings", { language: e.target.value }));
       document.getElementById("selNetworkMode").addEventListener("change", (e) => send("updateSettings", { networkMode: e.target.value }));
       const cpInp = document.getElementById("inpCustomProxy");
@@ -6447,16 +6976,23 @@
 
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
-      const appVersion = "0.1.0";
+      const siteUrl = "https://flirrder.github.io/SoundLine/";
+      const appVersion = state.appVersion || "1.0.0";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
+      const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
+      const iconCompass = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+      const iconShield = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`;
+      const iconLayers = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`;
+
       html += `
         <div class="page-header"><h1 class="page-title">${escapeHtml(t("about"))}</h1></div>
         <section class="about-hero">
-          <div class="about-logo-badge" aria-hidden="true">${renderBrandMark(34)}</div>
+          <div class="about-logo-badge" aria-hidden="true">${renderBrandMark(48)}</div>
           <div class="about-title-row">
             <h2 class="about-title">Soundline</h2>
             <span class="about-version-pill">v${appVersion}</span>
+            <span class="about-license-pill">GPL-3.0</span>
           </div>
           <p class="about-tagline">${escapeHtml(t("aboutTagline"))}</p>
           <div class="about-cta-row">
@@ -6464,11 +7000,65 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
               <span>${escapeHtml(t("aboutGithubBtn"))}</span>
             </button>
-            <button class="btn-secondary" id="btnAboutCopyInfo" type="button">${escapeHtml(t("aboutCopyInfoBtn"))}</button>
+            <button class="btn-secondary" id="btnAboutSite" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>${escapeHtml(t("aboutSiteBtn"))}</span>
+            </button>
+            <button class="btn-ghost" id="btnAboutCopyInfo" type="button">${escapeHtml(t("aboutCopyInfoBtn"))}</button>
           </div>
         </section>
 
-        <div class="settings-grid">
+        <section class="about-stats-strip">
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatPlatformLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatPlatformVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatEngineLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatEngineVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatLicenseLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatLicenseVal"))}</span>
+          </div>
+          <div class="about-stat-card">
+            <span class="about-stat-label">${escapeHtml(t("aboutStatMobileLabel"))}</span>
+            <span class="about-stat-val">${escapeHtml(t("aboutStatMobileVal"))}</span>
+          </div>
+        </section>
+
+        <section class="about-feature-grid">
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconWave}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardAudioTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardAudioDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconCompass}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardCloudTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardCloudDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconShield}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardNetTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardNetDesc"))}</p>
+            </div>
+          </div>
+          <div class="about-feature-card">
+            <div class="about-feature-icon" aria-hidden="true">${iconLayers}</div>
+            <div class="about-feature-body">
+              <h3 class="about-feature-title">${escapeHtml(t("aboutCardDeskTitle"))}</h3>
+              <p class="about-feature-desc">${escapeHtml(t("aboutCardDeskDesc"))}</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="about-bottom-grid">
           <div class="settings-card">
             <h2 class="settings-card-title">${escapeHtml(t("aboutAuthorsTitle"))}</h2>
             <div class="about-meta-list">
@@ -6478,7 +7068,7 @@
               </div>
               <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutVersionLabel"))}</span>
-                <span class="about-meta-val">v${appVersion}</span>
+                <span class="about-meta-val about-meta-mono">v${appVersion}</span>
               </div>
               <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutBuildLabel"))}</span>
@@ -6489,21 +7079,18 @@
                 <button class="about-link-btn" id="btnAboutRepoLink" type="button">github.com/flirrder/SoundLine</button>
               </div>
               <div class="about-meta-row">
+                <span class="about-meta-key">${escapeHtml(t("aboutSiteLabel"))}</span>
+                <button class="about-link-btn" id="btnAboutSiteLink" type="button">flirrder.github.io/SoundLine</button>
+              </div>
+              <div class="about-meta-row">
+                <span class="about-meta-key">${escapeHtml(t("aboutStorageLabel"))}</span>
+                <span class="about-meta-val about-meta-mono">%APPDATA%\\Soundline</span>
+              </div>
+              <div class="about-meta-row">
                 <span class="about-meta-key">${escapeHtml(t("aboutLicenseLabel"))}</span>
                 <span class="about-meta-val">${escapeHtml(t("aboutLicenseVal"))}</span>
               </div>
             </div>
-          </div>
-
-          <div class="settings-card">
-            <h2 class="settings-card-title">${escapeHtml(t("aboutFeaturesTitle"))}</h2>
-            <ul class="about-bullet-list">
-              <li>${escapeHtml(t("aboutFeat1"))}</li>
-              <li>${escapeHtml(t("aboutFeat2"))}</li>
-              <li>${escapeHtml(t("aboutFeat3"))}</li>
-              <li>${escapeHtml(t("aboutFeat4"))}</li>
-              <li>${escapeHtml(t("aboutFeat5"))}</li>
-            </ul>
           </div>
 
           <div class="settings-card">
@@ -6512,10 +7099,14 @@
               <span class="about-chip">C++20</span>
               <span class="about-chip">WebView2</span>
               <span class="about-chip">miniaudio</span>
+              <span class="about-chip">WASAPI</span>
               <span class="about-chip">Media Foundation</span>
               <span class="about-chip">WinHTTP / Winsock2</span>
+              <span class="about-chip">DoH + SNI Split</span>
               <span class="about-chip">nlohmann/json</span>
               <span class="about-chip">Windows SMTC</span>
+              <span class="about-chip">Discord RPC</span>
+              <span class="about-chip">Android / Media3 (Beta)</span>
             </div>
             <p class="about-note">${escapeHtml(t("aboutDisclaimer"))}</p>
           </div>
@@ -6524,10 +7115,15 @@
       html += "</div>";
       root.innerHTML = html;
       const openRepo = () => send("openExternal", { url: repoUrl });
+      const openSite = () => send("openExternal", { url: siteUrl });
       document.getElementById("btnAboutGithub").addEventListener("click", openRepo);
       document.getElementById("btnAboutRepoLink").addEventListener("click", openRepo);
+      document.getElementById("btnAboutSite").addEventListener("click", openSite);
+      document.getElementById("btnAboutSiteLink").addEventListener("click", openSite);
       document.getElementById("btnAboutCopyInfo").addEventListener("click", () => {
-        send("copyText", { text: `Soundline v${appVersion} (${buildMeta})\nAuthor: ${authorsText}\nGitHub: ${repoUrl}` });
+        send("copyText", {
+          text: `Soundline v${appVersion} (${buildMeta})\nAuthor: ${authorsText}\nLicense: MIT\nGitHub: ${repoUrl}\nWebsite: ${siteUrl}`,
+        });
         showToast("info", t("aboutInfoCopied"));
       });
       return;
@@ -6701,7 +7297,7 @@
     }
 
     el.textContent = text;
-    if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 2) {
+    if (state.settings.reduceAnimations || !el.clientWidth || el.scrollWidth <= el.clientWidth + 2) {
       return;
     }
 
@@ -6766,21 +7362,31 @@
 
     document.getElementById("playerSnipTag").classList.toggle("hidden", !(tr && (state.isSnipped || tr.isSnipped)));
     document.getElementById("codecLabel").textContent = tr ? state.codecLabel : "";
+    const nowCodecEl = document.getElementById("nowCodecLabel");
+    if (nowCodecEl) {
+      const nextCodec = tr && state.codecLabel ? `· ${state.codecLabel}` : "";
+      nowCodecEl.textContent = nextCodec;
+      nowCodecEl.classList.toggle("hidden", !nextCodec);
+    }
 
     const likeBtn = document.getElementById("btnPlayerLike");
     const dislikeBtn = document.getElementById("btnPlayerDislike");
     const copyLinkBtn = document.getElementById("btnPlayerCopyLink");
+    const wantFilled = Boolean(tr && tr.liked);
     if (tr) {
-      likeBtn.classList.toggle("active", Boolean(tr.liked));
+      likeBtn.classList.toggle("active", wantFilled);
       likeBtn.classList.toggle("is-pending", state.pendingLikes.has(tr.id));
-      likeBtn.innerHTML = renderIcon("heart", 16, { filled: Boolean(tr.liked) });
       if (dislikeBtn) dislikeBtn.classList.toggle("active", state.dislikedTracks.has(tr.id));
       if (copyLinkBtn) copyLinkBtn.classList.toggle("hidden", !tr.permalinkUrl);
     } else {
       likeBtn.classList.remove("active", "is-pending");
-      likeBtn.innerHTML = renderIcon("heart", 16, { filled: false });
       if (dislikeBtn) dislikeBtn.classList.remove("active");
       if (copyLinkBtn) copyLinkBtn.classList.add("hidden");
+    }
+    const wantFilledStr = wantFilled ? "1" : "0";
+    if (likeBtn.dataset.filled !== wantFilledStr) {
+      likeBtn.dataset.filled = wantFilledStr;
+      likeBtn.innerHTML = renderIcon("heart", 16, { filled: wantFilled });
     }
 
     const st = state.progress.state;
@@ -6802,12 +7408,165 @@
       liveTc.textContent = formatTime(state.progress.positionSec || 0);
     }
 
-    updateMiniDeck();
+    if (state.miniMode) updateMiniDeck();
     drawWaveform();
+  }
+
+  function normalizeFpsLimit(raw) {
+    const n = Number(raw) || 60;
+    if (n <= 30) return 30;
+    if (n <= 60) return 60;
+    if (n <= 120) return 120;
+    return 240;
+  }
+
+  function getFpsLimit() {
+    return normalizeFpsLimit(state.settings.fpsLimit);
+  }
+
+  function isAppHidden() {
+    return Boolean(document.hidden || state.windowHidden);
+  }
+
+  function syncWindowHiddenState() {
+    const hidden = isAppHidden();
+    document.body.classList.toggle("is-window-hidden", hidden);
+    if (hidden) {
+      if (state.spectrumRafId) {
+        window.cancelAnimationFrame(state.spectrumRafId);
+        state.spectrumRafId = 0;
+      }
+    } else if (state.view === "now") {
+      lastSpectrumDrawTs = 0;
+      scheduleSpectrumDraw();
+    }
+  }
+
+  document.addEventListener("visibilitychange", syncWindowHiddenState);
+
+  let ambientCacheUrl = "";
+  let ambientCacheCanvas = null;
+
+  function renderNowAmbient(artworkUrl) {
+    const canvas = document.getElementById("nowAmbientCanvas");
+    if (!canvas) return;
+    const url = artworkUrl ? String(artworkUrl) : "";
+    if (!url) {
+      canvas.classList.add("is-empty");
+      canvas.dataset.src = "";
+      return;
+    }
+    if (ambientCacheUrl === url && ambientCacheCanvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(ambientCacheCanvas, 0, 0, canvas.width, canvas.height);
+        canvas.dataset.src = url;
+        canvas.classList.remove("is-empty");
+        return;
+      }
+    }
+    if (canvas.dataset.src === url && !canvas.classList.contains("is-empty")) {
+      return;
+    }
+    canvas.dataset.src = url;
+    canvas.classList.add("is-empty");
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      try {
+        const off = document.createElement("canvas");
+        off.width = 64;
+        off.height = 36;
+        const octx = off.getContext("2d");
+        if (!octx) return;
+        const iw = img.naturalWidth || 1;
+        const ih = img.naturalHeight || 1;
+        const scale = Math.max((off.width + 16) / iw, (off.height + 16) / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (off.width - dw) * 0.5;
+        const dy = (off.height - dh) * 0.5;
+        octx.filter = "blur(5px) saturate(1.25) brightness(0.42)";
+        octx.drawImage(img, dx, dy, dw, dh);
+        ambientCacheUrl = url;
+        ambientCacheCanvas = off;
+        const live = document.getElementById("nowAmbientCanvas");
+        if (!live || live.dataset.src !== url) return;
+        const lctx = live.getContext("2d");
+        if (!lctx) return;
+        lctx.clearRect(0, 0, live.width, live.height);
+        lctx.drawImage(off, 0, 0, live.width, live.height);
+        live.classList.remove("is-empty");
+      } catch (_) {}
+    };
+    img.src = url;
+  }
+
+  let lastWaveformDrawTs = 0;
+
+  function renderPlayerBarProgress() {
+    const tr = state.nowPlaying;
+    const st = state.progress.state;
+    const isPlaying = st === "playing" || st === "buffering";
+    const navNowChip = document.getElementById("navNowChip");
+    if (navNowChip) {
+      navNowChip.classList.toggle("is-live", Boolean(tr && isPlaying));
+    }
+    document.getElementById("iconPlay").classList.toggle("hidden", isPlaying);
+    document.getElementById("iconPause").classList.toggle("hidden", !isPlaying);
+
+    if (tr) {
+      const dur = state.progress.durationSec || ((tr.durationMs || 0) / 1000);
+      const pos = state.progress.positionSec || 0;
+      const posText = formatTime(pos);
+      const durText = formatTime(dur);
+      const te = document.getElementById("timeElapsed");
+      const td = document.getElementById("timeDuration");
+      if (te && te.textContent !== posText) te.textContent = posText;
+      if (td && td.textContent !== durText) td.textContent = durText;
+      const ctl = document.getElementById("commentTimeLabel") || document.getElementById("commentLiveTimecode");
+      if (ctl && ctl.textContent !== posText) ctl.textContent = posText;
+      if (state.miniMode) {
+        const mip = document.getElementById("miniIconPlay");
+        const mipau = document.getElementById("miniIconPause");
+        if (mip && mipau) {
+          mip.classList.toggle("hidden", isPlaying);
+          mipau.classList.toggle("hidden", !isPlaying);
+        }
+        const mte = document.getElementById("miniTimeElapsed");
+        const mtd = document.getElementById("miniTimeDuration");
+        if (mte && mte.textContent !== posText) mte.textContent = posText;
+        if (mtd && mtd.textContent !== durText) mtd.textContent = durText;
+      }
+    }
+    if (!isAppHidden()) {
+      const nowTs = performance.now();
+      const minInterval = 1000 / getFpsLimit();
+      if ((nowTs - lastWaveformDrawTs) >= (minInterval - 1.5)) {
+        lastWaveformDrawTs = nowTs;
+        if (state.miniMode) drawMiniWaveform();
+        drawWaveform();
+      }
+    }
+  }
+
+  const rgbaColorCache = new Map();
+  let cachedThemeCanvasColors = null;
+  let cachedSpectrumGrads = null;
+
+  function invalidateCanvasThemeCache() {
+    cachedThemeCanvasColors = null;
+    cachedSpectrumGrads = null;
   }
 
   function cssColorToRgba(raw, alpha) {
     const c = String(raw || "").trim();
+    const key = `${c}|${alpha}`;
+    const hit = rgbaColorCache.get(key);
+    if (hit !== undefined) return hit;
+
+    let result = `rgba(255, 85, 0, ${alpha})`;
     if (c.startsWith("#")) {
       let hex = c.slice(1);
       if (hex.length === 3) {
@@ -6818,21 +7577,39 @@
         const g = parseInt(hex.slice(2, 4), 16);
         const b = parseInt(hex.slice(4, 6), 16);
         if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
-          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          result = `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
       }
+    } else {
+      const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (m) result = `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
     }
-    const m = c.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-    if (m) return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
-    return `rgba(255, 85, 0, ${alpha})`;
+    if (rgbaColorCache.size > 128) rgbaColorCache.clear();
+    rgbaColorCache.set(key, result);
+    return result;
   }
 
   function getThemeCanvasColors() {
+    if (cachedThemeCanvasColors) return cachedThemeCanvasColors;
     const cs = getComputedStyle(document.documentElement);
-    return {
-      accent: cs.getPropertyValue("--accent").trim() || "#ff5500",
-      ink: cs.getPropertyValue("--text-primary").trim() || "#f2ece2",
+    const accent = cs.getPropertyValue("--accent").trim() || "#ff5500";
+    const ink = cs.getPropertyValue("--text-primary").trim() || "#f2ece2";
+    cachedThemeCanvasColors = {
+      accent,
+      ink,
+      accentHover: cssColorToRgba(accent, 0.52),
+      accentRefl: cssColorToRgba(accent, 0.38),
+      inkBuf: cssColorToRgba(ink, 0.34),
+      inkBase: cssColorToRgba(ink, 0.14),
+      inkEmpty: cssColorToRgba(ink, 0.08),
+      inkRefl: cssColorToRgba(ink, 0.07),
+      inkGrid: cssColorToRgba(ink, 0.055),
+      inkPeak: cssColorToRgba(ink, 0.68),
+      inkMidTop: cssColorToRgba(ink, 0.62),
+      inkHotMid: cssColorToRgba(ink, 0.56),
+      accentHotTop: cssColorToRgba(accent, 0.92),
     };
+    return cachedThemeCanvasColors;
   }
 
   function drawWaveformBars(canvas, wrap, h, hoverRatio, targetBars = 0) {
@@ -6848,10 +7625,10 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const { accent, ink } = getThemeCanvasColors();
+    const colors = getThemeCanvasColors();
 
     if (!state.nowPlaying) {
-      ctx.fillStyle = cssColorToRgba(ink, 0.08);
+      ctx.fillStyle = colors.inkEmpty;
       ctx.fillRect(0, Math.floor(h * 0.5) - 1, w, 2);
       return;
     }
@@ -6884,17 +7661,17 @@
       const x = i * step;
 
       if (ratio <= playRatio) {
-        ctx.fillStyle = accent;
+        ctx.fillStyle = colors.accent;
       } else if (hoverRatio !== null && ratio <= hoverRatio) {
-        ctx.fillStyle = cssColorToRgba(accent, 0.52);
+        ctx.fillStyle = colors.accentHover;
       } else if (ratio <= bufRatio) {
-        ctx.fillStyle = cssColorToRgba(ink, 0.34);
+        ctx.fillStyle = colors.inkBuf;
       } else {
-        ctx.fillStyle = cssColorToRgba(ink, 0.14);
+        ctx.fillStyle = colors.inkBase;
       }
 
       ctx.fillRect(x, midY - topH, barW, topH);
-      ctx.fillStyle = ratio <= playRatio ? cssColorToRgba(accent, 0.38) : cssColorToRgba(ink, 0.07);
+      ctx.fillStyle = ratio <= playRatio ? colors.accentRefl : colors.inkRefl;
       ctx.fillRect(x, midY + 1, barW, botH);
     }
   }
@@ -6918,7 +7695,7 @@
     );
   }
 
-  function drawSpectrum() {
+  function drawSpectrum(dtMs = 16.67) {
     const canvas = document.getElementById("nowSpectrumCanvas");
     if (!canvas) return false;
     const rect = canvas.getBoundingClientRect();
@@ -6935,10 +7712,26 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const { accent, ink } = getThemeCanvasColors();
+    const colors = getThemeCanvasColors();
+    if (!cachedSpectrumGrads || cachedSpectrumGrads.ctx !== ctx || cachedSpectrumGrads.accent !== colors.accent || cachedSpectrumGrads.ink !== colors.ink) {
+      const hotGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      hotGrad.addColorStop(0, colors.accentHotTop);
+      hotGrad.addColorStop(0.28, colors.inkHotMid);
+      hotGrad.addColorStop(1, colors.inkBase);
+
+      const midGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      midGrad.addColorStop(0, colors.inkMidTop);
+      midGrad.addColorStop(1, colors.inkBase);
+
+      const lowGrad = ctx.createLinearGradient(0, 0, 0, 1);
+      lowGrad.addColorStop(0, colors.inkBase);
+      lowGrad.addColorStop(1, colors.inkEmpty);
+
+      cachedSpectrumGrads = { ctx, accent: colors.accent, ink: colors.ink, hotGrad, midGrad, lowGrad };
+    }
 
     // Subtle dB reference gridlines
-    ctx.fillStyle = cssColorToRgba(ink, 0.055);
+    ctx.fillStyle = colors.inkGrid;
     [0.25, 0.5, 0.75].forEach((r) => {
       const y = Math.round(h * r);
       ctx.fillRect(0, y, w, 1);
@@ -6954,6 +7747,10 @@
       if (badge) badge.textContent = `${count}-band`;
     }
     const barW = Math.max(4, (w - gap * (count - 1)) / count);
+    const dtScale = Math.min(2.5, Math.max(0.12, (dtMs || 16.67) / 16.67));
+    const attackRate = 1 - Math.pow(1 - 0.55, dtScale);
+    const decayRate = 1 - Math.pow(1 - 0.32, dtScale);
+    const peakDrop = 0.009 * dtScale;
     let moving = false;
 
     for (let i = 0; i < count; i++) {
@@ -6967,14 +7764,14 @@
         target = Math.max(0, Math.min(1, interp));
       }
       const cur = Number(state.spectrumBars[i] || 0);
-      const next = cur + (target - cur) * (target > cur ? 0.55 : 0.32);
+      const next = cur + (target - cur) * (target > cur ? attackRate : decayRate);
       state.spectrumBars[i] = next < 0.002 ? 0 : next;
 
       let peak = Number(state.spectrumPeaks[i] || 0);
       if (state.spectrumBars[i] >= peak) {
         peak = state.spectrumBars[i];
       } else {
-        peak = Math.max(0, peak - 0.009);
+        peak = Math.max(0, peak - peakDrop);
       }
       state.spectrumPeaks[i] = peak < 0.002 ? 0 : peak;
 
@@ -6987,36 +7784,39 @@
       const barH = Math.max(2, amp * (h - 8));
       const y = h - barH;
 
-      const barGrad = ctx.createLinearGradient(0, y, 0, h);
-      if (amp >= 0.62) {
-        barGrad.addColorStop(0, cssColorToRgba(accent, 0.92));
-        barGrad.addColorStop(0.28, cssColorToRgba(ink, 0.56));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.14));
-      } else if (amp > 0.04) {
-        barGrad.addColorStop(0, cssColorToRgba(ink, 0.62));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.14));
-      } else {
-        barGrad.addColorStop(0, cssColorToRgba(ink, 0.14));
-        barGrad.addColorStop(1, cssColorToRgba(ink, 0.08));
-      }
-      ctx.fillStyle = barGrad;
-      ctx.fillRect(x, y, barW, barH);
+      ctx.setTransform(dpr, 0, 0, dpr * barH, 0, y * dpr);
+      ctx.fillStyle = amp >= 0.62 ? cachedSpectrumGrads.hotGrad : amp > 0.04 ? cachedSpectrumGrads.midGrad : cachedSpectrumGrads.lowGrad;
+      ctx.fillRect(x, 0, barW, 1);
+    }
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < count; i++) {
+      const peak = state.spectrumPeaks[i];
       if (peak > 0.03) {
+        const x = Math.round(i * (barW + gap));
         const peakY = Math.max(0, Math.min(h - 2, Math.round(h - peak * (h - 8) - 2)));
-        ctx.fillStyle = peak >= 0.60 ? accent : cssColorToRgba(ink, 0.68);
+        ctx.fillStyle = peak >= 0.60 ? colors.accent : colors.inkPeak;
         ctx.fillRect(x, peakY, barW, 2);
       }
     }
     return moving;
   }
 
+  let lastSpectrumDrawTs = 0;
+
   function scheduleSpectrumDraw() {
-    if (state.spectrumRafId) return;
-    const step = () => {
+    if (state.spectrumRafId || isAppHidden() || state.view !== "now") return;
+    const step = (now) => {
       state.spectrumRafId = 0;
-      if (state.view !== "now") return;
-      const keepGoing = drawSpectrum();
+      if (isAppHidden() || state.view !== "now") return;
+      const minInterval = 1000 / getFpsLimit();
+      const elapsed = lastSpectrumDrawTs > 0 ? (now - lastSpectrumDrawTs) : minInterval;
+      if (lastSpectrumDrawTs > 0 && elapsed < (minInterval - 1.5)) {
+        state.spectrumRafId = window.requestAnimationFrame(step);
+        return;
+      }
+      lastSpectrumDrawTs = now;
+      const keepGoing = drawSpectrum(elapsed);
       if (keepGoing) {
         state.spectrumRafId = window.requestAnimationFrame(step);
       }
@@ -7025,7 +7825,7 @@
   }
 
   let toastTimer = null;
-  function showToast(level, message, actionUrl = "") {
+  function showToast(level, message, actionUrl = "", actionLabel = "", onAction = null) {
     if (!message) return;
     const stack = document.getElementById("toastStack");
     stack.innerHTML = "";
@@ -7034,7 +7834,17 @@
     const span = document.createElement("span");
     span.textContent = message;
     el.appendChild(span);
-    if (actionUrl) {
+    if (onAction && actionLabel) {
+      const btn = document.createElement("button");
+      btn.className = "toast-action-btn";
+      btn.type = "button";
+      btn.textContent = actionLabel;
+      btn.addEventListener("click", () => {
+        stack.innerHTML = "";
+        onAction();
+      });
+      el.appendChild(btn);
+    } else if (actionUrl) {
       const btn = document.createElement("button");
       btn.className = "toast-action-btn";
       btn.type = "button";
@@ -7049,7 +7859,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       stack.innerHTML = "";
-    }, actionUrl ? 12000 : 3600);
+    }, (actionUrl || onAction) ? 12000 : 3600);
   }
 
   function updateVolumeUi() {
@@ -7073,6 +7883,246 @@
     }
   }
 
+  const SPLASH_SLOW_MS = 6000;
+  const SPLASH_TIMEOUT_MS = 18000;
+  const SPLASH_COVER_TIMEOUT_MS = 4500;
+  const SPLASH_MIN_VISIBLE_MS = 320;
+
+  const splash = {
+    el: null,
+    statusEl: null,
+    progressFillEl: null,
+    alertEl: null,
+    alertTitleEl: null,
+    alertTextEl: null,
+    actionsEl: null,
+    retryBtn: null,
+    skipBtn: null,
+    active: true,
+    leaving: false,
+    bootstrapped: false,
+    discoverDone: false,
+    coverCheckId: 0,
+    mode: "loading",
+    statusKey: "splashConnecting",
+    errorText: "",
+    progress: 16,
+    startedAt: Date.now(),
+    slowTimer: null,
+    timeoutTimer: null,
+    coverTimer: null,
+    leaveTimer: null,
+  };
+
+  function clearSplashTimers() {
+    if (splash.slowTimer) { clearTimeout(splash.slowTimer); splash.slowTimer = null; }
+    if (splash.timeoutTimer) { clearTimeout(splash.timeoutTimer); splash.timeoutTimer = null; }
+    if (splash.coverTimer) { clearTimeout(splash.coverTimer); splash.coverTimer = null; }
+  }
+
+  function setSplashProgress(pct) {
+    const clamped = Math.max(splash.progress, Math.min(100, Math.round(pct)));
+    splash.progress = clamped;
+    if (splash.progressFillEl) {
+      splash.progressFillEl.style.width = `${clamped}%`;
+    }
+  }
+
+  function renderSplashUi() {
+    if (!splash.el || !splash.active) return;
+    splash.el.classList.toggle("is-slow", splash.mode === "slow");
+    splash.el.classList.toggle("is-timeout", splash.mode === "timeout");
+    splash.el.classList.toggle("is-error", splash.mode === "error");
+
+    if (splash.statusEl) {
+      splash.statusEl.textContent = t(splash.statusKey);
+    }
+    if (splash.retryBtn) {
+      splash.retryBtn.textContent = t("retry");
+    }
+    if (splash.skipBtn) {
+      splash.skipBtn.textContent = t("splashSkipBtn");
+    }
+    const minBtn = document.getElementById("btnSplashMin");
+    const maxBtn = document.getElementById("btnSplashMax");
+    const closeBtn = document.getElementById("btnSplashClose");
+    if (minBtn) minBtn.title = t("splashWinMinTitle");
+    if (maxBtn) maxBtn.title = t("splashWinMaxTitle");
+    if (closeBtn) closeBtn.title = t("splashWinCloseTitle");
+
+    const showAlert = splash.mode === "slow" || splash.mode === "timeout" || splash.mode === "error";
+    if (splash.alertEl) splash.alertEl.classList.toggle("hidden", !showAlert);
+    if (splash.actionsEl) splash.actionsEl.classList.toggle("hidden", !showAlert);
+    if (showAlert && splash.alertTitleEl && splash.alertTextEl) {
+      if (splash.mode === "slow") {
+        splash.alertTitleEl.textContent = t("splashSlowTitle");
+        splash.alertTextEl.textContent = t("splashSlowText");
+      } else if (splash.mode === "timeout") {
+        splash.alertTitleEl.textContent = t("splashTimeoutTitle");
+        splash.alertTextEl.textContent = t("splashTimeoutText");
+      } else {
+        splash.alertTitleEl.textContent = t("splashErrorTitle");
+        const detail = String(splash.errorText || "").trim();
+        const fallback = t("splashErrorFallback");
+        splash.alertTextEl.textContent = detail ? `${detail} — ${fallback}` : fallback;
+      }
+    }
+  }
+
+  function startSplashWatchdog() {
+    clearSplashTimers();
+    splash.slowTimer = setTimeout(() => {
+      if (!splash.active || splash.leaving || splash.mode !== "loading") return;
+      splash.mode = "slow";
+      renderSplashUi();
+    }, SPLASH_SLOW_MS);
+
+    splash.timeoutTimer = setTimeout(() => {
+      if (!splash.active || splash.leaving) return;
+      if (splash.mode === "loading" || splash.mode === "slow") {
+        splash.mode = "timeout";
+        renderSplashUi();
+      }
+    }, SPLASH_TIMEOUT_MS);
+  }
+
+  function dismissSplash(immediate = false) {
+    if (!splash.active || splash.leaving) return;
+    splash.leaving = true;
+    splash.coverCheckId += 1;
+    clearSplashTimers();
+    setSplashProgress(100);
+
+    const beginFade = () => {
+      document.body.classList.remove("splash-open");
+      if (!splash.el) {
+        splash.active = false;
+        return;
+      }
+      requestAnimationFrame(() => {
+        if (!splash.el) return;
+        splash.el.classList.add("is-leaving");
+      });
+      if (splash.leaveTimer) clearTimeout(splash.leaveTimer);
+      splash.leaveTimer = setTimeout(() => {
+        splash.active = false;
+        if (splash.el) splash.el.classList.add("hidden");
+      }, 660);
+    };
+
+    if (immediate) {
+      beginFade();
+    } else {
+      const waitMs = Math.max(0, SPLASH_MIN_VISIBLE_MS - (Date.now() - splash.startedAt));
+      setTimeout(beginFade, waitMs);
+    }
+  }
+
+  function waitForSplashCovers() {
+    if (!splash.active || splash.leaving) return;
+    const checkId = ++splash.coverCheckId;
+    splash.statusKey = "splashLoadingCovers";
+    renderSplashUi();
+
+    requestAnimationFrame(() => {
+      if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+      const root = document.getElementById("mainView");
+      const allImgs = root ? Array.from(root.querySelectorAll("img")) : [];
+      const seen = new Set();
+      const pending = [];
+      let total = 0;
+
+      for (const img of allImgs) {
+        const src = (img.getAttribute("src") || "").trim();
+        if (!src || src.startsWith("data:") || seen.has(src)) continue;
+        seen.add(src);
+        total += 1;
+        if (total > 16) break;
+        if (!img.complete) {
+          pending.push(img);
+        }
+      }
+
+      if (pending.length === 0) {
+        dismissSplash(false);
+        return;
+      }
+
+      const trackedTotal = pending.length;
+      let doneCount = 0;
+      const finishOne = () => {
+        if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+        doneCount += 1;
+        setSplashProgress(74 + (doneCount / trackedTotal) * 26);
+        if (doneCount >= trackedTotal) {
+          if (splash.coverTimer) { clearTimeout(splash.coverTimer); splash.coverTimer = null; }
+          dismissSplash(false);
+        }
+      };
+
+      for (const img of pending) {
+        img.addEventListener("load", finishOne, { once: true });
+        img.addEventListener("error", finishOne, { once: true });
+      }
+
+      if (splash.coverTimer) clearTimeout(splash.coverTimer);
+      splash.coverTimer = setTimeout(() => {
+        if (!splash.active || splash.leaving || checkId !== splash.coverCheckId) return;
+        dismissSplash(false);
+      }, SPLASH_COVER_TIMEOUT_MS);
+    });
+  }
+
+  function handleSplashRetry() {
+    if (!splash.active || splash.leaving) return;
+    splash.mode = "loading";
+    splash.errorText = "";
+    splash.statusKey = "splashRetrying";
+    splash.progress = Math.max(24, Math.min(splash.progress, 44));
+    if (splash.progressFillEl) splash.progressFillEl.style.width = `${splash.progress}%`;
+    renderSplashUi();
+    startSplashWatchdog();
+    if (!splash.bootstrapped) {
+      send("init");
+    } else {
+      state.discover.loading = true;
+      state.discover.error = "";
+      send("checkNetwork");
+      send("loadDiscover", { force: true });
+    }
+  }
+
+  function initSplashScreen() {
+    splash.el = document.getElementById("splashScreen");
+    if (!splash.el) {
+      splash.active = false;
+      return;
+    }
+    splash.statusEl = document.getElementById("splashStatus");
+    splash.progressFillEl = document.getElementById("splashProgressFill");
+    splash.alertEl = document.getElementById("splashAlert");
+    splash.alertTitleEl = document.getElementById("splashAlertTitle");
+    splash.alertTextEl = document.getElementById("splashAlertText");
+    splash.actionsEl = document.getElementById("splashActions");
+    splash.retryBtn = document.getElementById("btnSplashRetry");
+    splash.skipBtn = document.getElementById("btnSplashSkip");
+
+    const minBtn = document.getElementById("btnSplashMin");
+    const maxBtn = document.getElementById("btnSplashMax");
+    const closeBtn = document.getElementById("btnSplashClose");
+    if (minBtn) minBtn.addEventListener("click", () => send("winMinimize"));
+    if (maxBtn) maxBtn.addEventListener("click", () => send("winToggleMaximize"));
+    if (closeBtn) closeBtn.addEventListener("click", () => send("winClose"));
+    if (splash.retryBtn) splash.retryBtn.addEventListener("click", handleSplashRetry);
+    if (splash.skipBtn) splash.skipBtn.addEventListener("click", () => dismissSplash(true));
+
+    splash.startedAt = Date.now();
+    document.body.classList.add("splash-open");
+    setSplashProgress(18);
+    renderSplashUi();
+    startSplashWatchdog();
+  }
+
   if (window.chrome && window.chrome.webview) {
     window.chrome.webview.addEventListener("message", (ev) => {
       const msg = ev.data;
@@ -7087,6 +8137,8 @@
           state.audioDevices = p.audioDevices || [];
           state.pinnedPlaylists = p.pinnedPlaylists || [];
           state.cacheBytes = p.cacheBytes || 0;
+          if (p.appVersion) state.appVersion = p.appVersion;
+          if (p.appCommit) state.appCommit = p.appCommit;
           state.dislikedTracks = new Set(p.dislikedIds || []);
           state.dislikedCount = Number(p.dislikedCount ?? state.dislikedTracks.size);
           applyAppearance();
@@ -7100,6 +8152,14 @@
           updateWindowControlsUi();
           renderPlayerBar();
           renderMain();
+          if (splash.active) {
+            splash.bootstrapped = true;
+            if (splash.mode === "loading" || splash.mode === "slow") {
+              splash.statusKey = "splashLoadingHome";
+            }
+            setSplashProgress(44);
+            renderSplashUi();
+          }
           break;
 
         case "windowState":
@@ -7107,8 +8167,14 @@
           updateWindowControlsUi();
           break;
 
+        case "windowVisibility":
+          state.windowHidden = !p.visible;
+          syncWindowHiddenState();
+          break;
+
         case "miniModeUpdated":
           state.miniMode = Boolean(p.miniMode);
+          if (state.miniMode && splash.active) dismissSplash(true);
           document.body.classList.toggle("mini-mode", state.miniMode);
           const miniDeckEl = document.getElementById("miniDeck");
           if (miniDeckEl) miniDeckEl.classList.toggle("hidden", !state.miniMode);
@@ -7345,6 +8411,22 @@
             error: p.error || "",
           };
           if (state.view === "discover" || state.view === "mixes") renderMain();
+          if (splash.active && !splash.leaving) {
+            splash.discoverDone = true;
+            const hasContent = state.discover.sections.length > 0 || state.discover.charts.length > 0;
+            if (state.discover.error && !hasContent) {
+              clearSplashTimers();
+              splash.mode = "error";
+              splash.errorText = state.discover.error;
+              renderSplashUi();
+            } else {
+              splash.mode = "loading";
+              splash.errorText = "";
+              clearSplashTimers();
+              setSplashProgress(74);
+              waitForSplashCovers();
+            }
+          }
           break;
 
         case "recentMixesLoaded":
@@ -7367,9 +8449,11 @@
             artists: Array.isArray(p.artists) ? p.artists : [],
             genres: Array.isArray(p.genres) ? p.genres : [],
           };
-          if (!state.wave.loading) {
-            state.wave.tasteArtists = [];
-            state.wave.tasteGenres = [];
+          state.wave.tasteArtists = [];
+          state.wave.tasteGenres = [];
+          if (state.tasteSyncPending) {
+            state.tasteSyncPending = false;
+            showToast("info", t("tasteSyncDoneToast"));
           }
           if (state.view === "stream" && state.streamTab === "wave") renderMain();
           break;
@@ -7756,9 +8840,7 @@
           const wasActive = prevSt === "playing" || prevSt === "buffering";
           const nowActive = p.state === "playing" || p.state === "buffering";
           state.progress = p;
-          renderPlayerBar();
-          const ctl = document.getElementById("commentTimeLabel") || document.getElementById("commentLiveTimecode");
-          if (ctl) ctl.textContent = formatTime(p.positionSec || 0);
+          renderPlayerBarProgress();
           if (wasActive !== nowActive) {
             syncPlayingStateInDom();
           }
@@ -7845,6 +8927,47 @@
 
         case "cacheStats":
           state.cacheBytes = p.bytes || 0;
+          if (state.view === "settings") renderMain();
+          break;
+
+        case "updateState": {
+          const prevKey = state.update.available ? `${state.update.version}:${state.update.commit}` : "";
+          const nextKey = p.available ? `${p.version || ""}:${p.commit || ""}` : "";
+          state.update = {
+            ...state.update,
+            checking: Boolean(p.checking),
+            available: Boolean(p.available),
+            installing: Boolean(p.installing),
+            progress: Number(p.progress || 0),
+            error: p.error || "",
+            version: p.version || "",
+            commit: p.commit || "",
+            notes: p.notes || "",
+            url: p.url || "",
+            sizeBytes: Number(p.sizeBytes || 0),
+          };
+          if (p.currentVersion) state.appVersion = p.currentVersion;
+          if (p.currentCommit) state.appCommit = p.currentCommit;
+          if (state.view === "settings") renderMain();
+          if (nextKey && nextKey !== prevKey && !state.update.installing) {
+            const tag = p.commit ? `${p.version || ""} · ${String(p.commit).slice(0, 7)}` : (p.version || "");
+            showToast("info", `${t("updateAvailableTitle")}: ${tag}`, "", t("installUpdateBtn"), () => send("installUpdate"));
+          }
+          break;
+        }
+
+        case "pulseStats":
+          state.pulse.refreshing = false;
+          if (p.ok !== false && typeof p.online === "number") {
+            state.pulse = {
+              loaded: true,
+              refreshing: false,
+              online: Number(p.online || 0),
+              listening: Number(p.listening || 0),
+              win: Number(p.win || 0),
+              android: Number(p.android || 0),
+            };
+          }
           if (state.view === "settings") renderMain();
           break;
 
@@ -8556,6 +9679,7 @@
 
   applyAppearance();
   applyStaticI18n();
+  initSplashScreen();
   updateHistoryNavButtons();
   updateDspUi();
   window.addEventListener("resize", () => {

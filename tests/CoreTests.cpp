@@ -1220,6 +1220,15 @@ void testUpdateInfoAndPulse() {
     CHECK(core::isUpdateAvailable(*parsed, "0.0.9", "dev"));
     CHECK(!core::isUpdateAvailable(*parsed, "0.2.0", "1234567"));
 
+    // ISO-8601 UTC epoch & anti-downgrade check for newer local builds
+    const int64_t epoch2026 = core::parseIso8601UtcEpoch("2026-12-21T12:00:00Z");
+    CHECK(epoch2026 == 1797854400LL);
+    CHECK(core::parseIso8601UtcEpoch("invalid") == 0);
+    CHECK(!core::isUpdateAvailable(*parsed, "0.1.0", "1234567", epoch2026));
+    CHECK(!core::isUpdateAvailable(*parsed, "0.1.0", "1234567", epoch2026 + 3600));
+    CHECK(core::isUpdateAvailable(*parsed, "0.1.0", "1234567", epoch2026 - 3600));
+    CHECK(core::isUpdateAvailable(*parsed, "0.0.9", "1234567", epoch2026 + 3600));
+
     const char abc[] = "abc";
     CHECK(core::sha256Hex(reinterpret_cast<const uint8_t*>(abc), 3) ==
           "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");

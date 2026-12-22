@@ -6,6 +6,7 @@
 #include <array>
 #include <cctype>
 #include <cstdio>
+#include <ctime>
 #include <fstream>
 #include <random>
 #include <vector>
@@ -226,10 +227,36 @@ int compareSemver(std::string_view a, std::string_view b) {
     return 0;
 }
 
+int64_t parseIso8601UtcEpoch(std::string_view iso) {
+    int year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0;
+    if (iso.size() < 19) {
+        return 0;
+    }
+    const std::string buf(iso.substr(0, 19));
+    if (std::sscanf(buf.c_str(), "%4d-%2d-%2dT%2d:%2d:%2d", &year, &month, &day, &hour, &minute, &second) != 6) {
+        return 0;
+    }
+    if (year < 2000 || month < 1 || month > 12 || day < 1 || day > 31 ||
+        hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60) {
+        return 0;
+    }
+    // Howard Hinnant's civil-to-days algorithm (UTC, timezone-independent).
+    const int y = year - (month <= 2 ? 1 : 0);
+    const int era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = static_cast<unsigned>(y - era * 400);
+    const unsigned m = static_cast<unsigned>(month);
+    const unsigned d = static_cast<unsigned>(day);
+    const unsigned doy = (153u * (m + (m > 2 ? -3 : 9)) + 2u) / 5u + d - 1u;
+    const unsigned doe = yoe * 365u + yoe / 4u - yoe / 100u + doy;
+    const int64_t days = static_cast<int64_t>(era) * 146097LL + static_cast<int64_t>(doe) - 719468LL;
+    return days * 86400LL + hour * 3600LL + minute * 60LL + second;
+}
+
 bool isUpdateAvailable(
     const UpdateManifest& remote,
     std::string_view localVersion,
-    std::string_view localCommit) {
+    std::string_view localCommit,
+    int64_t localBuildEpoch) {
     if (remote.url.empty()) {
         return false;
     }
@@ -247,6 +274,11 @@ bool isUpdateAvailable(
     if (!rc.empty() && !lc.empty() && lc != "dev") {
         const size_t n = std::min({rc.size(), lc.size(), static_cast<size_t>(7)});
         if (n >= 4 && rc.substr(0, n) != lc.substr(0, n)) {
+            const int64_t remoteEpoch = parseIso8601UtcEpoch(remote.builtAt);
+            // Never downgrade a newer local/dev build when semver matches.
+            if (localBuildEpoch > 0 && remoteEpoch > 0 && remoteEpoch <= localBuildEpoch) {
+                return false;
+            }
             return true;
         }
     }
