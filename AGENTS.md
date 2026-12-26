@@ -22,7 +22,7 @@
 ## Архитектурные правила
 - **Разделение слоёв**: держать логику отдельно от интерфейса. Структура в `src/`:
   - `core/` — модели данных (`Track`, `Playlist`, `MixSection`, `User`), парсер `JsonModels`, очередь воспроизведения (`PlaybackQueue`), настройки (`Settings`), дисковый LRU-кэш (`DiskCache`), манифест обновлений/SHA-256/онлайн (`UpdateInfo`);
-  - `platform/` — изолированные OS-зависимости (`PlatformPaths`, `Hotkeys` для глобальных медиаклавиш и DWM-заголовка, `DiscordRpc`, `SmtcController`, `UpdateInstaller` для самообновления portable `.exe`);
+  - `platform/` — изолированные OS-зависимости (`PlatformPaths`, `Hotkeys` для глобальных медиаклавиш и DWM-заголовка, `DiscordRpc`, `SmtcController`, `StreamOverlayServer` для OBS-виджета на `127.0.0.1`, `UpdateInstaller` для самообновления portable `.exe`);
   - `soundcloud/` — WinHTTP-клиент (`HttpClient`), локальный Anti-DPI/DoH прокси (`RuBypassProxy` с фрагментацией TLS ClientHello SNI), парсер HLS `.m3u8` (`HlsParser`), локальное хранилище сессии (`SessionStore`), асинхронный клиент `api-v2` (`SoundCloudClient`), клиент телеметрии/онлайна и обновлений с GitHub (`PulseClient`);
   - `audio/` — потоковый загрузчик/декодер прогрессивного MP3, HLS (`MP3` + `fMP4 AAC`) и локальных аудиофайлов через `miniaudio` и `IMFSourceReader` (`StreamDecoder`), DSP-усиление 0–600%, 10-полосный биквадратный эквалайзер, реверберация и нормализация (`AudioDsp`), изменение скорости с сохранением тона WSOLA / вариспид (`TempoStretcher`) и WASAPI-движок (`AudioEngine`) с кроссфейдом и сменой аудиоустройства;
   - `ui/` — контроллер приложения (`AppController`) и WebView2-хост (`WebViewHost`) со встроенными HTML/CSS/JS-ресурсами из `resources/ui/`.

@@ -46,6 +46,8 @@ struct AppSettings {
     bool autoCheckUpdates = true;
     bool autoInstallUpdates = true;
     bool shareOnlinePresence = true;
+    bool streamOverlayEnabled = false;
+    int streamOverlayPort = 47890;
     std::string networkMode = "auto";  // "auto", "bypass", "direct", "custom"
     std::string customProxy;
     bool tasteUseLikes = true;

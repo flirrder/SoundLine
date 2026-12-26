@@ -7,6 +7,7 @@
 #include "platform/DiscordRpc.hpp"
 #include "platform/Hotkeys.hpp"
 #include "platform/PlatformPaths.hpp"
+#include "platform/StreamOverlayServer.hpp"
 #include "soundcloud/PulseClient.hpp"
 #include "soundcloud/RuBypassProxy.hpp"
 #include "soundcloud/SessionStore.hpp"
@@ -208,6 +209,8 @@ private:
     void handleInstallUpdate();
     void emitUpdateState(bool checking, bool installing, int progressPct, const std::string& error);
     void handlePulsePing(bool force, bool notifyOnDone = false);
+    void handleLoadChangelog(bool forceRefresh = false);
+    void pushStreamOverlayState(const audio::PlaybackProgress& p);
     void handleSetAudioDsp(const nlohmann::json& payload);
     void handleReportUiContext(const nlohmann::json& payload);
     void handleLoadImagePalette(const std::string& url);
@@ -246,6 +249,7 @@ private:
     core::PlaybackQueue queue_;
     audio::AudioEngine audio_;
     platform::DiscordRpc discord_;
+    platform::StreamOverlayServer overlayServer_;
 
     mutable std::mutex settingsMutex_;
     core::AppSettings settings_;
@@ -296,6 +300,8 @@ private:
     mutable std::mutex updateMutex_;
     std::optional<core::UpdateManifest> availableUpdate_;
     core::PulseStats lastPulseStats_;
+    std::vector<soundcloud::ChangelogEntry> changelogCache_;
+    int64_t changelogFetchedSec_ = 0;
     std::mutex playbackTransitionMutex_;
 
     mutable std::mutex waveMutex_;

@@ -44,7 +44,7 @@
     andLead: "A separate native app on Kotlin, Jetpack Compose and Media3 ExoPlayer. The same sound toolkit and the same block bypass.",
     andBtn: "Download Soundline.apk", andFine: "Android 8.0 and newer, 2.7 MB. Beta: some devices may have rough edges.",
     a1: "10-band equalizer, gain up to 600%, reverb, a 24-band spectrum", a2: "Speed with pitch preservation and a varispeed mode", a3: "DNS-over-HTTPS and SNI splitting built into the network layer", a4: "My Wave, Mix Lab, offline cache, local files, notification controls", a5: "All 7 themes",
-    dlTitle: "Download Soundline", dlLead: "One file, no installer. Version 1.0.0.",
+    dlTitle: "Download Soundline", dlLead: "One file, no installer. Version 1.1.0.",
     dlWin: "Windows", dlWinMeta: "Soundline.exe, 2.8 MB, x64",
     dlReq1: "Windows 10 or 11", dlReq2: "Microsoft Edge WebView2 Runtime. Modern Windows already has it.", dlReq3: "The token, history and cache live in %APPDATA%\\Soundline", dlReq4: "Startup auto-update with SHA-256 verification (can be disabled in Settings)",
     dlWinBtn: "Download Soundline.exe", dlReleasesBtn: "Releases", dlAndMeta: "Soundline.apk, 2.7 MB, beta", dlAndReq1: "Android 8.0 and newer", dlAndReq2: "Allow installs from unknown sources for your browser or file manager", dlAndBtn: "Download Soundline.apk",

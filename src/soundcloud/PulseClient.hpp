@@ -9,8 +9,16 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace our::soundcloud {
+
+struct ChangelogEntry {
+    std::string sha;
+    std::string message;
+    std::string date;
+    std::string url;
+};
 
 struct UpdateCheckResult {
     bool ok = false;
@@ -24,8 +32,12 @@ public:
     static constexpr std::string_view kPulseBaseUrl = "https://soundline-pulse.flirrder.workers.dev";
     static constexpr std::string_view kPagesManifestUrl = "https://flirrder.github.io/SoundLine/version.json";
     static constexpr std::string_view kRawManifestUrl = "https://raw.githubusercontent.com/flirrder/SoundLine/main/docs/version.json";
+    static constexpr std::string_view kCommitsApiUrl = "https://api.github.com/repos/flirrder/SoundLine/commits?per_page=25";
+    static constexpr std::string_view kCommitsAtomUrl = "https://github.com/flirrder/SoundLine/commits/main.atom";
 
     PulseClient();
+
+    void attachBypassProxy(RuBypassProxy* proxy) { http_.attachBypassProxy(proxy); }
 
     [[nodiscard]] const std::string& sessionId() const noexcept { return sessionId_; }
 
@@ -53,6 +65,10 @@ public:
         const std::function<void(int percent)>& onProgress,
         const std::atomic<bool>* cancelFlag,
         std::string* outError) const;
+
+    [[nodiscard]] std::vector<ChangelogEntry> fetchChangelog(
+        const std::atomic<bool>* cancelFlag = nullptr,
+        std::string* outError = nullptr) const;
 
 private:
     HttpClient http_;  // Direct WinHTTP session (independent of SoundCloud bypass proxy)

@@ -179,6 +179,12 @@ AppSettings SettingsStore::load() const {
         if (j.contains("shareOnlinePresence") && j["shareOnlinePresence"].is_boolean()) {
             s.shareOnlinePresence = j["shareOnlinePresence"].get<bool>();
         }
+        if (j.contains("streamOverlayEnabled") && j["streamOverlayEnabled"].is_boolean()) {
+            s.streamOverlayEnabled = j["streamOverlayEnabled"].get<bool>();
+        }
+        if (j.contains("streamOverlayPort") && j["streamOverlayPort"].is_number_integer()) {
+            s.streamOverlayPort = std::clamp(j["streamOverlayPort"].get<int>(), 1024, 65535);
+        }
         if (j.contains("networkMode") && j["networkMode"].is_string()) {
             const auto nm = j["networkMode"].get<std::string>();
             if (nm == "auto" || nm == "bypass" || nm == "direct" || nm == "custom") {
@@ -268,6 +274,8 @@ bool SettingsStore::save(const AppSettings& settings) const {
         {"autoCheckUpdates", settings.autoCheckUpdates},
         {"autoInstallUpdates", settings.autoInstallUpdates},
         {"shareOnlinePresence", settings.shareOnlinePresence},
+        {"streamOverlayEnabled", settings.streamOverlayEnabled},
+        {"streamOverlayPort", settings.streamOverlayPort},
         {"networkMode", settings.networkMode},
         {"customProxy", settings.customProxy},
         {"tasteUseLikes", settings.tasteUseLikes},

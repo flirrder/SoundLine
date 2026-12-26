@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="ru" data-theme="studio-warm" data-mode="normal" data-bg="glass" data-align="left">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soundline — Stream Overlay</title>
+  <style>
+    /* All 7 Soundline theme palettes (pixel-accurate sync with app styles.css) */
+    :root,
+    :root[data-theme="studio-warm"] {
+      color-scheme: dark;
+      --bg-surface: #1c1a17;
+      --bg-glass: rgba(24, 22, 19, 0.84);
+      --bg-solid: #161412;
+      --hairline: rgba(242, 236, 226, 0.12);
+      --hairline-strong: rgba(242, 236, 226, 0.22);
+      --rail: rgba(242, 236, 226, 0.15);
+      --text-primary: #f2ece2;
+      --text-secondary: #b7aca0;
+      --text-muted: #847b70;
+      --accent: #ff5500;
+      --accent-soft: rgba(255, 85, 0, 0.20);
+      --accent-glow: rgba(255, 85, 0, 0.42);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.26);
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-theme="obsidian"] {
+      color-scheme: dark;
+      --bg-surface: #1a1a1e;
+      --bg-glass: rgba(22, 22, 26, 0.84);
+      --bg-solid: #151518;
+      --hairline: rgba(237, 237, 239, 0.12);
+      --hairline-strong: rgba(237, 237, 239, 0.22);
+      --rail: rgba(237, 237, 239, 0.15);
+      --text-primary: #ededef;
+      --text-secondary: #a7a7b0;
+      --text-muted: #76767e;
+      --accent: #ff6b35;
+      --accent-soft: rgba(255, 107, 53, 0.20);
+      --accent-glow: rgba(255, 107, 53, 0.42);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    :root[data-theme="midnight-ink"] {
+      color-scheme: dark;
+      --bg-surface: #121723;
+      --bg-glass: rgba(14, 19, 30, 0.84);
+      --bg-solid: #0f1420;
+      --hairline: rgba(232, 237, 245, 0.12);
+      --hairline-strong: rgba(232, 237, 245, 0.22);
+      --rail: rgba(232, 237, 245, 0.15);
+      --text-primary: #e8edf5;
+      --text-secondary: #a1abc0;
+      --text-muted: #707b91;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-glow: rgba(56, 189, 248, 0.40);
+      --shadow: 0 18px 46px rgba(2, 5, 12, 0.56), 0 2px 10px rgba(2, 5, 12, 0.30);
+    }
+
+    :root[data-theme="forest-tape"] {
+      color-scheme: dark;
+      --bg-surface: #161e1a;
+      --bg-glass: rgba(18, 25, 21, 0.84);
+      --bg-solid: #131a16;
+      --hairline: rgba(232, 239, 233, 0.12);
+      --hairline-strong: rgba(232, 239, 233, 0.22);
+      --rail: rgba(232, 239, 233, 0.15);
+      --text-primary: #e8efe9;
+      --text-secondary: #a2b1a6;
+      --text-muted: #728277;
+      --accent: #4ade80;
+      --accent-soft: rgba(74, 222, 128, 0.18);
+      --accent-glow: rgba(74, 222, 128, 0.38);
+      --shadow: 0 18px 46px rgba(2, 6, 4, 0.52), 0 2px 10px rgba(2, 6, 4, 0.28);
+    }
+
+    :root[data-theme="daylight"] {
+      color-scheme: light;
+      --bg-surface: #ffffff;
+      --bg-glass: rgba(250, 248, 244, 0.88);
+      --bg-solid: #faf8f4;
+      --hairline: rgba(26, 24, 21, 0.11);
+      --hairline-strong: rgba(26, 24, 21, 0.20);
+      --rail: rgba(26, 24, 21, 0.15);
+      --text-primary: #1a1815;
+      --text-secondary: #585249;
+      --text-muted: #7b7368;
+      --accent: #d9480f;
+      --accent-soft: rgba(217, 72, 15, 0.14);
+      --accent-glow: rgba(217, 72, 15, 0.30);
+      --shadow: 0 14px 36px rgba(26, 24, 21, 0.16), 0 2px 8px rgba(26, 24, 21, 0.08);
+    }
+
+    :root[data-theme="rose-pink"] {
+      color-scheme: dark;
+      --bg-surface: #22151c;
+      --bg-glass: rgba(28, 17, 23, 0.84);
+      --bg-solid: #1e1218;
+      --hairline: rgba(250, 237, 243, 0.13);
+      --hairline-strong: rgba(250, 237, 243, 0.24);
+      --rail: rgba(250, 237, 243, 0.16);
+      --text-primary: #faedf3;
+      --text-secondary: #cca9ba;
+      --text-muted: #987486;
+      --accent: #f472b6;
+      --accent-soft: rgba(244, 114, 182, 0.20);
+      --accent-glow: rgba(244, 114, 182, 0.42);
+      --shadow: 0 18px 46px rgba(8, 2, 6, 0.54), 0 2px 10px rgba(8, 2, 6, 0.30);
+    }
+
+    :root[data-theme="monochrome"] {
+      color-scheme: dark;
+      --bg-surface: #171717;
+      --bg-glass: rgba(18, 18, 18, 0.86);
+      --bg-solid: #121212;
+      --hairline: rgba(255, 255, 255, 0.14);
+      --hairline-strong: rgba(255, 255, 255, 0.26);
+      --rail: rgba(255, 255, 255, 0.18);
+      --text-primary: #ffffff;
+      --text-secondary: #b0b0b0;
+      --text-muted: #7d7d7d;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.16);
+      --accent-glow: rgba(255, 255, 255, 0.34);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 2px 10px rgba(0, 0, 0, 0.32);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    html[data-align="right"] .stage {
+      justify-content: flex-end;
+    }
+
+    html[data-align="center"] .stage {
+      justify-content: center;
+    }
+
+    /* Card shell */
+    .player {
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bg-glass);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 480ms var(--ease),
+        transform 480ms var(--ease),
+        filter 480ms var(--ease),
+        background-color 280ms var(--ease),
+        border-color 280ms var(--ease),
+        box-shadow 280ms var(--ease);
+    }
+
+    .player.is-hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.965);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    html[data-bg="solid"] .player {
+      background: var(--bg-solid);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    html[data-bg="transparent"] .player {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72), 0 0 2px rgba(0, 0, 0, 0.85);
+    }
+
+    html[data-align="right"] .player {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    /* Subtle ambient artwork tint inside card */
+    .ambient {
+      position: absolute;
+      inset: -28%;
+      z-index: -1;
+      pointer-events: none;
+      background-position: center;
+      background-size: cover;
+      filter: blur(42px) saturate(1.45);
+      opacity: 0.24;
+      transform: scale(1.1);
+      transition: background-image 600ms var(--ease), opacity 320ms var(--ease);
+    }
+
+    html[data-theme="daylight"] .ambient {
+      opacity: 0.14;
+    }
+
+    html[data-bg="transparent"] .ambient,
+    html[data-bg="solid"] .ambient {
+      opacity: 0;
+    }
+
+    /* Background full-card audio spectrum canvas */
+    .bg-spectrum {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.92;
+      transition: opacity 280ms var(--ease);
+    }
+
+    html[data-viz="0"] .bg-spectrum {
+      display: none;
+    }
+
+    .player.is-idle .bg-spectrum {
+      opacity: 0.15;
+    }
+
+    .player.is-paused .bg-spectrum {
+      opacity: 0.28;
+    }
+
+    /* Cover artwork */
+    .cover-wrap {
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 380ms var(--ease), transform 460ms var(--ease);
+    }
+
+    .cover-img.loaded {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cover-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+    }
+
+    .brand-bar-accent {
+      fill: var(--accent);
+    }
+
+    .brand-bar-ink {
+      fill: var(--text-primary);
+    }
+
+    /* Pause indicator dim overlay on cover */
+    .cover-pause {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.44);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 220ms var(--ease);
+      pointer-events: none;
+    }
+
+    .player.is-paused .cover-pause {
+      opacity: 1;
+    }
+
+    /* Body & Meta */
+    .body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    html[data-align="right"] .top-row {
+      flex-direction: row-reverse;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+
+    .player.is-playing .badge-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* Mini live spectrum equalizer */
+    .viz {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .viz i {
+      display: block;
+      width: 2.5px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--accent);
+      opacity: 0.88;
+      transform-origin: bottom;
+      transition: height 90ms linear, opacity 240ms var(--ease);
+    }
+
+    .player.is-paused .viz i,
+    .player.is-idle .viz i {
+      opacity: 0.32;
+      height: 3px !important;
+    }
+
+    /* Text + seamless marquee */
+    .meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .marquee-box {
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .marquee-box.is-scrolling {
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), transparent 100%);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-box.is-scrolling .marquee-track {
+      animation: sl-marquee var(--marquee-dur, 14s) linear infinite;
+    }
+
+    .marquee-gap {
+      display: inline-block;
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    @keyframes sl-marquee {
+      0%, 16% { transform: translateX(0); }
+      84%, 100% { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); }
+    }
+
+    .title {
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .artist-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    html[data-align="right"] .artist-row {
+      justify-content: flex-end;
+    }
+
+    .artist {
+      color: var(--text-secondary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .heart {
+      display: none;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
+    .player.is-liked .heart {
+      display: inline-flex;
+    }
+
+    /* Progress & timestamps */
+    .progress-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      line-height: 1;
+      flex-shrink: 0;
+      min-width: 32px;
+    }
+
+    .time-end {
+      text-align: right;
+    }
+
+    .rail {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--rail);
+      overflow: visible;
+    }
+
+    .fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 120ms linear;
+    }
+
+    .player.is-playing .fill::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translateY(-50%);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* =====================================================================
+       NORMAL VARIANT (default, ~460 x 120 px)
+       ===================================================================== */
+    html[data-mode="normal"] .player {
+      width: min(460px, calc(100vw - 32px));
+      padding: 14px;
+      gap: 15px;
+      border-radius: 18px;
+    }
+
+    html[data-mode="normal"] .cover-wrap {
+      width: 90px;
+      height: 90px;
+      border-radius: 12px;
+    }
+
+    html[data-mode="normal"] .body {
+      gap: 7px;
+      padding: 1px 2px 1px 0;
+    }
+
+    html[data-align="right"][data-mode="normal"] .body {
+      padding: 1px 0 1px 2px;
+    }
+
+    html[data-mode="normal"] .title {
+      font-size: 16.5px;
+      line-height: 1.24;
+    }
+
+    html[data-mode="normal"] .artist {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    html[data-mode="normal"] .progress-area {
+      margin-top: 3px;
+    }
+
+    html[data-mode="normal"] .compact-edge-progress,
+    html[data-mode="normal"] .compact-time {
+      display: none;
+    }
+
+    /* =====================================================================
+       COMPACT VARIANT (/compact or ?mode=compact, ~340 x 60 px)
+       ===================================================================== */
+    html[data-mode="compact"] .player {
+      width: min(350px, calc(100vw - 32px));
+      padding: 8px 14px 10px 8px;
+      gap: 10px;
+      border-radius: 13px;
+    }
+
+    html[data-align="right"][data-mode="compact"] .player {
+      padding: 8px 8px 10px 14px;
+    }
+
+    html[data-mode="compact"] .cover-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+    }
+
+    html[data-mode="compact"] .body {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+
+    html[data-align="right"][data-mode="compact"] .body {
+      flex-direction: row-reverse;
+    }
+
+    html[data-mode="compact"] .meta {
+      flex: 1;
+      gap: 2px;
+    }
+
+    html[data-mode="compact"] .title {
+      font-size: 13.5px;
+      line-height: 1.22;
+    }
+
+    html[data-mode="compact"] .artist {
+      font-size: 11.5px;
+      line-height: 1.2;
+    }
+
+    html[data-mode="compact"] .top-row,
+    html[data-mode="compact"] .progress-area {
+      display: none;
+    }
+
+    .compact-side {
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    html[data-mode="compact"] .compact-side {
+      display: flex;
+    }
+
+    html[data-align="right"][data-mode="compact"] .compact-side {
+      align-items: flex-start;
+    }
+
+    html[data-mode="normal"] .viz,
+    html[data-mode="compact"] .viz {
+      display: none;
+    }
+
+    html[data-mode="compact"] .viz i {
+      width: 2px;
+    }
+
+    .compact-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .compact-edge-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--rail);
+    }
+
+    .compact-edge-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      transition: width 120ms linear;
+    }
+
+    html[data-bg="transparent"][data-mode="compact"] .compact-edge-progress {
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-box.is-scrolling .marquee-track {
+        animation: none !important;
+      }
+      .player, .cover-img, .ambient, .fill, .compact-edge-fill, .viz i {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="player is-idle" id="player">
+      <div class="ambient" id="ambient"></div>
+      <canvas class="bg-spectrum" id="bgSpectrum" aria-hidden="true"></canvas>
+
+      <div class="cover-wrap">
+        <div class="cover-placeholder" aria-hidden="true">
+          <svg width="28" height="28" viewBox="30 34 198 188" fill="none">
+            <rect class="brand-bar-accent" x="35" y="93" width="24" height="71" />
+            <rect class="brand-bar-accent" x="76" y="65" width="24" height="127" />
+            <rect class="brand-bar-accent" x="116" y="42" width="25" height="173" />
+            <rect class="brand-bar-ink" x="157" y="75" width="25" height="107" />
+            <rect class="brand-bar-ink" x="198" y="57" width="25" height="143" />
+          </svg>
+        </div>
+        <img class="cover-img" id="coverImg" alt="" decoding="async" />
+        <div class="cover-pause" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4.5" height="14" rx="1.2"/>
+            <rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="top-row">
+          <span class="badge">
+            <span class="badge-dot"></span>
+            <span id="statusLabel">Soundline</span>
+          </span>
+          <span class="viz" id="vizNormal" aria-hidden="true"></span>
+        </div>
+
+        <div class="meta">
+          <div class="marquee-box" id="titleBox">
+            <span class="marquee-track" id="titleTrack">
+              <span class="title" id="titleText">Soundline</span>
+            </span>
+          </div>
+          <div class="artist-row">
+            <span class="artist" id="artistText">Ожидание трека…</span>
+            <span class="heart" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="progress-area">
+          <span class="time" id="timeElapsed">0:00</span>
+          <div class="rail">
+            <div class="fill" id="progressFill"></div>
+          </div>
+          <span class="time time-end" id="timeTotal">0:00</span>
+        </div>
+
+        <div class="compact-side">
+          <span class="viz" id="vizCompact" aria-hidden="true"></span>
+          <span class="compact-time" id="compactTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="compact-edge-progress" aria-hidden="true">
+        <div class="compact-edge-fill" id="compactFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+      const pathLower = window.location.pathname.toLowerCase();
+      const modeParam = (params.get("mode") || "").toLowerCase();
+      const mode = (modeParam === "compact" || pathLower.endsWith("/compact")) ? "compact" : "normal";
+      const forcedTheme = (params.get("theme") || "").trim();
+      const bgParam = (params.get("bg") || "glass").toLowerCase();
+      const alignParam = (params.get("align") || "left").toLowerCase();
+      const hidePausedParam = params.get("hidePaused");
+      const hidePaused = hidePausedParam !== "0" && hidePausedParam !== "false";
+      const hideDelayMs = 2000;
+      const showViz = params.get("viz") !== "0" && params.get("viz") !== "false";
+
+      const root = document.documentElement;
+      root.dataset.mode = mode;
+      root.dataset.bg = ["solid", "glass", "transparent"].includes(bgParam) ? bgParam : "glass";
+      root.dataset.align = ["left", "right", "center"].includes(alignParam) ? alignParam : "left";
+      root.dataset.viz = showViz ? "1" : "0";
+
+      const VALID_THEMES = new Set([
+        "studio-warm", "obsidian", "midnight-ink", "forest-tape",
+        "daylight", "rose-pink", "monochrome",
+      ]);
+
+      const FONT_MAP = {
+        segoe: '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
+        bahnschrift: '"Bahnschrift", "Segoe UI", system-ui, sans-serif',
+        trebuchet: '"Trebuchet MS", "Segoe UI", sans-serif',
+        candara: '"Candara", "Calibri", "Segoe UI", sans-serif',
+        serif: '"Georgia", "Cambria", serif',
+        mono: '"Cascadia Mono", "Cascadia Code", "Consolas", monospace',
+        tahoma: '"Tahoma", "Verdana", sans-serif',
+      };
+
+      const playerEl = document.getElementById("player");
+      const ambientEl = document.getElementById("ambient");
+      const coverImg = document.getElementById("coverImg");
+      const statusLabel = document.getElementById("statusLabel");
+      const titleBox = document.getElementById("titleBox");
+      const titleTrack = document.getElementById("titleTrack");
+      const titleText = document.getElementById("titleText");
+      const artistText = document.getElementById("artistText");
+      const timeElapsed = document.getElementById("timeElapsed");
+      const timeTotal = document.getElementById("timeTotal");
+      const progressFill = document.getElementById("progressFill");
+      const compactTime = document.getElementById("compactTime");
+      const compactFill = document.getElementById("compactFill");
+      const vizNormal = document.getElementById("vizNormal");
+      const vizCompact = document.getElementById("vizCompact");
+      const bgCanvas = document.getElementById("bgSpectrum");
+      const bgCtx = bgCanvas ? bgCanvas.getContext("2d") : null;
+
+      const BAR_COUNT = mode === "compact" ? 32 : 44;
+      const smoothBars = new Float32Array(BAR_COUNT);
+      const peakBars = new Float32Array(BAR_COUNT);
+      const peakHold = new Float32Array(BAR_COUNT);
+      let canvasW = 0;
+      let canvasH = 0;
+      let cachedAccent = "#ff5500";
+      let cachedAccentRgb = [255, 85, 0];
+
+      function parseCssColor(c) {
+        const s = String(c || "").trim();
+        const hex = s.match(/^#([0-9a-f]{6})$/i);
+        if (hex) {
+          const n = parseInt(hex[1], 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        const rgb = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+        if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        return [255, 85, 0];
+      }
+
+      function refreshAccentColor() {
+        const val = getComputedStyle(root).getPropertyValue("--accent").trim();
+        if (val && val !== cachedAccent) {
+          cachedAccent = val;
+          cachedAccentRgb = parseCssColor(val);
+        }
+      }
+
+      function resizeCanvas() {
+        if (!bgCanvas || !bgCtx) return;
+        const rect = playerEl.getBoundingClientRect();
+        const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        if (w !== canvasW || h !== canvasH) {
+          canvasW = w;
+          canvasH = h;
+          bgCanvas.width = Math.round(w * dpr);
+          bgCanvas.height = Math.round(h * dpr);
+          bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+      refreshAccentColor();
+      resizeCanvas();
+
+      const fmt = (sec) => {
+        const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      };
+
+      let lastTrackKey = "";
+      let lastArtwork = "";
+      let lastTheme = "";
+      let lastFont = "";
+      let lastTitle = "";
+      let lang = "ru";
+      let pauseHideTimer = 0;
+
+      function scheduleVisibility(isPlaying) {
+        if (!hidePaused) {
+          if (pauseHideTimer) {
+            clearTimeout(pauseHideTimer);
+            pauseHideTimer = 0;
+          }
+          playerEl.classList.remove("is-hidden");
+          return;
+        }
+        if (isPlaying) {
+          if (pauseHideTimer) {
+            clearTimeout(pauseHideTimer);
+            pauseHideTimer = 0;
+          }
+          playerEl.classList.remove("is-hidden");
+        } else if (!playerEl.classList.contains("is-hidden") && !pauseHideTimer) {
+          pauseHideTimer = setTimeout(() => {
+            pauseHideTimer = 0;
+            if (liveState.state !== "playing" && liveState.state !== "buffering") {
+              playerEl.classList.add("is-hidden");
+            }
+          }, hideDelayMs);
+        }
+      }
+
+      let liveState = {
+        state: "idle",
+        positionSec: 0,
+        durationSec: 0,
+        playbackSpeed: 1,
+        syncPerfMs: performance.now(),
+        spectrum: [],
+        connected: false,
+      };
+
+      function updateMarquee() {
+        titleTrack.innerHTML = "";
+        const mainSpan = document.createElement("span");
+        mainSpan.className = "title";
+        mainSpan.textContent = lastTitle || "Soundline";
+        titleTrack.appendChild(mainSpan);
+        titleBox.classList.remove("is-scrolling");
+        titleBox.style.removeProperty("--marquee-shift");
+        titleBox.style.removeProperty("--marquee-dur");
+
+        requestAnimationFrame(() => {
+          const boxW = titleBox.clientWidth;
+          const textW = mainSpan.scrollWidth;
+          if (boxW > 20 && textW > boxW + 6) {
+            const gap = document.createElement("span");
+            gap.className = "marquee-gap";
+            const dup = document.createElement("span");
+            dup.className = "title";
+            dup.textContent = lastTitle;
+            titleTrack.appendChild(gap);
+            titleTrack.appendChild(dup);
+            const shift = textW + 36;
+            const durSec = Math.max(10, Math.min(28, shift / 28));
+            titleBox.style.setProperty("--marquee-shift", `${shift}px`);
+            titleBox.style.setProperty("--marquee-dur", `${durSec.toFixed(1)}s`);
+            titleBox.classList.add("is-scrolling");
+          }
+        });
+      }
+
+      function applyTheme(themeId, fontFamily, customFontName) {
+        const target = forcedTheme && VALID_THEMES.has(forcedTheme)
+          ? forcedTheme
+          : (VALID_THEMES.has(themeId) ? themeId : "studio-warm");
+        if (target !== lastTheme) {
+          lastTheme = target;
+          root.dataset.theme = target;
+          refreshAccentColor();
+        }
+        const fontKey = fontFamily || "segoe";
+        const fontSig = fontKey === "custom" ? `custom:${customFontName || ""}` : fontKey;
+        if (fontSig !== lastFont) {
+          lastFont = fontSig;
+          if (fontKey === "custom" && customFontName) {
+            const clean = String(customFontName).replace(/["';{}]/g, "").trim();
+            if (clean) {
+              root.style.setProperty("--font-sans", `"${clean}", "Segoe UI", system-ui, sans-serif`);
+              return;
+            }
+          }
+          root.style.setProperty("--font-sans", FONT_MAP[fontKey] || FONT_MAP.segoe);
+        }
+      }
+
+      function applyArtwork(url) {
+        const clean = typeof url === "string" ? url.trim() : "";
+        if (clean === lastArtwork) return;
+        lastArtwork = clean;
+        if (!clean) {
+          coverImg.classList.remove("loaded");
+          coverImg.removeAttribute("src");
+          ambientEl.style.backgroundImage = "none";
+          return;
+        }
+        coverImg.classList.remove("loaded");
+        const loader = new Image();
+        loader.onload = () => {
+          if (lastArtwork !== clean) return;
+          coverImg.src = clean;
+          coverImg.classList.add("loaded");
+          ambientEl.style.backgroundImage = `url("${clean.replace(/"/g, "%22")}")`;
+        };
+        loader.onerror = () => {
+          if (lastArtwork !== clean) return;
+          coverImg.classList.remove("loaded");
+          ambientEl.style.backgroundImage = "none";
+        };
+        loader.src = clean;
+      }
+
+      function statusTextFor(st) {
+        if (!liveState.connected) return lang === "en" ? "Waiting for Soundline…" : "Ожидание Soundline…";
+        if (st === "playing") return lang === "en" ? "Now playing" : "Сейчас играет";
+        if (st === "buffering") return lang === "en" ? "Buffering…" : "Буферизация…";
+        if (st === "paused") return lang === "en" ? "Paused" : "Пауза";
+        return "Soundline";
+      }
+
+      function applyState(d) {
+        if (!d || typeof d !== "object") return;
+        liveState.connected = true;
+        lang = d.language === "en" ? "en" : "ru";
+        root.lang = lang;
+
+        applyTheme(d.theme, d.fontFamily, d.customFontName);
+
+        const st = typeof d.state === "string" ? d.state : (d.playing ? "playing" : "idle");
+        const isPlaying = st === "playing" || st === "buffering";
+        const isPaused = st === "paused";
+        const tr = d.track && typeof d.track === "object" ? d.track : null;
+
+        liveState.state = st;
+        liveState.positionSec = Number(d.positionSec || 0);
+        liveState.durationSec = Number(d.durationSec || (tr ? tr.durationSec : 0) || 0);
+        liveState.playbackSpeed = Math.max(0.25, Math.min(3, Number(d.playbackSpeed || 1)));
+        liveState.syncPerfMs = performance.now();
+        if (Array.isArray(d.spectrum) && d.spectrum.length > 0 && liveState.spectrum.length === 0) {
+          liveState.spectrum = d.spectrum;
+        }
+
+        playerEl.classList.toggle("is-playing", isPlaying);
+        playerEl.classList.toggle("is-paused", isPaused && Boolean(tr));
+        playerEl.classList.toggle("is-idle", !tr || (!isPlaying && !isPaused));
+        playerEl.classList.toggle("is-liked", Boolean(d.liked));
+        scheduleVisibility(isPlaying);
+
+        statusLabel.textContent = statusTextFor(st);
+
+        if (tr && tr.title) {
+          const tKey = `${tr.id || ""}|${tr.title}|${tr.artist || ""}`;
+          if (tKey !== lastTrackKey) {
+            lastTrackKey = tKey;
+            lastTitle = String(tr.title);
+            artistText.textContent = tr.artist || "SoundCloud";
+            updateMarquee();
+          }
+          applyArtwork(tr.artworkUrl || "");
+        } else {
+          lastTrackKey = "";
+          if (lastTitle !== "Soundline") {
+            lastTitle = "Soundline";
+            updateMarquee();
+          }
+          artistText.textContent = lang === "en" ? "Nothing playing" : "Ничего не играет";
+          applyArtwork("");
+        }
+      }
+
+      // Silky 60/144fps frame loop: interpolated progress + responsive background FFT spectrum
+      let lastFrameMs = performance.now();
+      function tickFrame(nowPerf) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowPerf - lastFrameMs) / 1000));
+        lastFrameMs = nowPerf;
+
+        const isPlaying = liveState.state === "playing";
+        const elapsedDelta = isPlaying ? ((nowPerf - liveState.syncPerfMs) / 1000) * liveState.playbackSpeed : 0;
+        const dur = liveState.durationSec;
+        const pos = Math.max(0, dur > 0 ? Math.min(dur, liveState.positionSec + elapsedDelta) : liveState.positionSec + elapsedDelta);
+        const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+
+        progressFill.style.width = `${pct.toFixed(2)}%`;
+        compactFill.style.width = `${pct.toFixed(2)}%`;
+        timeElapsed.textContent = fmt(pos);
+        timeTotal.textContent = fmt(dur);
+        compactTime.textContent = dur > 0 ? `${fmt(pos)} / ${fmt(dur)}` : fmt(pos);
+
+        if (showViz && bgCtx && bgCanvas) {
+          resizeCanvas();
+          const w = canvasW;
+          const h = canvasH;
+          bgCtx.clearRect(0, 0, w, h);
+
+          const spec = liveState.spectrum;
+          const attackK = 1 - Math.exp(-dt * 26); // Instant punchy rise on kicks/snares
+          const decayK = 1 - Math.exp(-dt * 8.5); // Silky smooth falloff
+          let bassSum = 0;
+          const bassBins = 5;
+
+          for (let i = 0; i < BAR_COUNT; i++) {
+            let target = 0;
+            if (isPlaying && spec.length > 0) {
+              // Slight linear interpolation between adjacent FFT bins for smooth curve
+              const posF = (i / Math.max(1, BAR_COUNT - 1)) * (spec.length - 1);
+              const i0 = Math.floor(posF);
+              const i1 = Math.min(spec.length - 1, i0 + 1);
+              const frac = posF - i0;
+              const raw = Number(spec[i0] || 0) * (1 - frac) + Number(spec[i1] || 0) * frac;
+              target = Math.max(0, Math.min(1, Math.pow(Math.max(0, raw), 0.92)));
+            }
+            const cur = smoothBars[i];
+            const next = target > cur ? cur + (target - cur) * attackK : cur + (target - cur) * decayK;
+            smoothBars[i] = next < 0.002 ? 0 : next;
+            if (i < bassBins) bassSum += smoothBars[i];
+
+            if (smoothBars[i] >= peakBars[i]) {
+              peakBars[i] = smoothBars[i];
+              peakHold[i] = 0.22;
+            } else if (peakHold[i] > 0) {
+              peakHold[i] = Math.max(0, peakHold[i] - dt);
+            } else {
+              peakBars[i] = Math.max(smoothBars[i], peakBars[i] - dt * 0.65);
+            }
+          }
+
+          // Subtle bass-reactive ambient breathing
+          const bass = bassSum / bassBins;
+          const baseAmbient = root.dataset.theme === "daylight" ? 0.12 : 0.20;
+          if (root.dataset.bg === "glass") {
+            ambientEl.style.opacity = (baseAmbient + bass * 0.18).toFixed(3);
+          }
+
+          const [r, g, b] = cachedAccentRgb;
+          const maxBarH = mode === "compact" ? h * 0.80 : h * 0.72;
+          const padX = mode === "compact" ? 6 : 8;
+          const usableW = Math.max(10, w - padX * 2);
+          const slotW = usableW / BAR_COUNT;
+          const gap = mode === "compact" ? 2.5 : 3;
+          const barW = Math.max(2, slotW - gap);
+          const radius = Math.min(barW / 2, 3);
+          const isLight = root.dataset.theme === "daylight";
+          const topAlpha = isLight ? 0.28 : 0.34;
+          const botAlpha = isLight ? 0.04 : 0.06;
+
+          const grad = bgCtx.createLinearGradient(0, h - maxBarH, 0, h);
+          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${topAlpha})`);
+          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${botAlpha})`);
+          bgCtx.fillStyle = grad;
+
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const val = smoothBars[i];
+            if (val <= 0.005) continue;
+            const bh = Math.max(2, val * maxBarH);
+            const x = padX + i * slotW + (slotW - barW) * 0.5;
+            const y = h - bh;
+            bgCtx.beginPath();
+            bgCtx.roundRect(x, y, barW, bh + 2, [radius, radius, 0, 0]);
+            bgCtx.fill();
+          }
+
+          // Subtle glowing peak caps floating above bars
+          bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.42 : 0.56})`;
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const pv = peakBars[i];
+            if (pv <= 0.03) continue;
+            const x = padX + i * slotW + (slotW - barW) * 0.5;
+            const py = h - pv * maxBarH - 3;
+            bgCtx.beginPath();
+            bgCtx.roundRect(x, Math.max(2, py), barW, 2, 1);
+            bgCtx.fill();
+          }
+        }
+
+        requestAnimationFrame(tickFrame);
+      }
+
+      async function pollSpectrum() {
+        if (showViz && liveState.connected && liveState.state === "playing") {
+          try {
+            const r = await fetch("/api/spectrum", { cache: "no-store" });
+            if (r.ok) {
+              const arr = await r.json();
+              if (Array.isArray(arr)) liveState.spectrum = arr;
+            }
+          } catch {}
+          setTimeout(pollSpectrum, 24); // ~40 Hz live FFT feed
+        } else {
+          setTimeout(pollSpectrum, 180);
+        }
+      }
+
+      async function pollState() {
+        try {
+          const r = await fetch("/api/state", { cache: "no-store" });
+          if (!r.ok) throw new Error("http");
+          const data = await r.json();
+          applyState(data);
+        } catch {
+          liveState.connected = false;
+          liveState.state = "idle";
+          liveState.spectrum = [];
+          playerEl.classList.remove("is-playing", "is-paused");
+          playerEl.classList.add("is-idle");
+          statusLabel.textContent = statusTextFor("idle");
+          scheduleVisibility(false);
+        }
+        const delay = liveState.connected ? (liveState.state === "playing" ? 260 : 450) : 1200;
+        setTimeout(pollState, delay);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (lastTitle) updateMarquee();
+      });
+
+      if (forcedTheme && VALID_THEMES.has(forcedTheme)) {
+        applyTheme(forcedTheme, "segoe", "");
+      }
+
+      pollState();
+      pollSpectrum();
+      requestAnimationFrame(tickFrame);
+    })();
+  </script>
+</body>
+</html>

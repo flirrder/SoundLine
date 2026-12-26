@@ -387,6 +387,8 @@ AppController::AppController()
 
     discord_.setEnabled(settings_.discordRpc);
     discord_.setClientId(settings_.discordClientId);
+    pulseClient_.attachBypassProxy(&bypassProxy_);
+    (void)overlayServer_.configure(settings_.streamOverlayEnabled, settings_.streamOverlayPort);
 
     audio_.setOnCrossfadeNeeded([this]() {
         postTask([this]() {
@@ -437,6 +439,7 @@ AppController::~AppController() {
         pulseClient_.sendBye();
     }
     discord_.clearActivity();
+    overlayServer_.stop();
     audio_.stop();
     bypassProxy_.stop();
     taskCv_.notify_all();
@@ -542,12 +545,15 @@ void AppController::progressLoop() {
     while (!shuttingDown_.load()) {
         const bool winVisible = uiWindowVisible_.load(std::memory_order_relaxed);
         const bool inNow = winVisible && uiInNowView_.load(std::memory_order_relaxed);
+        const bool overlayActive = overlayServer_.isRunning() && overlayServer_.hasActiveClient();
         const int fps = fpsLimit_.load(std::memory_order_relaxed);
-        const int sleepMs = !winVisible ? 260 : (inNow ? (fps <= 30 ? 100 : (fps >= 120 ? 50 : 70)) : 220);
+        const int baseSleepMs = !winVisible ? 260 : (inNow ? (fps <= 30 ? 100 : (fps >= 120 ? 50 : 70)) : 220);
+        const int sleepMs = overlayActive ? 24 : baseSleepMs;
         std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
         if (shuttingDown_.load()) {
             break;
         }
+        const int uiTickDiv = overlayActive ? std::max(1, baseSleepMs / 24) : 1;
         try {
             const int64_t nowSec = std::chrono::duration_cast<std::chrono::seconds>(
                                        std::chrono::system_clock::now().time_since_epoch())
@@ -573,9 +579,10 @@ void AppController::progressLoop() {
             }
 
             const int nowTickMod = fps <= 30 ? 2 : (fps >= 120 ? 4 : 3);
-            const bool emitProgressTick = !inNow || ((tickCount % nowTickMod) == 0);
+            const bool wantUiTick = ((tickCount % uiTickDiv) == 0);
+            const bool emitProgressTick = wantUiTick && (!inNow || ((tickCount % (uiTickDiv * nowTickMod)) == 0));
             ++tickCount;
-            const auto p = (emitProgressTick || inNow) ? audio_.progress() : audio::PlaybackProgress{};
+            const auto p = (emitProgressTick || inNow || overlayActive) ? audio_.progress() : audio::PlaybackProgress{};
             if (emitProgressTick) {
                 if (p.state == audio::PlaybackState::Playing) {
                     consecutiveTrackErrors_.store(0, std::memory_order_relaxed);
@@ -635,6 +642,9 @@ void AppController::progressLoop() {
                 if ((tickCount % (inNow ? 9 : 3)) == 0 || p.state != lastExtState_) {
                     updateExternalIntegrations(p);
                 }
+                if (overlayServer_.isRunning()) {
+                    pushStreamOverlayState(p);
+                }
                 if (p.state == audio::PlaybackState::Playing && (tickCount % (inNow ? 140 : 45)) == 0) {
                     persistPlaybackState();
                 }
@@ -657,7 +667,8 @@ void AppController::progressLoop() {
                     }
                 }
             }
-            if (inNow) {
+            const bool wantUiSpectrum = inNow && wantUiTick;
+            if (wantUiSpectrum || overlayActive) {
                 const bool spectrumActive =
                     p.state == audio::PlaybackState::Playing ||
                     p.state == audio::PlaybackState::Buffering ||
@@ -671,10 +682,35 @@ void AppController::progressLoop() {
                             break;
                         }
                     }
-                    if (anyNonZero || hadNonZeroSpectrum) {
+                    if (overlayActive) {
+                        std::string json;
+                        json.reserve(bars.size() * 6 + 4);
+                        json.push_back('[');
+                        for (size_t i = 0; i < bars.size(); ++i) {
+                            if (i > 0) json.push_back(',');
+                            const int q = std::clamp(static_cast<int>(bars[i] * 1000.0f + 0.5f), 0, 1000);
+                            if (q == 0) {
+                                json.push_back('0');
+                            } else if (q == 1000) {
+                                json.push_back('1');
+                            } else {
+                                json += "0.";
+                                if (q < 100) json.push_back('0');
+                                if (q < 10) json.push_back('0');
+                                json += std::to_string(q);
+                            }
+                        }
+                        json.push_back(']');
+                        overlayServer_.setSpectrumJson(std::move(json));
+                    }
+                    if (wantUiSpectrum && (anyNonZero || hadNonZeroSpectrum)) {
                         hadNonZeroSpectrum = anyNonZero;
                         emit("spectrumUpdated", {{"bars", bars}});
+                    } else if (anyNonZero) {
+                        hadNonZeroSpectrum = true;
                     }
+                } else if (overlayActive) {
+                    overlayServer_.setSpectrumJson("[]");
                 }
             } else {
                 hadNonZeroSpectrum = false;
@@ -1426,6 +1462,9 @@ void AppController::handleWebMessage(std::string_view rawJson) {
         postTask([this]() { handleInstallUpdate(); });
     } else if (action == "refreshOnline") {
         postTask([this]() { handlePulsePing(true, true); });
+    } else if (action == "loadChangelog") {
+        const bool force = payload.value("force", false);
+        postTask([this, force]() { handleLoadChangelog(force); });
     } else if (action == "clearCache") {
         postTask([this]() {
             cache_.clear();
@@ -1865,6 +1904,9 @@ void AppController::handleBootstrap() {
             {"autoCheckUpdates", s.autoCheckUpdates},
             {"autoInstallUpdates", s.autoInstallUpdates},
             {"shareOnlinePresence", s.shareOnlinePresence},
+            {"streamOverlayEnabled", s.streamOverlayEnabled},
+            {"streamOverlayPort", s.streamOverlayPort},
+            {"streamOverlayRunning", overlayServer_.isRunning()},
             {"networkMode", s.networkMode},
             {"customProxy", s.customProxy},
             {"tasteUseLikes", s.tasteUseLikes},
@@ -4058,6 +4100,7 @@ void AppController::handleSetAudioDsp(const nlohmann::json& payload) {
 void AppController::handleUpdateSettings(const nlohmann::json& payload) {
     bool deviceChanged = false;
     bool networkChanged = false;
+    bool overlayChanged = false;
     bool tasteSourcesChanged = false;
     bool waveFilterChanged = false;
     std::string newDeviceId;
@@ -4211,6 +4254,20 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         if (payload.contains("shareOnlinePresence") && payload["shareOnlinePresence"].is_boolean()) {
             settings_.shareOnlinePresence = payload["shareOnlinePresence"].get<bool>();
         }
+        if (payload.contains("streamOverlayEnabled") && payload["streamOverlayEnabled"].is_boolean()) {
+            const bool val = payload["streamOverlayEnabled"].get<bool>();
+            if (val != settings_.streamOverlayEnabled) {
+                settings_.streamOverlayEnabled = val;
+                overlayChanged = true;
+            }
+        }
+        if (payload.contains("streamOverlayPort") && payload["streamOverlayPort"].is_number_integer()) {
+            const int port = std::clamp(payload["streamOverlayPort"].get<int>(), 1024, 65535);
+            if (port != settings_.streamOverlayPort) {
+                settings_.streamOverlayPort = port;
+                overlayChanged = true;
+            }
+        }
         if (payload.contains("networkMode") && payload["networkMode"].is_string()) {
             const auto nm = payload["networkMode"].get<std::string>();
             if (nm == "auto" || nm == "bypass" || nm == "direct" || nm == "custom") {
@@ -4283,6 +4340,9 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
             postTask([this]() { pulseClient_.sendBye(); });
         }
     }
+    if (overlayChanged) {
+        (void)overlayServer_.configure(s.streamOverlayEnabled, s.streamOverlayPort);
+    }
     {
         MediaKeysToggleFn toggleFn;
         CustomHotkeysFn hkFn;
@@ -4338,6 +4398,9 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         {"autoCheckUpdates", s.autoCheckUpdates},
         {"autoInstallUpdates", s.autoInstallUpdates},
         {"shareOnlinePresence", s.shareOnlinePresence},
+        {"streamOverlayEnabled", s.streamOverlayEnabled},
+        {"streamOverlayPort", s.streamOverlayPort},
+        {"streamOverlayRunning", overlayServer_.isRunning()},
         {"networkMode", s.networkMode},
         {"customProxy", s.customProxy},
         {"tasteUseLikes", s.tasteUseLikes},
@@ -4350,6 +4413,115 @@ void AppController::handleUpdateSettings(const nlohmann::json& payload) {
         const auto p = audio_.progress();
         std::scoped_lock lock(activeTrackMutex_);
         pushDiscordPresenceLocked(activeTrack_, p.state, p.positionSec, p.durationSec);
+    }
+    if (overlayServer_.isRunning()) {
+        pushStreamOverlayState(audio_.progress());
+    }
+}
+
+void AppController::pushStreamOverlayState(const audio::PlaybackProgress& p) {
+    std::optional<core::Track> tr;
+    {
+        std::scoped_lock lock(activeTrackMutex_);
+        tr = activeTrack_;
+    }
+    const auto s = settings();
+    const bool isPlaying = (p.state == audio::PlaybackState::Playing);
+    const std::string stStr = playbackStateToString(p.state);
+
+    nlohmann::json specArr = nlohmann::json::array();
+    if (isPlaying) {
+        const auto bands = audio_.spectrumBands();
+        // Downsample 64 bins into 16 clean bars for the overlay equalizer
+        for (size_t i = 0; i < 16; ++i) {
+            float peak = 0.0f;
+            const size_t start = i * 4;
+            for (size_t k = 0; k < 4 && (start + k) < bands.size(); ++k) {
+                peak = std::max(peak, bands[start + k]);
+            }
+            specArr.push_back(std::clamp(peak, 0.0f, 1.0f));
+        }
+    }
+
+    nlohmann::json trackJson = nullptr;
+    if (tr && !tr->title.empty()) {
+        trackJson = {
+            {"id", tr->id},
+            {"title", tr->title},
+            {"artist", tr->artistName},
+            {"artworkUrl", tr->artworkUrl},
+            {"genre", tr->genre},
+            {"durationSec", static_cast<double>(tr->durationMs) / 1000.0},
+        };
+    }
+
+    const nlohmann::json payload{
+        {"playing", isPlaying || p.state == audio::PlaybackState::Buffering},
+        {"state", stStr},
+        {"track", std::move(trackJson)},
+        {"positionSec", std::max(0.0, p.positionSec)},
+        {"durationSec", std::max(0.0, p.durationSec > 0.0 ? p.durationSec : (tr ? static_cast<double>(tr->durationMs) / 1000.0 : 0.0))},
+        {"playbackSpeed", s.playbackSpeed},
+        {"liked", tr ? tr->liked : false},
+        {"theme", s.theme},
+        {"fontFamily", s.fontFamily},
+        {"customFontName", s.customFontName},
+        {"language", s.language},
+        {"spectrum", std::move(specArr)},
+    };
+    overlayServer_.setStateJson(core::safeJsonDump(payload));
+}
+
+void AppController::handleLoadChangelog(bool forceRefresh) {
+    const int64_t nowSec = std::chrono::duration_cast<std::chrono::seconds>(
+                               std::chrono::system_clock::now().time_since_epoch())
+                               .count();
+    std::vector<soundcloud::ChangelogEntry> cached;
+    int64_t fetchedAt = 0;
+    {
+        std::scoped_lock lock(updateMutex_);
+        cached = changelogCache_;
+        fetchedAt = changelogFetchedSec_;
+    }
+
+    auto emitList = [this](bool ok, const std::vector<soundcloud::ChangelogEntry>& list, const std::string& err) {
+        nlohmann::json arr = nlohmann::json::array();
+        for (const auto& item : list) {
+            arr.push_back({
+                {"sha", item.sha},
+                {"message", item.message},
+                {"date", item.date},
+                {"url", item.url},
+            });
+        }
+        emit("changelogLoaded", {
+            {"ok", ok},
+            {"items", std::move(arr)},
+            {"error", err},
+        });
+    };
+
+    if (!forceRefresh && !cached.empty() && (nowSec - fetchedAt) < 300) {
+        emitList(true, cached, "");
+        return;
+    }
+
+    std::string err;
+    auto fresh = pulseClient_.fetchChangelog(&shuttingDown_, &err);
+    if (shuttingDown_.load()) {
+        return;
+    }
+    if (!fresh.empty()) {
+        {
+            std::scoped_lock lock(updateMutex_);
+            changelogCache_ = fresh;
+            changelogFetchedSec_ = nowSec;
+        }
+        emitList(true, fresh, "");
+    } else if (!cached.empty()) {
+        emitList(true, cached, err);
+    } else {
+        emitList(false, {}, err.empty() ? "Changelog unavailable" : err);
     }
 }
 

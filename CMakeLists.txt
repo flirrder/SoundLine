@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Soundline VERSION 1.0.0 LANGUAGES CXX)
+project(Soundline VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -90,6 +90,7 @@ add_library(our_core STATIC
     src/platform/Hotkeys.cpp
     src/platform/DiscordRpc.cpp
     src/platform/SmtcController.cpp
+    src/platform/StreamOverlayServer.cpp
     src/platform/UpdateInstaller.cpp
     src/soundcloud/HttpClient.cpp
     src/soundcloud/RuBypassProxy.cpp
@@ -112,6 +113,7 @@ target_compile_definitions(our_core PUBLIC
 
 target_include_directories(our_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources"
     "${miniaudio_SOURCE_DIR}"
 )
 

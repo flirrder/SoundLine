@@ -75,6 +75,13 @@
       shareOnlinePresenceHint: "Отправляет только анонимный SHA-256 хэш ПК и статус «играет/нет», без аккаунта и треков",
       checkUpdatesBtn: "Проверить обновления",
       checkingUpdatesBtn: "Проверка…",
+      whatsNewBtn: "Что нового?",
+      whatsNewTitle: "Что нового",
+      whatsNewLoading: "Загружаем список изменений с GitHub…",
+      whatsNewEmpty: "Не удалось загрузить историю изменений.",
+      whatsNewGithubBtn: "Открыть на GitHub",
+      whatsNewPendingTag: "Новое обновление",
+      closeBtn: "Закрыть",
       installUpdateBtn: "Обновить и перезапустить",
       installingUpdateBtn: "Загрузка",
       updateAvailableTitle: "Доступно обновление",
@@ -94,6 +101,16 @@
       globalHotkeys: "Глобальные медиаклавиши",
       discordRpc: "Активность Discord",
       discordRpcHint: "Показывает текущий трек, паузу или активный раздел меню",
+      overlayTitle: "Мини-плеер для стрима (OBS)",
+      overlayHint: "Локальный HTML-виджет для OBS Browser Source с синхронизацией темы, времени и обложки",
+      overlayPortLabel: "Порт",
+      overlayNormalLabel: "Обычный",
+      overlayCompactLabel: "Компактный",
+      overlayCopyBtn: "Копировать",
+      overlayOpenBtn: "Открыть",
+      overlayRunning: "Работает",
+      overlayStopped: "Выключен",
+      overlayParamsHint: "Параметры URL: ?bg=transparent · ?bg=solid · ?hidePaused=0 · ?align=right · ?viz=0 · ?theme=obsidian",
       networkModeLabel: "Режим подключения",
       networkModeHint: "В режиме «Авто» при блокировке в РФ включается DoH + SNI-фрагментация без VPN",
       netAutoOpt: "Авто (РФ-обход без VPN)",
@@ -548,6 +565,13 @@
       shareOnlinePresenceHint: "Sends only an anonymous SHA-256 device hash and playing/idle status — no account or track info",
       checkUpdatesBtn: "Check for updates",
       checkingUpdatesBtn: "Checking…",
+      whatsNewBtn: "What's new?",
+      whatsNewTitle: "What's new",
+      whatsNewLoading: "Loading changelog from GitHub…",
+      whatsNewEmpty: "Unable to load changelog.",
+      whatsNewGithubBtn: "Open on GitHub",
+      whatsNewPendingTag: "New update",
+      closeBtn: "Close",
       installUpdateBtn: "Update & restart",
       installingUpdateBtn: "Downloading",
       updateAvailableTitle: "Update available",
@@ -567,6 +591,16 @@
       globalHotkeys: "Global media keys",
       discordRpc: "Discord Rich Presence",
       discordRpcHint: "Shows active track, paused state, or browsing menu",
+      overlayTitle: "Stream overlay (OBS)",
+      overlayHint: "Local HTML widget for OBS Browser Source with live theme, progress, and cover sync",
+      overlayPortLabel: "Port",
+      overlayNormalLabel: "Normal",
+      overlayCompactLabel: "Compact",
+      overlayCopyBtn: "Copy",
+      overlayOpenBtn: "Open",
+      overlayRunning: "Running",
+      overlayStopped: "Stopped",
+      overlayParamsHint: "URL options: ?bg=transparent · ?bg=solid · ?hidePaused=0 · ?align=right · ?viz=0 · ?theme=obsidian",
       networkModeLabel: "Connection mode",
       networkModeHint: "Auto mode engages DoH + SNI fragmentation when ISP DPI blocks SoundCloud",
       netAutoOpt: "Auto (RU Bypass without VPN)",
@@ -996,6 +1030,9 @@
       autoCheckUpdates: true,
       autoInstallUpdates: true,
       shareOnlinePresence: true,
+      streamOverlayEnabled: false,
+      streamOverlayPort: 47890,
+      streamOverlayRunning: false,
       networkMode: "auto",
       customProxy: "",
       tasteUseLikes: true,
@@ -1015,7 +1052,7 @@
       latencyMs: 0,
       summary: "",
     },
-    appVersion: "1.0.0",
+    appVersion: "1.1.0",
     appCommit: "dev",
     update: {
       checking: false,
@@ -6545,6 +6582,50 @@
             </div>
             <div class="field-row">
               <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("overlayTitle"))}</div>
+                <div class="field-hint">${escapeHtml(t("overlayHint"))}</div>
+              </div>
+              <div class="field-control overlay-head-ctrl">
+                <span class="online-pill ${s.streamOverlayRunning ? "is-live" : ""}">
+                  <span class="online-dot"></span>
+                  ${escapeHtml(s.streamOverlayRunning ? t("overlayRunning") : t("overlayStopped"))}
+                </span>
+                <label class="switch">
+                  <input id="chkStreamOverlay" type="checkbox" ${s.streamOverlayEnabled === true ? "checked" : ""} />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+            ${s.streamOverlayEnabled === true ? (() => {
+              const oPort = Number(s.streamOverlayPort || 47890);
+              const urlNormal = `http://127.0.0.1:${oPort}/`;
+              const urlCompact = `http://127.0.0.1:${oPort}/compact`;
+              return `
+                <div class="overlay-box">
+                  <div class="overlay-url-row">
+                    <span class="overlay-url-tag">${escapeHtml(t("overlayNormalLabel"))}</span>
+                    <code class="overlay-url-code">${escapeHtml(urlNormal)}</code>
+                    <button class="btn-ghost btn-compact" data-copy-overlay="${escapeHtml(urlNormal)}" type="button">${escapeHtml(t("overlayCopyBtn"))}</button>
+                    <button class="btn-secondary btn-compact" data-open-overlay="${escapeHtml(urlNormal)}" type="button">${escapeHtml(t("overlayOpenBtn"))}</button>
+                  </div>
+                  <div class="overlay-url-row">
+                    <span class="overlay-url-tag">${escapeHtml(t("overlayCompactLabel"))}</span>
+                    <code class="overlay-url-code">${escapeHtml(urlCompact)}</code>
+                    <button class="btn-ghost btn-compact" data-copy-overlay="${escapeHtml(urlCompact)}" type="button">${escapeHtml(t("overlayCopyBtn"))}</button>
+                    <button class="btn-secondary btn-compact" data-open-overlay="${escapeHtml(urlCompact)}" type="button">${escapeHtml(t("overlayOpenBtn"))}</button>
+                  </div>
+                  <div class="overlay-foot-row">
+                    <span class="field-hint">${escapeHtml(t("overlayParamsHint"))}</span>
+                    <label class="overlay-port-wrap">
+                      <span>${escapeHtml(t("overlayPortLabel"))}</span>
+                      <input id="inpStreamOverlayPort" class="text-input overlay-port-input" type="number" min="1024" max="65535" value="${oPort}" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            })() : ""}
+            <div class="field-row">
+              <div class="field-copy">
                 <div class="field-label">${escapeHtml(t("account"))}</div>
                 <div class="field-hint">${escapeHtml(state.user ? state.user.username : t("guestLabel"))}</div>
               </div>
@@ -6606,6 +6687,7 @@
                 }</div>
               </div>
               <div class="field-control update-actions">
+                <button class="btn-ghost btn-compact" id="btnWhatsNew" type="button">${escapeHtml(t("whatsNewBtn"))}</button>
                 ${state.update.available
                   ? `<button class="btn-primary btn-compact" id="btnInstallUpdate" type="button" ${state.update.installing ? "disabled" : ""}>${
                       state.update.installing
@@ -6895,6 +6977,20 @@
       document.getElementById("chkMinimizeToTray").addEventListener("change", (e) => send("updateSettings", { minimizeToTray: e.target.checked }));
       document.getElementById("chkCustomHotkeys").addEventListener("change", (e) => send("updateSettings", { customHotkeysEnabled: e.target.checked }));
       document.getElementById("chkDiscordRpc").addEventListener("change", (e) => send("updateSettings", { discordRpc: e.target.checked }));
+      const chkOverlay = document.getElementById("chkStreamOverlay");
+      if (chkOverlay) chkOverlay.addEventListener("change", (e) => send("updateSettings", { streamOverlayEnabled: e.target.checked }));
+      const inpOverlayPort = document.getElementById("inpStreamOverlayPort");
+      if (inpOverlayPort) inpOverlayPort.addEventListener("change", (e) => {
+        const val = Math.max(1024, Math.min(65535, Number(e.target.value) || 47890));
+        e.target.value = String(val);
+        send("updateSettings", { streamOverlayPort: val });
+      });
+      root.querySelectorAll("[data-copy-overlay]").forEach((btn) => {
+        btn.addEventListener("click", () => send("copyText", { text: btn.dataset.copyOverlay, notify: true }));
+      });
+      root.querySelectorAll("[data-open-overlay]").forEach((btn) => {
+        btn.addEventListener("click", () => send("openExternal", { url: btn.dataset.openOverlay }));
+      });
       const chkAutoUpd = document.getElementById("chkAutoCheckUpdates");
       if (chkAutoUpd) chkAutoUpd.addEventListener("change", (e) => send("updateSettings", { autoCheckUpdates: e.target.checked }));
       const chkAutoInst = document.getElementById("chkAutoInstallUpdates");
@@ -6911,6 +7007,8 @@
       if (btnChkUpd) btnChkUpd.addEventListener("click", () => send("checkUpdates"));
       const btnInstUpd = document.getElementById("btnInstallUpdate");
       if (btnInstUpd) btnInstUpd.addEventListener("click", () => send("installUpdate"));
+      const btnWhatsNew = document.getElementById("btnWhatsNew");
+      if (btnWhatsNew) btnWhatsNew.addEventListener("click", openChangelogModal);
       document.getElementById("selLang").addEventListener("change", (e) => send("updateSettings", { language: e.target.value }));
       document.getElementById("selNetworkMode").addEventListener("change", (e) => send("updateSettings", { networkMode: e.target.value }));
       const cpInp = document.getElementById("inpCustomProxy");
@@ -6977,7 +7075,7 @@
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
       const siteUrl = "https://flirrder.github.io/SoundLine/";
-      const appVersion = state.appVersion || "1.0.0";
+      const appVersion = state.appVersion || "1.1.0";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
       const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
@@ -8971,6 +9069,10 @@
           if (state.view === "settings") renderMain();
           break;
 
+        case "changelogLoaded":
+          renderChangelogContent(p);
+          break;
+
         case "toast":
           showToast(p.level || "info", p.message || "", p.actionUrl || "");
           break;
@@ -9516,6 +9618,76 @@
   document.getElementById("tokenModal").addEventListener("click", (e) => {
     if (e.target.id === "tokenModal") closeTokenModal();
   });
+  function openChangelogModal() {
+    const modal = document.getElementById("changelogModal");
+    const body = document.getElementById("changelogBody");
+    const titleEl = document.getElementById("changelogModalTitle");
+    if (!modal || !body) return;
+    if (titleEl) titleEl.textContent = t("whatsNewTitle");
+    body.innerHTML = `<div class="changelog-empty">${escapeHtml(t("whatsNewLoading"))}</div>`;
+    modal.classList.remove("hidden");
+    send("loadChangelog", { force: false });
+  }
+
+  function closeChangelogModal() {
+    const modal = document.getElementById("changelogModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function renderChangelogContent(payload) {
+    const body = document.getElementById("changelogBody");
+    if (!body) return;
+    const items = Array.isArray(payload && payload.items) ? payload.items : [];
+    let out = "";
+    if (state.update && state.update.available && state.update.notes) {
+      const tag = state.update.commit
+        ? `${state.update.version || ""} · ${String(state.update.commit).slice(0, 7)}`
+        : (state.update.version || "");
+      out += `<div class="changelog-highlight">
+        <div class="changelog-highlight-head">${escapeHtml(t("whatsNewPendingTag"))} ${escapeHtml(tag)}</div>
+        <div class="changelog-msg">${escapeHtml(state.update.notes)}</div>
+      </div>`;
+    }
+    if (items.length > 0) {
+      out += `<div class="changelog-list">` + items.map((it) => {
+        const curSha = String(state.appCommit || "").slice(0, 7).toLowerCase();
+        const isCurrent = curSha && String(it.sha || "").toLowerCase() === curSha;
+        return `<button class="changelog-item ${isCurrent ? "is-current" : ""}" data-cl-url="${escapeHtml(it.url || "")}" type="button">
+          <div class="changelog-item-top">
+            <code class="changelog-sha">${escapeHtml(it.sha || "")}</code>
+            ${it.date ? `<span class="changelog-date">${escapeHtml(it.date)}</span>` : ""}
+          </div>
+          <div class="changelog-msg">${escapeHtml(it.message || "")}</div>
+        </button>`;
+      }).join("") + `</div>`;
+    } else if (!out) {
+      const errTxt = (payload && payload.error) ? ` (${payload.error})` : "";
+      out = `<div class="changelog-empty">${escapeHtml(t("whatsNewEmpty") + errTxt)}</div>`;
+    }
+    body.innerHTML = out;
+    body.querySelectorAll("[data-cl-url]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const url = btn.dataset.clUrl;
+        if (url) send("openExternal", { url });
+      });
+    });
+  }
+
+  const changelogModalEl = document.getElementById("changelogModal");
+  if (changelogModalEl) {
+    changelogModalEl.addEventListener("click", (e) => {
+      if (e.target === changelogModalEl) closeChangelogModal();
+    });
+  }
+  const btnCloseCl = document.getElementById("btnCloseChangelogModal");
+  if (btnCloseCl) btnCloseCl.addEventListener("click", closeChangelogModal);
+  const btnCloseClFoot = document.getElementById("btnChangelogCloseFooter");
+  if (btnCloseClFoot) btnCloseClFoot.addEventListener("click", closeChangelogModal);
+  const btnClGithub = document.getElementById("btnChangelogGithub");
+  if (btnClGithub) btnClGithub.addEventListener("click", () => {
+    send("openExternal", { url: "https://github.com/flirrder/SoundLine/releases" });
+  });
+
   document.getElementById("tokenForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const token = document.getElementById("tokenInput").value.trim();

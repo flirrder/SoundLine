@@ -478,6 +478,23 @@
     </div>
   </div>
 
+  <!-- What's New / Changelog modal -->
+  <div class="modal-backdrop hidden" id="changelogModal">
+    <div class="modal-card modal-card-changelog" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="changelogModalTitle" data-i18n="whatsNewTitle">Что нового</h2>
+        <button class="icon-btn" id="btnCloseChangelogModal" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="changelog-body" id="changelogBody"></div>
+      <div class="modal-actions changelog-actions">
+        <button class="btn-ghost btn-compact" id="btnChangelogGithub" type="button" data-i18n="whatsNewGithubBtn">Открыть на GitHub</button>
+        <button class="btn-secondary btn-compact" id="btnChangelogCloseFooter" type="button" data-i18n="closeBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Startup loading screen (hides unloaded covers and surfaces slow/timeout warnings) -->
   <div class="splash-screen" id="splashScreen" role="status" aria-live="polite" aria-label="Loading Soundline">
     <div class="splash-topbar" data-win-drag>

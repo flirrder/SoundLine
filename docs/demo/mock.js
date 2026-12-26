@@ -33,7 +33,7 @@
 
   /* ---------- state ---------- */
   const S = { queue: TRACKS.slice(), idx: 0, pos: 0, playing: false, shuffle: false, repeat: "off", ctx: null,
-    set: { volume: 0.72, muted: false, boostPercent: 140, eqPreset: "bass", eqBands: [7.5, 8.5, 4.5, 1, 0, 0, 0, 0.5, 1, 1.5], playbackSpeed: 1, preservePitch: true, reverbPercent: 12, normalizeVolume: true, crossfadeSeconds: 4, language: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru", theme: "studio-warm", iconPack: "rounded", fontFamily: "segoe", customFontName: "", fpsLimit: 60, reduceAnimations: false, cacheMaxMb: 2048, globalMediaKeys: true, minimizeToTray: true, customHotkeysEnabled: true, hkPlayPause: "Ctrl+Alt+P", hkNext: "Ctrl+Alt+Right", hkPrev: "Ctrl+Alt+Left", hkLike: "Ctrl+Alt+L", hkMiniMode: "Ctrl+Alt+M", discordRpc: true, discordStatusMode: "track", autoCheckUpdates: true, autoInstallUpdates: true, shareOnlinePresence: true, networkMode: "auto", tasteUseLikes: true, tasteUseHistory: true, tasteUseStats: true, tasteUseMixes: true, waveMinPlays: 0 } };
+    set: { volume: 0.72, muted: false, boostPercent: 140, eqPreset: "bass", eqBands: [7.5, 8.5, 4.5, 1, 0, 0, 0, 0.5, 1, 1.5], playbackSpeed: 1, preservePitch: true, reverbPercent: 12, normalizeVolume: true, crossfadeSeconds: 4, language: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru", theme: "studio-warm", iconPack: "rounded", fontFamily: "segoe", customFontName: "", fpsLimit: 60, reduceAnimations: false, cacheMaxMb: 2048, globalMediaKeys: true, minimizeToTray: true, customHotkeysEnabled: true, hkPlayPause: "Ctrl+Alt+P", hkNext: "Ctrl+Alt+Right", hkPrev: "Ctrl+Alt+Left", hkLike: "Ctrl+Alt+L", hkMiniMode: "Ctrl+Alt+M", discordRpc: true, discordStatusMode: "track", autoCheckUpdates: true, autoInstallUpdates: true, shareOnlinePresence: true, streamOverlayEnabled: false, streamOverlayPort: 47890, networkMode: "auto", tasteUseLikes: true, tasteUseHistory: true, tasteUseStats: true, tasteUseMixes: true, waveMinPlays: 0 } };
   const cur = () => S.queue[S.idx];
   const dur = () => cur().durationMs / 1000;
   const qState = () => ({ tracks: S.queue, currentIndex: S.idx, shuffle: S.shuffle, repeat: S.repeat, context: S.ctx });
@@ -117,7 +117,7 @@
     const a = m && m.action, p = (m && m.payload) || {};
     switch (a) {
       case "init":
-        emit("bootstrap", { user: { id: 1, username: "demo", permalink: "demo", avatarUrl: art(3), followersCount: 12, likesCount: 148 }, appVersion: "1.0.0", appCommit: "demo", settings: S.set, audioDevices: [{ id: "", name: "Default output", isDefault: true }], pinnedPlaylists: [], cacheBytes: 214e6, dislikedIds: [], dislikedCount: 0 });
+        emit("bootstrap", { user: { id: 1, username: "demo", permalink: "demo", avatarUrl: art(3), followersCount: 12, likesCount: 148 }, appVersion: "1.1.0", appCommit: "demo", settings: S.set, audioDevices: [{ id: "", name: "Default output", isDefault: true }], pinnedPlaylists: [], cacheBytes: 214e6, dislikedIds: [], dislikedCount: 0 });
         announce(); progress("paused");
         ["loadDiscover", "loadLikes", "loadLibrary", "loadOffline", "refreshOnline"].forEach((x) => handle({ action: x, payload: {} }));
         setTimeout(() => { const sp = document.getElementById("splashScreen"); if (sp) sp.classList.add("hidden"); document.body.classList.remove("splash-open"); }, 0);
