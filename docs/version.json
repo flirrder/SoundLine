@@ -1,15 +1,15 @@
 {
   "windows": {
-    "version": "1.0.0",
-    "commit": "12680dd",
-    "builtAt": "2026-12-22T18:20:32Z",
-    "sha256": "801709905e25e0cabdd5cbf0ce97e0ace73797abe96cec45be02175c6f1f739d",
-    "size": 2929664,
+    "version": "1.1.0",
+    "commit": "4b50882",
+    "builtAt": "2026-12-26T10:20:51Z",
+    "sha256": "eccfc5130ef9ee462c5e221a19af3926cd18da7c7b9299fda2a2dd7a8ab58140",
+    "size": 3023872,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.exe",
-    "notes": "Release Soundline 1.0.0: GPLv3, anti-downgrade updater, selectable Now Playing title, refreshed site & demo"
+    "notes": "Release Soundline 1.1.0: OBS stream overlay (off by default, 40fps bg spectrum, 2s auto-hide), What's New changelog modal, proxy fallback"
   },
   "android": {
-    "version": "1.0.0-beta",
+    "version": "1.1.0-beta",
     "sha256": "470a07c49b4b63df505b3a2c75980395772c021db983b1d0959284453150fc4a",
     "size": 2814654,
     "url": "https://github.com/flirrder/SoundLine/raw/main/builds/Soundline.apk"
