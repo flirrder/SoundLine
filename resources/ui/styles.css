@@ -2838,7 +2838,13 @@ body.is-maximized .app-shell {
   display: block;
   object-fit: cover;
   transform: scale(1.06);
-  opacity: 0.92;
+  opacity: 0.64;
+  will-change: opacity, transform;
+}
+
+html[data-theme="daylight"] .now-ambient-canvas,
+html[data-theme="daylight"] .now-ambient-img {
+  opacity: 0.56;
 }
 
 .now-ambient-canvas.is-empty,

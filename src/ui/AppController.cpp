@@ -2835,6 +2835,11 @@ std::optional<PendingLikeVerification> AppController::peekPendingVerifyLike() co
     return pendingVerifyLike_;
 }
 
+std::optional<PendingCommentVerification> AppController::peekPendingVerifyComment() const {
+    std::scoped_lock lock(verifyMutex_);
+    return pendingVerifyComment_;
+}
+
 void AppController::onVerifyLikeCompleted(int64_t trackId, bool like, int statusCode, const std::string& err) {
     PendingPasteResume resume;
     bool hasPasteResume = false;
@@ -2897,6 +2902,7 @@ void AppController::onVerifyLikeCompleted(int64_t trackId, bool like, int status
 
 void AppController::onVerifyLikeCancelled() {
     int64_t tid = 0;
+    int64_t commentTid = 0;
     PendingPasteResume resume;
     bool hadResume = false;
     {
@@ -2904,6 +2910,10 @@ void AppController::onVerifyLikeCancelled() {
         if (pendingVerifyLike_) {
             tid = pendingVerifyLike_->trackId;
             pendingVerifyLike_.reset();
+        }
+        if (pendingVerifyComment_) {
+            commentTid = pendingVerifyComment_->trackId;
+            pendingVerifyComment_.reset();
         }
         if (pendingPasteResume_.baseTotal > 0) {
             resume = std::move(pendingPasteResume_);
@@ -2913,6 +2923,9 @@ void AppController::onVerifyLikeCancelled() {
     }
     if (tid > 0) {
         emit("likeFailed", {{"trackId", tid}});
+    }
+    if (commentTid > 0) {
+        emit("commentPostFailed", {{"trackId", commentTid}});
     }
     if (hadResume) {
         emit("pasteLikesProgress", {
@@ -3395,6 +3408,33 @@ void AppController::handleClearStats() {
     emitToast("info", settings().language == "ru" ? "Статистика очищена" : "Listening stats cleared");
 }
 
+static bool isBrowserChallenge403(const std::string& challengeUrl, const std::string& respBody) {
+    if (!challengeUrl.empty()) {
+        return true;
+    }
+    const size_t firstNonWs = respBody.find_first_not_of(" \t\r\n");
+    if (firstNonWs == std::string::npos) {
+        return true;
+    }
+    std::string lower;
+    lower.reserve(respBody.size());
+    for (unsigned char ch : respBody) {
+        lower.push_back(static_cast<char>(std::tolower(ch)));
+    }
+    if (lower.find("captcha-delivery") != std::string::npos ||
+        lower.find("datadome") != std::string::npos) {
+        return true;
+    }
+    const auto j = nlohmann::json::parse(respBody, nullptr, false);
+    if (j.is_object()) {
+        const bool hasApiErr = j.contains("errors") || j.contains("error_message") || j.contains("message");
+        if (!hasApiErr && j.contains("url")) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static std::string formatBrowserApiError(int statusCode, const std::string& err, const std::string& respBody) {
     std::string detail;
     if (!respBody.empty()) {
@@ -3440,7 +3480,7 @@ void AppController::executeBrowserWrite(
             [this, token, onSuccess = std::move(onSuccess), onError = std::move(onError), suppressErrorToast](
                 int statusCode,
                 const std::string& err,
-                const std::string& /*challengeUrl*/,
+                const std::string& challengeUrl,
                 const std::string& respBody) {
                 if (statusCode >= 200 && statusCode < 300) {
                     if (onSuccess) onSuccess(respBody);
@@ -3460,12 +3500,22 @@ void AppController::executeBrowserWrite(
                         emitToast("info", msg);
                     }
                 } else if (statusCode == 403) {
-                    if (onError) onError(statusCode, err);
-                    if (!suppressErrorToast) {
-                        const std::string msg = settings().language == "ru"
-                                                    ? "SoundCloud запросил проверку браузера. Нажмите «Проверить» и повторите действие."
-                                                    : "SoundCloud requested browser verification. Click Verify and retry.";
-                        emitToast("error", msg, "https://soundcloud.com/discover");
+                    const bool isChallenge = isBrowserChallenge403(challengeUrl, respBody);
+                    const std::string detail = formatBrowserApiError(statusCode, err, respBody);
+                    const bool hasSpecificError = !isChallenge && !detail.empty() && detail != err && detail != "HTTP 403";
+                    if (hasSpecificError) {
+                        if (onError) onError(statusCode, detail);
+                        if (!suppressErrorToast) {
+                            emitToast("error", detail);
+                        }
+                    } else {
+                        if (onError) onError(statusCode, detail);
+                        if (!suppressErrorToast) {
+                            const std::string msg = settings().language == "ru"
+                                                        ? "SoundCloud запросил проверку браузера. Нажмите «Проверить» и повторите действие."
+                                                        : "SoundCloud requested browser verification. Click Verify and retry.";
+                            emitToast("error", msg, "https://soundcloud.com/discover");
+                        }
                     }
                 } else {
                     const std::string msg = formatBrowserApiError(statusCode, err, respBody);
@@ -3672,6 +3722,56 @@ void AppController::handleClearDisliked() {
     emitToast("info", settings().language == "ru" ? "Список скрытых треков очищен" : "Hidden tracks cleared");
 }
 
+void AppController::onVerifyCommentCompleted(
+    int64_t trackId,
+    int statusCode,
+    const std::string& err,
+    const std::string& responseBody) {
+    std::optional<PendingCommentVerification> pending;
+    {
+        std::scoped_lock lock(verifyMutex_);
+        if (pendingVerifyComment_ && (trackId <= 0 || pendingVerifyComment_->trackId == trackId)) {
+            pending = std::move(pendingVerifyComment_);
+            pendingVerifyComment_.reset();
+        }
+    }
+    const int64_t targetTrackId = pending ? pending->trackId : trackId;
+    if (statusCode >= 200 && statusCode < 300) {
+        std::optional<core::User> meCopy;
+        {
+            std::scoped_lock lock(userMutex_);
+            meCopy = currentUser_;
+        }
+        core::Comment c;
+        try {
+            c = core::parseCommentJson(nlohmann::json::parse(responseBody));
+        } catch (...) {
+        }
+        if (c.body.empty() && pending) c.body = pending->commentBody;
+        if (c.timestampMs < 0 && pending && pending->timestampMs >= 0) c.timestampMs = pending->timestampMs;
+        if (meCopy) {
+            if (c.userId <= 0) c.userId = meCopy->id;
+            if (c.username.empty()) c.username = meCopy->username;
+            if (c.avatarUrl.empty()) c.avatarUrl = meCopy->avatarUrl;
+        }
+        {
+            std::scoped_lock lock(activeTrackMutex_);
+            if (activeTrack_ && activeTrack_->id == targetTrackId) {
+                activeTrack_->commentCount += 1;
+            }
+        }
+        emit("commentAdded", {{"trackId", targetTrackId}, {"comment", core::commentToJson(c)}});
+        emitToast("info", settings().language == "ru" ? "Комментарий опубликован" : "Comment posted");
+        return;
+    }
+
+    emit("commentPostFailed", {{"trackId", targetTrackId}});
+    const std::string msg = formatBrowserApiError(statusCode, err, responseBody);
+    if (statusCode > 0 || !msg.empty()) {
+        emitToast("error", msg);
+    }
+}
+
 void AppController::handlePostComment(int64_t trackId, const std::string& body, int64_t timestampMs) {
     std::optional<core::User> meCopy;
     {
@@ -3692,13 +3792,25 @@ void AppController::handlePostComment(int64_t trackId, const std::string& body, 
         }
     }
 
-    // SoundCloud web frontend posts comments to api-v2 as application/x-www-form-urlencoded (body=...&timestamp=...).
+    // SoundCloud web frontend posts comments to api-v2 as application/x-www-form-urlencoded (body=...&timestamp=...),
+    // with a flat JSON fallback if form encoding is rejected.
     std::string formBody = "body=" + soundcloud::HttpClient::urlEncode(body);
     if (clampedTsMs >= 0) {
         formBody += "&timestamp=" + std::to_string(clampedTsMs);
     }
+    nlohmann::json v2Body{{"body", body}};
+    if (clampedTsMs >= 0) {
+        v2Body["timestamp"] = clampedTsMs;
+    }
+    const std::string jsonBody = core::safeJsonDump(v2Body);
 
     auto onPosted = [this, trackId, body, clampedTsMs, meCopy](const std::string& respBody) {
+        {
+            std::scoped_lock lock(verifyMutex_);
+            if (pendingVerifyComment_ && pendingVerifyComment_->trackId == trackId) {
+                pendingVerifyComment_.reset();
+            }
+        }
         core::Comment c;
         try {
             c = core::parseCommentJson(nlohmann::json::parse(respBody));
@@ -3721,32 +3833,121 @@ void AppController::handlePostComment(int64_t trackId, const std::string& body, 
     };
 
     const std::string postUrl = scClient_.buildPostCommentUrl(trackId);
-    executeBrowserWrite(
-        postUrl,
-        "POST",
-        formBody,
-        onPosted,
-        [this, postUrl, body, clampedTsMs, onPosted, trackId](int statusCode, const std::string& errMsg) {
-            if (statusCode == 400 || statusCode == 422) {
-                nlohmann::json v2Body{{"body", body}};
-                if (clampedTsMs >= 0) {
-                    v2Body["timestamp"] = clampedTsMs;
-                }
-                executeBrowserWrite(
-                    postUrl,
-                    "POST",
-                    core::safeJsonDump(v2Body),
-                    onPosted,
-                    [this, trackId](int, const std::string&) {
-                        emit("commentPostFailed", {{"trackId", trackId}});
-                    },
-                    false);
-                return;
-            }
-            emitToast("error", errMsg.empty() ? ("HTTP " + std::to_string(statusCode)) : errMsg);
+    const std::string token = scClient_.oauthToken();
+    BrowserApiFn apiFn;
+    {
+        std::scoped_lock lock(cbMutex_);
+        apiFn = browserApi_;
+    }
+
+    auto handle403 = [this, trackId, postUrl, body, clampedTsMs, token](
+                         int statusCode,
+                         const std::string& reqBody,
+                         const std::string& err,
+                         const std::string& challengeUrl,
+                         const std::string& respBody) {
+        const bool isChallenge = isBrowserChallenge403(challengeUrl, respBody);
+        const std::string detail = formatBrowserApiError(statusCode, err, respBody);
+        if (!isChallenge && !detail.empty() && detail != err && detail != "HTTP 403") {
+            emitToast("error", detail);
             emit("commentPostFailed", {{"trackId", trackId}});
-        },
-        true);
+            return;
+        }
+        {
+            std::scoped_lock lock(verifyMutex_);
+            pendingVerifyComment_ = PendingCommentVerification{trackId, postUrl, reqBody, body, clampedTsMs, token};
+        }
+        emit("commentPostFailed", {{"trackId", trackId}});
+        const std::string msg = settings().language == "ru"
+                                    ? "SoundCloud запросил проверку браузера. Нажмите «Проверить», чтобы опубликовать комментарий."
+                                    : "SoundCloud requested browser verification. Click Verify to post your comment.";
+        emitToast("error", msg, "https://soundcloud.com/discover");
+    };
+
+    if (apiFn) {
+        apiFn(postUrl, "POST", token, formBody,
+            [this, apiFn, postUrl, token, formBody, jsonBody, onPosted, handle403, trackId](
+                int statusCode,
+                const std::string& err,
+                const std::string& challengeUrl,
+                const std::string& respBody) {
+                if (statusCode >= 200 && statusCode < 300) {
+                    onPosted(respBody);
+                    return;
+                }
+                if (statusCode == 401 && !explicitSignOut_.load()) {
+                    if (!token.empty()) {
+                        std::scoped_lock lock(rejectedTokenMutex_);
+                        lastRejectedToken_ = token;
+                    }
+                    sessionRestorePending_.store(true);
+                    scClient_.clearExpiredToken();
+                    requestSilentAuthRefreshAsync(false);
+                    const std::string msg = settings().language == "ru"
+                                                ? "Обновляю сессию SoundCloud, повторите действие через пару секунд."
+                                                : "Refreshing SoundCloud session, please retry in a moment.";
+                    emitToast("info", msg);
+                    emit("commentPostFailed", {{"trackId", trackId}});
+                    return;
+                }
+                const std::string detail = formatBrowserApiError(statusCode, err, respBody);
+                const bool generic403 = (statusCode == 403) &&
+                                        !isBrowserChallenge403(challengeUrl, respBody) &&
+                                        (detail.empty() || detail == err || detail == "HTTP 403");
+                if (statusCode == 400 || statusCode == 422 || generic403) {
+                    apiFn(postUrl, "POST", token, jsonBody,
+                        [this, onPosted, handle403, jsonBody, trackId, token](
+                            int retryStatus,
+                            const std::string& retryErr,
+                            const std::string& retryChUrl,
+                            const std::string& retryBody) {
+                            if (retryStatus >= 200 && retryStatus < 300) {
+                                onPosted(retryBody);
+                                return;
+                            }
+                            if (retryStatus == 401 && !explicitSignOut_.load()) {
+                                if (!token.empty()) {
+                                    std::scoped_lock lock(rejectedTokenMutex_);
+                                    lastRejectedToken_ = token;
+                                }
+                                sessionRestorePending_.store(true);
+                                scClient_.clearExpiredToken();
+                                requestSilentAuthRefreshAsync(false);
+                                const std::string msg = settings().language == "ru"
+                                                            ? "Обновляю сессию SoundCloud, повторите действие через пару секунд."
+                                                            : "Refreshing SoundCloud session, please retry in a moment.";
+                                emitToast("info", msg);
+                                emit("commentPostFailed", {{"trackId", trackId}});
+                                return;
+                            }
+                            if (retryStatus == 403) {
+                                handle403(retryStatus, jsonBody, retryErr, retryChUrl, retryBody);
+                                return;
+                            }
+                            emitToast("error", formatBrowserApiError(retryStatus, retryErr, retryBody));
+                            emit("commentPostFailed", {{"trackId", trackId}});
+                        });
+                    return;
+                }
+                if (statusCode == 403) {
+                    handle403(statusCode, formBody, err, challengeUrl, respBody);
+                    return;
+                }
+                emitToast("error", detail);
+                emit("commentPostFailed", {{"trackId", trackId}});
+            });
+        return;
+    }
+
+    std::string respBody;
+    std::string err;
+    if (scClient_.sendJsonRequest("POST", postUrl, formBody, &respBody, &err) ||
+        scClient_.sendJsonRequest("POST", postUrl, jsonBody, &respBody, &err)) {
+        onPosted(respBody);
+    } else {
+        emitToast("error", err.empty() ? "Request failed" : err);
+        emit("commentPostFailed", {{"trackId", trackId}});
+    }
 }
 
 void AppController::handleDeleteComment(int64_t trackId, int64_t commentId) {

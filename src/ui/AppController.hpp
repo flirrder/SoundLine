@@ -50,6 +50,15 @@ struct PendingLikeVerification {
     std::string oauthToken;
 };
 
+struct PendingCommentVerification {
+    int64_t trackId = 0;
+    std::string url;
+    std::string requestBody;
+    std::string commentBody;
+    int64_t timestampMs = -1;
+    std::string oauthToken;
+};
+
 struct PendingPasteResume {
     std::vector<int64_t> remainingIds;
     size_t baseDone = 0;
@@ -119,7 +128,9 @@ public:
     void saveWindowSize(int width, int height);
 
     [[nodiscard]] std::optional<PendingLikeVerification> peekPendingVerifyLike() const;
+    [[nodiscard]] std::optional<PendingCommentVerification> peekPendingVerifyComment() const;
     void onVerifyLikeCompleted(int64_t trackId, bool like, int statusCode, const std::string& err);
+    void onVerifyCommentCompleted(int64_t trackId, int statusCode, const std::string& err, const std::string& responseBody);
     void onVerifyLikeCancelled();
 
     [[nodiscard]] core::AppSettings settings() const;
@@ -331,6 +342,7 @@ private:
 
     mutable std::mutex verifyMutex_;
     std::optional<PendingLikeVerification> pendingVerifyLike_;
+    std::optional<PendingCommentVerification> pendingVerifyComment_;
     PendingPasteResume pendingPasteResume_;
 
     std::mutex taskMutex_;

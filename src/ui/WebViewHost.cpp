@@ -1625,7 +1625,7 @@ void WebViewHost::dispatchPendingApiRequests() {
             "  await new Promise(res=>setTimeout(res,100));"
             "}"
             "let url=req.url;"
-            "if(!url.includes('app_version=')&&window.__sc_version){url+=(url.includes('?')?'&':'?')+'app_version='+encodeURIComponent(window.__sc_version);}"
+            "if(window.__sc_version){try{const u=new URL(url);u.searchParams.set('app_version',String(window.__sc_version));url=u.toString();}catch{if(!url.includes('app_version=')){url+=(url.includes('?')?'&':'?')+'app_version='+encodeURIComponent(window.__sc_version);}}}"
             "try{const res=await new Promise((resolve)=>{"
             "const x=new XMLHttpRequest();"
             "x.open(req.method,url,true);"
@@ -1772,11 +1772,17 @@ void WebViewHost::initAuthWebView() {
                                         const auto j = nlohmann::json::parse(s);
                                         if (j.value("verifyDone", false)) {
                                             authVerifyDone_ = true;
+                                            const std::string kind = j.value("verifyKind", "like");
                                             const int64_t tid = j.value("trackId", int64_t{0});
                                             const bool lk = j.value("like", true);
                                             const int st = j.value("status", 0);
                                             const std::string err = j.value("error", "");
-                                            controller_.onVerifyLikeCompleted(tid, lk, st, err);
+                                            const std::string respBody = j.value("body", "");
+                                            if (kind == "comment") {
+                                                controller_.onVerifyCommentCompleted(tid, st, err, respBody);
+                                            } else {
+                                                controller_.onVerifyLikeCompleted(tid, lk, st, err);
+                                            }
                                             if (authHwnd_ && IsWindow(authHwnd_)) {
                                                 PostMessageW(authHwnd_, WM_CLOSE, 0, 0);
                                             }
@@ -1976,21 +1982,39 @@ void WebViewHost::handleAuthNavigationCompleted(
             return;
         }
 
-        if (const auto pending = controller_.peekPendingVerifyLike()) {
+        const auto pendingLike = controller_.peekPendingVerifyLike();
+        const auto pendingComment = pendingLike ? std::nullopt : controller_.peekPendingVerifyComment();
+        if (pendingLike || pendingComment) {
             if (curUrl.find("api-v2.soundcloud.com/") != std::string::npos) {
                 authSawChallenge_ = true;
                 sender->Navigate(L"https://soundcloud.com/discover?sc_dd_verified=1");
             } else if (curUrl.find("soundcloud.com/") != std::string::npos) {
                 const bool afterCaptcha = authSawChallenge_;
                 authSawChallenge_ = false;
-                const nlohmann::json vj{
-                    {"trackId", pending->trackId},
-                    {"like", pending->like},
-                    {"method", pending->like ? "PUT" : "DELETE"},
-                    {"url", pending->url},
-                    {"token", pending->oauthToken},
-                    {"afterCaptcha", afterCaptcha},
-                };
+                nlohmann::json vj;
+                if (pendingLike) {
+                    vj = {
+                        {"kind", "like"},
+                        {"trackId", pendingLike->trackId},
+                        {"like", pendingLike->like},
+                        {"method", pendingLike->like ? "PUT" : "DELETE"},
+                        {"url", pendingLike->url},
+                        {"token", pendingLike->oauthToken},
+                        {"body", ""},
+                        {"afterCaptcha", afterCaptcha},
+                    };
+                } else {
+                    vj = {
+                        {"kind", "comment"},
+                        {"trackId", pendingComment->trackId},
+                        {"like", true},
+                        {"method", "POST"},
+                        {"url", pendingComment->url},
+                        {"token", pendingComment->oauthToken},
+                        {"body", pendingComment->requestBody},
+                        {"afterCaptcha", afterCaptcha},
+                    };
+                }
                 const std::string js =
                     "(async()=>{if(window.__scVerifyBusy)return;window.__scVerifyBusy=true;"
                     "const v=" + core::safeJsonDump(vj) + ";"
@@ -2001,15 +2025,18 @@ void WebViewHost::handleAuthNavigationCompleted(
                     "  await new Promise(r=>setTimeout(r,100));"
                     "}"
                     "let reqUrl=v.url;"
-                    "if(!reqUrl.includes('app_version=')&&window.__sc_version){reqUrl+=(reqUrl.includes('?')?'&':'?')+'app_version='+encodeURIComponent(window.__sc_version);}"
+                    "if(window.__sc_version){try{const u=new URL(reqUrl);u.searchParams.set('app_version',String(window.__sc_version));reqUrl=u.toString();}catch{if(!reqUrl.includes('app_version=')){reqUrl+=(reqUrl.includes('?')?'&':'?')+'app_version='+encodeURIComponent(window.__sc_version);}}}"
                     "const fire=()=>new Promise((resolve)=>{"
                     "const x=new XMLHttpRequest();x.open(v.method,reqUrl,true);x.withCredentials=true;"
                     "x.setRequestHeader('Accept','application/json, text/javascript, */*; q=0.01');x.setRequestHeader('Authorization','OAuth '+v.token);"
-                    "x.addEventListener('load',()=>{let ch='';if(x.status===403){try{ch=(JSON.parse(x.responseText||'{}').url||'');}catch{}}resolve({status:x.status,error:x.status>=200&&x.status<300?'':('HTTP '+x.status),ch});});"
-                    "x.addEventListener('error',()=>resolve({status:0,error:'Network error',ch:''}));"
-                    "x.addEventListener('abort',()=>resolve({status:403,error:'HTTP 403',ch:''}));"
-                    "x.send();});"
-                    "const finish=(r)=>window.chrome.webview.postMessage({verifyDone:true,trackId:v.trackId,like:v.like,status:r.status,error:r.error});"
+                    "if(v.body){const trimmed=v.body.trimStart();"
+                    "const ct=(trimmed.startsWith('{')||trimmed.startsWith('['))?'application/json':'application/x-www-form-urlencoded; charset=UTF-8';"
+                    "x.setRequestHeader('Content-Type',ct);}"
+                    "x.addEventListener('load',()=>{let ch='';if(x.status===403){try{ch=(JSON.parse(x.responseText||'{}').url||'');}catch{}}resolve({status:x.status,error:x.status>=200&&x.status<300?'':('HTTP '+x.status),ch,text:x.responseText||''});});"
+                    "x.addEventListener('error',()=>resolve({status:0,error:'Network error',ch:'',text:''}));"
+                    "x.addEventListener('abort',()=>resolve({status:403,error:'HTTP 403',ch:'',text:'{\"url\":\"\"}'}));"
+                    "x.send(v.body||null);});"
+                    "const finish=(r)=>window.chrome.webview.postMessage({verifyDone:true,verifyKind:v.kind,trackId:v.trackId,like:v.like,status:r.status,error:r.error,body:r.text||''});"
                     "const r1=await fire();"
                     "if(r1.status>=200&&r1.status<300){finish(r1);return;}"
                     "if(r1.status===403&&!v.afterCaptcha){"
@@ -2021,7 +2048,7 @@ void WebViewHost::handleAuthNavigationCompleted(
                     "window.addEventListener('dd_captcha_passed',onPassed,{once:true});"
                     "window.addEventListener('message',(ev)=>{if(!ev||!ev.data)return;const d=typeof ev.data==='string'?ev.data:JSON.stringify(ev.data);if(d.includes('dd_captcha_passed')||d.includes('\"passed\"')){onPassed();}});"
                     "const iv=setInterval(()=>{const cur=hasDdFrame();if(cur){sawDdFrame=true;}else if(sawDdFrame){onPassed();}},350);"
-                    "setTimeout(()=>{if(!solved&&r1.ch&&!hasDdFrame()){clearInterval(iv);window.location.href=r1.ch;}},900);"
+                    "setTimeout(()=>{if(!solved&&r1.ch&&!hasDdFrame()){clearInterval(iv);window.location.href=r1.ch;}else if(!solved&&!r1.ch&&!hasDdFrame()&&!sawDdFrame){clearInterval(iv);finish(r1);}},2500);"
                     "}else{finish(r1);}"
                     "})();";
                 sender->ExecuteScript(utf8ToWide(js).c_str(), nullptr);

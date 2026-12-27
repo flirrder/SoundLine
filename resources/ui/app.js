@@ -1052,7 +1052,7 @@
       latencyMs: 0,
       summary: "",
     },
-    appVersion: "1.1.0",
+    appVersion: "1.1.1",
     appCommit: "dev",
     update: {
       checking: false,
@@ -7075,7 +7075,7 @@
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
       const siteUrl = "https://flirrder.github.io/SoundLine/";
-      const appVersion = state.appVersion || "1.1.0";
+      const appVersion = state.appVersion || "1.1.1";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
       const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
@@ -7544,6 +7544,13 @@
 
   let ambientCacheUrl = "";
   let ambientCacheCanvas = null;
+  let ambientBass = 0;
+  let ambientBassAvg = 0;
+  let ambientPulse = 0;
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
 
   function renderNowAmbient(artworkUrl) {
     const canvas = document.getElementById("nowAmbientCanvas");
@@ -7885,6 +7892,40 @@
       ctx.setTransform(dpr, 0, 0, dpr * barH, 0, y * dpr);
       ctx.fillStyle = amp >= 0.62 ? cachedSpectrumGrads.hotGrad : amp > 0.04 ? cachedSpectrumGrads.midGrad : cachedSpectrumGrads.lowGrad;
       ctx.fillRect(x, 0, barW, 1);
+    }
+
+    const bassBins = Math.min(5, count);
+    let bassSum = 0;
+    for (let i = 0; i < bassBins; i++) {
+      bassSum += state.spectrumBars[i] || 0;
+    }
+    const rawBass = bassBins > 0 ? (bassSum / bassBins) : 0;
+    const dtSec = Math.min(0.05, Math.max(0.001, (dtMs || 16.67) / 1000));
+    const bassAttack = 1 - Math.exp(-dtSec * 22);
+    const bassDecay = 1 - Math.exp(-dtSec * 7.5);
+    const avgRate = 1 - Math.exp(-dtSec * 2.2);
+
+    ambientBass += (rawBass - ambientBass) * (rawBass > ambientBass ? bassAttack : bassDecay);
+    if (ambientBass < 0.002) ambientBass = 0;
+    ambientBassAvg += (ambientBass - ambientBassAvg) * avgRate;
+    if (ambientBassAvg < 0.002) ambientBassAvg = 0;
+
+    const beatPunch = Math.max(0, (ambientBass - ambientBassAvg) * 1.9);
+    const pulseTarget = Math.min(1, ambientBass * 0.62 + beatPunch);
+    ambientPulse += (pulseTarget - ambientPulse) * (pulseTarget > ambientPulse ? bassAttack : bassDecay);
+    if (ambientPulse < 0.002) ambientPulse = 0;
+
+    const ambientCanvas = document.getElementById("nowAmbientCanvas");
+    if (ambientCanvas && !ambientCanvas.classList.contains("is-empty") && !prefersReducedMotion()) {
+      const isLight = document.documentElement.dataset.theme === "daylight";
+      const baseOp = isLight ? 0.56 : 0.64;
+      const opRange = isLight ? 0.28 : 0.36;
+      const scaleRange = isLight ? 0.024 : 0.036;
+      ambientCanvas.style.opacity = Math.min(1, baseOp + ambientPulse * opRange).toFixed(3);
+      ambientCanvas.style.transform = `scale(${(1.06 + ambientPulse * scaleRange).toFixed(4)})`;
+    }
+    if (ambientPulse > 0.004 || ambientBass > 0.004) {
+      moving = true;
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8832,6 +8873,11 @@
             if (state.comments.trackId !== p.trackId) {
               state.comments = { trackId: p.trackId, items: [], nextHref: "", loading: false, error: "" };
             }
+            const cInp = document.getElementById("commentComposeInput");
+            if (cInp && cInp.value.trim() && cInp.value.trim() === (p.comment.body || "").trim()) {
+              cInp.value = "";
+            }
+            state.lastCommentDraft = "";
             state.comments.items = [p.comment, ...state.comments.items];
             state.nowPlaying.commentCount = (state.nowPlaying.commentCount || 0) + 1;
             if (state.view === "now") renderMain();
