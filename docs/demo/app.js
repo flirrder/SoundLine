@@ -5887,11 +5887,11 @@
     if (state.view === "playlist") {
       const pl = state.playlistDetail.data;
       const isOwnPlaylist = Boolean(pl && state.user && pl.creatorId === state.user.id && !pl.isMix && !pl.isAlbum);
+      const isOwnedPl = Boolean(pl && state.user && !pl.isMix && !pl.isAlbum &&
+        (pl.creatorId === state.user.id || (state.library.playlists || []).some((x) => x.id === pl.id && (!x.creatorId || x.creatorId === state.user.id))));
       if (pl) {
         const tracks = pl.tracks || [];
         const active = isActivePlaylistContext(pl);
-        const isOwnedPl = Boolean(state.user && !pl.isMix && !pl.isAlbum &&
-          (pl.creatorId === state.user.id || (state.library.playlists || []).some((x) => x.id === pl.id && (!x.creatorId || x.creatorId === state.user.id))));
         const defaultKind = isOwnedPl
           ? `${t("ownPlaylistLabel")}${pl.isPublic === false ? " · " + t("privateLabel") : ""}`
           : (pl.isMix ? t("mixLabel") : pl.isAlbum ? t("albumLabel") : t("playlistLabel"));

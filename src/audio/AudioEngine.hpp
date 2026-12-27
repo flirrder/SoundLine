@@ -74,6 +74,7 @@ public:
     [[nodiscard]] int crossfadeSeconds() const;
 
     [[nodiscard]] std::array<float, AudioDsp::kSpectrumBins> spectrumBands();
+    [[nodiscard]] AudioDsp::BeatSnapshot beatSnapshot() const noexcept;
     [[nodiscard]] PlaybackProgress progress();
 
 private:

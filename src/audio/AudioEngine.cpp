@@ -438,6 +438,10 @@ std::array<float, AudioDsp::kSpectrumBins> AudioEngine::spectrumBands() {
     return bars;
 }
 
+AudioDsp::BeatSnapshot AudioEngine::beatSnapshot() const noexcept {
+    return dsp_.beatSnapshot();
+}
+
 size_t AudioEngine::readDeckResampled(Deck& deck, float* out, size_t frameCount, float speed, bool preservePitch) {
     if (frameCount == 0 || !out) {
         return 0;

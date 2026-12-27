@@ -169,6 +169,8 @@ void AudioDsp::resetState() {
         smoothedWet_ = 0.0f;
     }
     reverbClearPending_.store(true, std::memory_order_release);
+    beatResetPending_.store(true, std::memory_order_release);
+    beatLevel_.store(0.0f, std::memory_order_release);
 }
 
 void AudioDsp::resetSpectrum() {
@@ -176,9 +178,18 @@ void AudioDsp::resetSpectrum() {
         s.store(0.0f, std::memory_order_relaxed);
     }
     spectrumWritePos_.store(0, std::memory_order_release);
+    beatResetPending_.store(true, std::memory_order_release);
+    beatLevel_.store(0.0f, std::memory_order_release);
     std::scoped_lock lock(spectrumReadMutex_);
     smoothedSpectrum_.fill(0.0f);
     lastSpectrumWritePos_ = 0;
+}
+
+AudioDsp::BeatSnapshot AudioDsp::beatSnapshot() const noexcept {
+    return BeatSnapshot{
+        beatLevel_.load(std::memory_order_acquire),
+        beatSeq_.load(std::memory_order_acquire),
+    };
 }
 
 void AudioDsp::rebuildFiltersLocked(bool allowResetStates) {
@@ -294,6 +305,18 @@ void AudioDsp::processStereo(float* interleavedStereo, size_t frameCount, float 
         for (auto& a : allpassR_) a.clear();
     }
 
+    if (beatResetPending_.exchange(false, std::memory_order_acquire)) {
+        beatLp1_ = 0.0f;
+        beatLp2_ = 0.0f;
+        beatBlockEnergy_ = 0.0f;
+        beatBlockCount_ = 0;
+        beatAvgEnv_ = 0.0f;
+        prevBassRms_ = 0.0f;
+        beatCooldownFrames_ = 0;
+        beatPulse_ = 0.0f;
+        lastPublishedBeat_ = 0.0f;
+    }
+
     const float boostScale = static_cast<float>(boostPercent_.load(std::memory_order_relaxed)) / 100.0f;
     const float targetGain = masterVolumeGain * boostScale;
     const float revRatio = static_cast<float>(reverbPercent_.load(std::memory_order_relaxed)) / 100.0f;
@@ -367,6 +390,52 @@ void AudioDsp::processStereo(float* interleavedStereo, size_t frameCount, float 
         const float monoVis = mutedOutput ? 0.0f : softLimit(0.5f * (fl + fr) * visScale);
         spectrumRing_[writePos & (kSpectrumWindowSize - 1)].store(monoVis, std::memory_order_relaxed);
         ++writePos;
+
+        // 2-pole ~130 Hz low-pass for dedicated kick/beat onset detection
+        constexpr float kBeatLpAlpha = 0.01835f;
+        constexpr size_t kBeatHopSamples = 441;  // ~10 ms at 44.1 kHz
+        constexpr float kBeatInvHopSamples = 1.0f / static_cast<float>(kBeatHopSamples);
+        beatLp1_ += kBeatLpAlpha * (monoVis - beatLp1_);
+        beatLp2_ += kBeatLpAlpha * (beatLp1_ - beatLp2_);
+        beatBlockEnergy_ += beatLp2_ * beatLp2_;
+        if (++beatBlockCount_ >= kBeatHopSamples) {
+            const float bassRms = std::sqrt(beatBlockEnergy_ * kBeatInvHopSamples);
+            beatBlockEnergy_ = 0.0f;
+            beatBlockCount_ = 0;
+
+            beatAvgEnv_ += (bassRms - beatAvgEnv_) * 0.045f;
+            if (beatCooldownFrames_ > 0) {
+                --beatCooldownFrames_;
+            }
+
+            const float ratio = (beatAvgEnv_ > 0.012f) ? (bassRms / beatAvgEnv_) : 0.0f;
+            const float delta = bassRms - prevBassRms_;
+            prevBassRms_ = bassRms;
+
+            beatPulse_ *= 0.90f;
+            if (beatPulse_ < 0.004f) {
+                beatPulse_ = 0.0f;
+            }
+
+            const bool onset = (beatCooldownFrames_ == 0) && (bassRms > 0.032f) &&
+                               (ratio > 1.26f || (delta > 0.022f && bassRms > beatAvgEnv_ * 1.14f));
+            if (onset) {
+                const float strength = std::clamp(
+                    (ratio - 1.12f) * 1.35f + std::max(0.0f, delta) * 4.5f,
+                    0.55f,
+                    1.0f);
+                beatPulse_ = std::max(beatPulse_, strength);
+                beatCooldownFrames_ = 20;  // ~200 ms refractory period
+                beatSeq_.fetch_add(1, std::memory_order_release);
+            }
+
+            const float subFloor = std::clamp(bassRms * 1.8f, 0.0f, 1.0f) * 0.30f;
+            const float nextLevel = std::max(beatPulse_, subFloor);
+            if (std::abs(nextLevel - lastPublishedBeat_) > 0.001f) {
+                lastPublishedBeat_ = nextLevel;
+                beatLevel_.store(nextLevel, std::memory_order_release);
+            }
+        }
 
         gain += gainStep;
         interleavedStereo[i * 2] = softLimit(fl * gain);

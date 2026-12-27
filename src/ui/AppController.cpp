@@ -534,8 +534,23 @@ void AppController::workerLoop() {
     }
 }
 
+static void appendQuantizedUnitFloat(std::string& out, float value) {
+    const int q = std::clamp(static_cast<int>(value * 1000.0f + 0.5f), 0, 1000);
+    if (q == 0) {
+        out.push_back('0');
+    } else if (q == 1000) {
+        out.push_back('1');
+    } else {
+        out += "0.";
+        if (q < 100) out.push_back('0');
+        if (q < 10) out.push_back('0');
+        out += std::to_string(q);
+    }
+}
+
 void AppController::progressLoop() {
     int tickCount = 0;
+    int progressTickCount = 0;
     bool hadNonZeroSpectrum = false;
     audio::PlaybackState lastEmittedState = audio::PlaybackState::Idle;
     int64_t lastEmittedPosDeci = -1;
@@ -547,7 +562,7 @@ void AppController::progressLoop() {
         const bool inNow = winVisible && uiInNowView_.load(std::memory_order_relaxed);
         const bool overlayActive = overlayServer_.isRunning() && overlayServer_.hasActiveClient();
         const int fps = fpsLimit_.load(std::memory_order_relaxed);
-        const int baseSleepMs = !winVisible ? 260 : (inNow ? (fps <= 30 ? 100 : (fps >= 120 ? 50 : 70)) : 220);
+        const int baseSleepMs = !winVisible ? 260 : (inNow ? (fps <= 30 ? 60 : (fps >= 120 ? 33 : 42)) : 220);
         const int sleepMs = overlayActive ? 24 : baseSleepMs;
         std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
         if (shuttingDown_.load()) {
@@ -578,12 +593,13 @@ void AppController::progressLoop() {
                 }
             }
 
-            const int nowTickMod = fps <= 30 ? 2 : (fps >= 120 ? 4 : 3);
+            const int nowTickMod = fps <= 30 ? 3 : (fps >= 120 ? 6 : 5);
             const bool wantUiTick = ((tickCount % uiTickDiv) == 0);
             const bool emitProgressTick = wantUiTick && (!inNow || ((tickCount % (uiTickDiv * nowTickMod)) == 0));
             ++tickCount;
             const auto p = (emitProgressTick || inNow || overlayActive) ? audio_.progress() : audio::PlaybackProgress{};
             if (emitProgressTick) {
+                ++progressTickCount;
                 if (p.state == audio::PlaybackState::Playing) {
                     consecutiveTrackErrors_.store(0, std::memory_order_relaxed);
                 } else if (p.state == audio::PlaybackState::Error) {
@@ -639,16 +655,16 @@ void AppController::progressLoop() {
                 } else {
                     lastEmittedState = audio::PlaybackState::Idle;
                 }
-                if ((tickCount % (inNow ? 9 : 3)) == 0 || p.state != lastExtState_) {
+                if ((progressTickCount % 3) == 0 || p.state != lastExtState_) {
                     updateExternalIntegrations(p);
                 }
                 if (overlayServer_.isRunning()) {
                     pushStreamOverlayState(p);
                 }
-                if (p.state == audio::PlaybackState::Playing && (tickCount % (inNow ? 140 : 45)) == 0) {
+                if (p.state == audio::PlaybackState::Playing && (progressTickCount % 28) == 0) {
                     persistPlaybackState();
                 }
-                if (!explicitSignOut_.load() && (tickCount % (inNow ? 90 : 30)) == 0) {
+                if (!explicitSignOut_.load() && (progressTickCount % 18) == 0) {
                     if (sessionRestorePending_.load()) {
                         if (scClient_.hasAuthToken() && !isCurrentOAuthTokenExpired()) {
                             tryRecoverSessionAsync();
@@ -682,30 +698,40 @@ void AppController::progressLoop() {
                             break;
                         }
                     }
-                    if (overlayActive) {
-                        std::string json;
-                        json.reserve(bars.size() * 6 + 4);
-                        json.push_back('[');
+                    const bool emitUiSpectrum = wantUiSpectrum && (anyNonZero || hadNonZeroSpectrum);
+                    if (overlayActive || emitUiSpectrum) {
+                        std::string barsJson;
+                        barsJson.reserve(bars.size() * 6 + 4);
+                        barsJson.push_back('[');
                         for (size_t i = 0; i < bars.size(); ++i) {
-                            if (i > 0) json.push_back(',');
-                            const int q = std::clamp(static_cast<int>(bars[i] * 1000.0f + 0.5f), 0, 1000);
-                            if (q == 0) {
-                                json.push_back('0');
-                            } else if (q == 1000) {
-                                json.push_back('1');
-                            } else {
-                                json += "0.";
-                                if (q < 100) json.push_back('0');
-                                if (q < 10) json.push_back('0');
-                                json += std::to_string(q);
+                            if (i > 0) barsJson.push_back(',');
+                            appendQuantizedUnitFloat(barsJson, bars[i]);
+                        }
+                        barsJson.push_back(']');
+                        if (emitUiSpectrum) {
+                            hadNonZeroSpectrum = anyNonZero;
+                            const auto beat = audio_.beatSnapshot();
+                            EmitEnvelopeFn fn;
+                            {
+                                std::scoped_lock lock(cbMutex_);
+                                fn = emitEnvelope_;
+                            }
+                            if (fn) {
+                                std::string env;
+                                env.reserve(barsJson.size() + 88);
+                                env += "{\"event\":\"spectrumUpdated\",\"payload\":{\"bars\":";
+                                env += barsJson;
+                                env += ",\"beat\":";
+                                appendQuantizedUnitFloat(env, anyNonZero ? beat.level : 0.0f);
+                                env += ",\"beatSeq\":";
+                                env += std::to_string(beat.seq);
+                                env += "}}";
+                                fn(std::move(env));
                             }
                         }
-                        json.push_back(']');
-                        overlayServer_.setSpectrumJson(std::move(json));
-                    }
-                    if (wantUiSpectrum && (anyNonZero || hadNonZeroSpectrum)) {
-                        hadNonZeroSpectrum = anyNonZero;
-                        emit("spectrumUpdated", {{"bars", bars}});
+                        if (overlayActive) {
+                            overlayServer_.setSpectrumJson(std::move(barsJson));
+                        }
                     } else if (anyNonZero) {
                         hadNonZeroSpectrum = true;
                     }

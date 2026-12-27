@@ -2837,14 +2837,14 @@ body.is-maximized .app-shell {
   height: 100%;
   display: block;
   object-fit: cover;
-  transform: scale(1.06);
-  opacity: 0.64;
+  transform: scale(1.05);
+  opacity: 0.52;
   will-change: opacity, transform;
 }
 
 html[data-theme="daylight"] .now-ambient-canvas,
 html[data-theme="daylight"] .now-ambient-img {
-  opacity: 0.56;
+  opacity: 0.46;
 }
 
 .now-ambient-canvas.is-empty,

@@ -1052,7 +1052,7 @@
       latencyMs: 0,
       summary: "",
     },
-    appVersion: "1.1.1",
+    appVersion: "1.1.2",
     appCommit: "dev",
     update: {
       checking: false,
@@ -1172,6 +1172,8 @@
     spectrumPeaks: new Array(64).fill(0),
     spectrumCount: 24,
     spectrumRafId: 0,
+    beatLevel: 0,
+    lastBeatSeq: 0,
     windowHidden: false,
   };
 
@@ -5924,11 +5926,11 @@
     if (state.view === "playlist") {
       const pl = state.playlistDetail.data;
       const isOwnPlaylist = Boolean(pl && state.user && pl.creatorId === state.user.id && !pl.isMix && !pl.isAlbum);
+      const isOwnedPl = Boolean(pl && state.user && !pl.isMix && !pl.isAlbum &&
+        (pl.creatorId === state.user.id || (state.library.playlists || []).some((x) => x.id === pl.id && (!x.creatorId || x.creatorId === state.user.id))));
       if (pl) {
         const tracks = pl.tracks || [];
         const active = isActivePlaylistContext(pl);
-        const isOwnedPl = Boolean(state.user && !pl.isMix && !pl.isAlbum &&
-          (pl.creatorId === state.user.id || (state.library.playlists || []).some((x) => x.id === pl.id && (!x.creatorId || x.creatorId === state.user.id))));
         const defaultKind = isOwnedPl
           ? `${t("ownPlaylistLabel")}${pl.isPublic === false ? " · " + t("privateLabel") : ""}`
           : (pl.isMix ? t("mixLabel") : pl.isAlbum ? t("albumLabel") : t("playlistLabel"));
@@ -7075,7 +7077,7 @@
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
       const siteUrl = "https://flirrder.github.io/SoundLine/";
-      const appVersion = state.appVersion || "1.1.1";
+      const appVersion = state.appVersion || "1.1.2";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
       const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
@@ -7544,9 +7546,11 @@
 
   let ambientCacheUrl = "";
   let ambientCacheCanvas = null;
-  let ambientBass = 0;
-  let ambientBassAvg = 0;
+  let cachedAmbientEl = null;
+  let lastAmbientOp = "";
+  let lastAmbientScale = "";
   let ambientPulse = 0;
+  let ambientBeatImpulse = 0;
   const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function prefersReducedMotion() {
     return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
@@ -7853,9 +7857,9 @@
     }
     const barW = Math.max(4, (w - gap * (count - 1)) / count);
     const dtScale = Math.min(2.5, Math.max(0.12, (dtMs || 16.67) / 16.67));
-    const attackRate = 1 - Math.pow(1 - 0.55, dtScale);
-    const decayRate = 1 - Math.pow(1 - 0.32, dtScale);
-    const peakDrop = 0.009 * dtScale;
+    const attackRate = 1 - Math.pow(1 - 0.38, dtScale);
+    const decayRate = 1 - Math.pow(1 - 0.19, dtScale);
+    const peakDrop = 0.0065 * dtScale;
     let moving = false;
 
     for (let i = 0; i < count; i++) {
@@ -7894,37 +7898,37 @@
       ctx.fillRect(x, 0, barW, 1);
     }
 
-    const bassBins = Math.min(5, count);
-    let bassSum = 0;
-    for (let i = 0; i < bassBins; i++) {
-      bassSum += state.spectrumBars[i] || 0;
-    }
-    const rawBass = bassBins > 0 ? (bassSum / bassBins) : 0;
     const dtSec = Math.min(0.05, Math.max(0.001, (dtMs || 16.67) / 1000));
-    const bassAttack = 1 - Math.exp(-dtSec * 22);
-    const bassDecay = 1 - Math.exp(-dtSec * 7.5);
-    const avgRate = 1 - Math.exp(-dtSec * 2.2);
-
-    ambientBass += (rawBass - ambientBass) * (rawBass > ambientBass ? bassAttack : bassDecay);
-    if (ambientBass < 0.002) ambientBass = 0;
-    ambientBassAvg += (ambientBass - ambientBassAvg) * avgRate;
-    if (ambientBassAvg < 0.002) ambientBassAvg = 0;
-
-    const beatPunch = Math.max(0, (ambientBass - ambientBassAvg) * 1.9);
-    const pulseTarget = Math.min(1, ambientBass * 0.62 + beatPunch);
-    ambientPulse += (pulseTarget - ambientPulse) * (pulseTarget > ambientPulse ? bassAttack : bassDecay);
+    ambientBeatImpulse *= Math.exp(-dtSec * 4.8);
+    if (ambientBeatImpulse < 0.003) ambientBeatImpulse = 0;
+    const beatTarget = Math.min(1, Math.max(Math.max(0, Math.min(1, state.beatLevel || 0)) * 0.65, ambientBeatImpulse));
+    const beatAttack = 1 - Math.exp(-dtSec * 20);
+    const beatDecay = 1 - Math.exp(-dtSec * 5.2);
+    ambientPulse += (beatTarget - ambientPulse) * (beatTarget > ambientPulse ? beatAttack : beatDecay);
     if (ambientPulse < 0.002) ambientPulse = 0;
 
-    const ambientCanvas = document.getElementById("nowAmbientCanvas");
-    if (ambientCanvas && !ambientCanvas.classList.contains("is-empty") && !prefersReducedMotion()) {
-      const isLight = document.documentElement.dataset.theme === "daylight";
-      const baseOp = isLight ? 0.56 : 0.64;
-      const opRange = isLight ? 0.28 : 0.36;
-      const scaleRange = isLight ? 0.024 : 0.036;
-      ambientCanvas.style.opacity = Math.min(1, baseOp + ambientPulse * opRange).toFixed(3);
-      ambientCanvas.style.transform = `scale(${(1.06 + ambientPulse * scaleRange).toFixed(4)})`;
+    if (!cachedAmbientEl || !cachedAmbientEl.isConnected) {
+      cachedAmbientEl = document.getElementById("nowAmbientCanvas");
+      lastAmbientOp = "";
+      lastAmbientScale = "";
     }
-    if (ambientPulse > 0.004 || ambientBass > 0.004) {
+    if (cachedAmbientEl && !cachedAmbientEl.classList.contains("is-empty") && !prefersReducedMotion()) {
+      const isLight = document.documentElement.dataset.theme === "daylight";
+      const baseOp = isLight ? 0.46 : 0.52;
+      const opRange = isLight ? 0.40 : 0.48;
+      const scaleRange = isLight ? 0.038 : 0.050;
+      const nextOp = Math.min(1, baseOp + ambientPulse * opRange).toFixed(3);
+      const nextScale = `scale(${(1.05 + ambientPulse * scaleRange).toFixed(4)})`;
+      if (nextOp !== lastAmbientOp) {
+        lastAmbientOp = nextOp;
+        cachedAmbientEl.style.opacity = nextOp;
+      }
+      if (nextScale !== lastAmbientScale) {
+        lastAmbientScale = nextScale;
+        cachedAmbientEl.style.transform = nextScale;
+      }
+    }
+    if (ambientPulse > 0.004 || ambientBeatImpulse > 0.004 || (state.beatLevel || 0) > 0.004) {
       moving = true;
     }
 
@@ -9039,8 +9043,18 @@
         case "spectrumUpdated":
           if (Array.isArray(p.bars) && p.bars.length > 0) {
             state.spectrumTarget = p.bars;
-            if (state.view === "now") scheduleSpectrumDraw();
           }
+          if (typeof p.beat === "number") {
+            state.beatLevel = Math.max(0, Math.min(1, p.beat));
+          }
+          if (typeof p.beatSeq === "number" && p.beatSeq !== state.lastBeatSeq) {
+            const firstSync = state.lastBeatSeq === 0;
+            state.lastBeatSeq = p.beatSeq;
+            if (!firstSync && state.beatLevel > 0.06) {
+              ambientBeatImpulse = Math.max(ambientBeatImpulse, Math.min(1, Math.max(0.75, state.beatLevel)));
+            }
+          }
+          if (state.view === "now") scheduleSpectrumDraw();
           break;
 
         case "settingsUpdated":

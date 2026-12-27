@@ -50,9 +50,15 @@ public:
     void setNormalizeEnabled(bool enabled);
     [[nodiscard]] bool normalizeEnabled() const;
 
+    struct BeatSnapshot {
+        float level = 0.0f;
+        uint32_t seq = 0;
+    };
+
     void resetState();
     void processStereo(float* interleavedStereo, size_t frameCount, float masterVolumeGain);
     void computeSpectrum(std::array<float, kSpectrumBins>& outBars);
+    [[nodiscard]] BeatSnapshot beatSnapshot() const noexcept;
     void resetSpectrum();
 
 private:
@@ -137,6 +143,20 @@ private:
 
     std::array<std::atomic<float>, kSpectrumWindowSize> spectrumRing_{};
     std::atomic<uint64_t> spectrumWritePos_{0};
+
+    // Real-time low-pass kick/beat detector (runs on unsmoothed audio in processStereo)
+    std::atomic<bool> beatResetPending_{false};
+    float beatLp1_ = 0.0f;
+    float beatLp2_ = 0.0f;
+    float beatBlockEnergy_ = 0.0f;
+    size_t beatBlockCount_ = 0;
+    float beatAvgEnv_ = 0.0f;
+    float prevBassRms_ = 0.0f;
+    int beatCooldownFrames_ = 0;
+    float beatPulse_ = 0.0f;
+    float lastPublishedBeat_ = 0.0f;
+    std::atomic<float> beatLevel_{0.0f};
+    std::atomic<uint32_t> beatSeq_{0};
 
     std::mutex spectrumReadMutex_;
     std::array<float, kSpectrumBins> smoothedSpectrum_{};

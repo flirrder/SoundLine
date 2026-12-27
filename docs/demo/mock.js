@@ -117,7 +117,7 @@
     const a = m && m.action, p = (m && m.payload) || {};
     switch (a) {
       case "init":
-        emit("bootstrap", { user: { id: 1, username: "demo", permalink: "demo", avatarUrl: art(3), followersCount: 12, likesCount: 148 }, appVersion: "1.1.1", appCommit: "demo", settings: S.set, audioDevices: [{ id: "", name: "Default output", isDefault: true }], pinnedPlaylists: [], cacheBytes: 214e6, dislikedIds: [], dislikedCount: 0 });
+        emit("bootstrap", { user: { id: 1, username: "demo", permalink: "demo", avatarUrl: art(3), followersCount: 12, likesCount: 148 }, appVersion: "1.1.2", appCommit: "demo", settings: S.set, audioDevices: [{ id: "", name: "Default output", isDefault: true }], pinnedPlaylists: [], cacheBytes: 214e6, dislikedIds: [], dislikedCount: 0 });
         announce(); progress("paused");
         ["loadDiscover", "loadLikes", "loadLibrary", "loadOffline", "refreshOnline"].forEach((x) => handle({ action: x, payload: {} }));
         setTimeout(() => { const sp = document.getElementById("splashScreen"); if (sp) sp.classList.add("hidden"); document.body.classList.remove("splash-open"); }, 0);
