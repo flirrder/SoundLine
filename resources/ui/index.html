@@ -130,17 +130,9 @@
 
         <div class="topbar-right">
           <div class="topbar-actions no-drag">
-            <button class="wave-pill-btn" id="btnTopWave" type="button">
-              <span class="wave-pill-dot" aria-hidden="true"></span>
-              <span data-i18n="waveTab">Моя волна</span>
-            </button>
-            <button class="btn-secondary btn-compact" id="btnToggleQueue" type="button">
-              <span class="inline-icon" data-icon="queue" data-icon-size="15"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
-              <span data-i18n="queue">Очередь</span>
-              <span class="mono-count" id="queueCountBadge">0</span>
-            </button>
-            <button class="icon-btn" id="btnRefresh" type="button" data-i18n-title="refresh" title="Обновить" data-icon="refresh" data-icon-size="15">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <button class="btn-secondary btn-compact topbar-refresh-btn" id="btnRefresh" type="button" data-i18n-title="refresh" title="Обновить">
+              <span class="inline-icon" data-icon="refresh" data-icon-size="14"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span>
+              <span data-i18n="refresh">Обновить</span>
             </button>
           </div>
 
@@ -268,10 +260,13 @@
       </div>
 
       <div class="player-right">
-        <span class="codec-label" id="codecLabel"></span>
         <button class="btn-secondary btn-compact dsp-trigger" id="btnDsp" type="button" title="Усиление и эквалайзер">
           <span class="inline-icon" data-icon="sliders" data-icon-size="14"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
           <span class="dsp-badge-text" id="dspBadgeText">100%</span>
+        </button>
+        <button class="btn-secondary btn-compact queue-trigger" id="btnToggleQueue" type="button" data-i18n-title="queue" title="Очередь">
+          <span class="inline-icon" data-icon="queue" data-icon-size="14"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+          <span class="mono-count" id="queueCountBadge">0</span>
         </button>
         <button class="icon-btn" id="btnMute" type="button" data-i18n-title="mute" title="Без звука">
           <svg id="iconVolOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -492,6 +487,19 @@
         <button class="btn-ghost btn-compact" id="btnChangelogGithub" type="button" data-i18n="whatsNewGithubBtn">Открыть на GitHub</button>
         <button class="btn-secondary btn-compact" id="btnChangelogCloseFooter" type="button" data-i18n="closeBtn">Закрыть</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Wave taste configuration modal -->
+  <div class="modal-backdrop hidden" id="tasteConfigModal">
+    <div class="modal-card modal-card-taste" role="dialog" aria-modal="true" aria-labelledby="tasteModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="tasteModalTitle">Настройка вкуса</h2>
+        <button class="icon-btn" id="btnCloseTasteModal" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="tasteModalBody"></div>
     </div>
   </div>
 
