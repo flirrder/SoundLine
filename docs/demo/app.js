@@ -75,6 +75,13 @@
       shareOnlinePresenceHint: "Отправляет только анонимный SHA-256 хэш ПК и статус «играет/нет», без аккаунта и треков",
       checkUpdatesBtn: "Проверить обновления",
       checkingUpdatesBtn: "Проверка…",
+      whatsNewBtn: "Что нового?",
+      whatsNewTitle: "Что нового",
+      whatsNewLoading: "Загружаем список изменений с GitHub…",
+      whatsNewEmpty: "Не удалось загрузить историю изменений.",
+      whatsNewGithubBtn: "Открыть на GitHub",
+      whatsNewPendingTag: "Новое обновление",
+      closeBtn: "Закрыть",
       installUpdateBtn: "Обновить и перезапустить",
       installingUpdateBtn: "Загрузка",
       updateAvailableTitle: "Доступно обновление",
@@ -94,6 +101,16 @@
       globalHotkeys: "Глобальные медиаклавиши",
       discordRpc: "Активность Discord",
       discordRpcHint: "Показывает текущий трек, паузу или активный раздел меню",
+      overlayTitle: "Мини-плеер для стрима (OBS)",
+      overlayHint: "Локальный HTML-виджет для OBS Browser Source с синхронизацией темы, времени и обложки",
+      overlayPortLabel: "Порт",
+      overlayNormalLabel: "Обычный",
+      overlayCompactLabel: "Компактный",
+      overlayCopyBtn: "Копировать",
+      overlayOpenBtn: "Открыть",
+      overlayRunning: "Работает",
+      overlayStopped: "Выключен",
+      overlayParamsHint: "Параметры URL: ?bg=transparent · ?bg=solid · ?hidePaused=0 · ?align=right · ?viz=0 · ?theme=obsidian",
       networkModeLabel: "Режим подключения",
       networkModeHint: "В режиме «Авто» при блокировке в РФ включается DoH + SNI-фрагментация без VPN",
       netAutoOpt: "Авто (РФ-обход без VPN)",
@@ -166,8 +183,8 @@
       commentsError: "Не удалось загрузить комментарии",
       waveTab: "Моя волна",
       followingTab: "Подписки",
-      waveKicker: "Бесконечный поток по вашим интересам",
-      wavePlayingTag: "В эфире · Бесконечный поток",
+      waveKicker: "Персональный поток",
+      wavePlayingTag: "В эфире · бесконечный поток",
       waveTitle: "Моя волна",
       waveUpNextTitle: "Далее в волне",
       waveDislikeHint: "«Не моё» скрывает трек из подборки",
@@ -184,7 +201,7 @@
       emptyStream: "В ленте подписок пока пусто. Подпишитесь на артистов в SoundCloud или включите «Мою волну»",
       streamErrorTitle: "Не удалось загрузить ленту",
       streamPlaylistsTitle: "Плейлисты и альбомы",
-      tasteBasedOn: "Ваш профиль вкуса:",
+      tasteBasedOn: "Профиль вкуса",
       streamSummaryFmt: "В ленте: {tracks} треков · {playlists} плейлистов",
       retry: "Повторить",
       refreshing: "Обновление...",
@@ -310,7 +327,7 @@
       mixLabGenerating: "Ищем похожие треки и собираем микс...",
       mixLabQuickSeedsLabel: "Быстрый выбор из недавних",
       mixLabBuildNewBtn: "Новый подбор",
-      tasteSyncFmt: "Профиль вкуса: {time} · обновление каждые 12 ч",
+      tasteSyncFmt: "Обновлён {time} · каждые 12 ч",
       tasteSyncBtn: "Обновить вкус",
       tasteSourcesBtn: "Настроить вкус",
       tasteSourcesHint: "Что учитывать при расчёте профиля вкуса и «Моей волны»:",
@@ -548,6 +565,13 @@
       shareOnlinePresenceHint: "Sends only an anonymous SHA-256 device hash and playing/idle status — no account or track info",
       checkUpdatesBtn: "Check for updates",
       checkingUpdatesBtn: "Checking…",
+      whatsNewBtn: "What's new?",
+      whatsNewTitle: "What's new",
+      whatsNewLoading: "Loading changelog from GitHub…",
+      whatsNewEmpty: "Unable to load changelog.",
+      whatsNewGithubBtn: "Open on GitHub",
+      whatsNewPendingTag: "New update",
+      closeBtn: "Close",
       installUpdateBtn: "Update & restart",
       installingUpdateBtn: "Downloading",
       updateAvailableTitle: "Update available",
@@ -567,6 +591,16 @@
       globalHotkeys: "Global media keys",
       discordRpc: "Discord Rich Presence",
       discordRpcHint: "Shows active track, paused state, or browsing menu",
+      overlayTitle: "Stream overlay (OBS)",
+      overlayHint: "Local HTML widget for OBS Browser Source with live theme, progress, and cover sync",
+      overlayPortLabel: "Port",
+      overlayNormalLabel: "Normal",
+      overlayCompactLabel: "Compact",
+      overlayCopyBtn: "Copy",
+      overlayOpenBtn: "Open",
+      overlayRunning: "Running",
+      overlayStopped: "Stopped",
+      overlayParamsHint: "URL options: ?bg=transparent · ?bg=solid · ?hidePaused=0 · ?align=right · ?viz=0 · ?theme=obsidian",
       networkModeLabel: "Connection mode",
       networkModeHint: "Auto mode engages DoH + SNI fragmentation when ISP DPI blocks SoundCloud",
       netAutoOpt: "Auto (RU Bypass without VPN)",
@@ -639,8 +673,8 @@
       commentsError: "Failed to load comments",
       waveTab: "My Wave",
       followingTab: "Following",
-      waveKicker: "Infinite personalized stream",
-      wavePlayingTag: "Live • Infinite stream",
+      waveKicker: "Personalized stream",
+      wavePlayingTag: "Live · infinite stream",
       waveTitle: "My Wave",
       waveUpNextTitle: "Up next",
       waveDislikeHint: "Dislike hides a track from the wave",
@@ -657,7 +691,7 @@
       emptyStream: "Your following stream is empty. Follow artists on SoundCloud or switch to My Wave",
       streamErrorTitle: "Failed to load stream",
       streamPlaylistsTitle: "Playlists & albums",
-      tasteBasedOn: "Your taste profile:",
+      tasteBasedOn: "Taste profile",
       streamSummaryFmt: "In your feed: {tracks} tracks · {playlists} playlists",
       retry: "Retry",
       refreshing: "Refreshing...",
@@ -783,9 +817,9 @@
       mixLabGenerating: "Finding similar tracks and building mix...",
       mixLabQuickSeedsLabel: "Quick add from recent",
       mixLabBuildNewBtn: "New mix",
-      tasteSyncFmt: "Taste sync: {time} · auto every 12h",
+      tasteSyncFmt: "Updated {time} · every 12h",
       tasteSyncBtn: "Refresh taste",
-      tasteSourcesBtn: "Configure sources",
+      tasteSourcesBtn: "Taste sources",
       tasteSourcesHint: "Select what feeds your Taste Profile and My Wave:",
       tasteSourceLikes: "Likes",
       tasteSourceHistory: "History",
@@ -996,6 +1030,9 @@
       autoCheckUpdates: true,
       autoInstallUpdates: true,
       shareOnlinePresence: true,
+      streamOverlayEnabled: false,
+      streamOverlayPort: 47890,
+      streamOverlayRunning: false,
       networkMode: "auto",
       customProxy: "",
       tasteUseLikes: true,
@@ -1015,7 +1052,7 @@
       latencyMs: 0,
       summary: "",
     },
-    appVersion: "1.0.0",
+    appVersion: "1.2.0",
     appCommit: "dev",
     update: {
       checking: false,
@@ -1135,6 +1172,8 @@
     spectrumPeaks: new Array(64).fill(0),
     spectrumCount: 24,
     spectrumRafId: 0,
+    beatLevel: 0,
+    lastBeatSeq: 0,
     windowHidden: false,
   };
 
@@ -1265,6 +1304,53 @@
     if (c2) mainEl.style.setProperty("--page-ambient-2", c2);
     else mainEl.style.removeProperty("--page-ambient-2");
     mainEl.classList.add("has-ambient-tint");
+  }
+
+  let lastWavePalette = { c1: "", c2: "" };
+
+  function getWaveAmbientArtworkUrl() {
+    if (state.playbackContext && state.playbackContext.kind === "wave" && state.nowPlaying && state.nowPlaying.artworkUrl) {
+      return String(state.nowPlaying.artworkUrl).trim();
+    }
+    const list = state.wave && Array.isArray(state.wave.tracks) ? state.wave.tracks : [];
+    for (let i = 0; i < list.length; i++) {
+      const url = list[i] && list[i].artworkUrl ? String(list[i].artworkUrl).trim() : "";
+      if (url) return url;
+    }
+    return "";
+  }
+
+  function applyWaveStagePalette(c1, c2) {
+    const stage = document.getElementById("waveStage");
+    if (c1 || c2) {
+      lastWavePalette = { c1: c1 || "", c2: c2 || c1 || "" };
+    }
+    if (!stage) return;
+    if (lastWavePalette.c1) stage.style.setProperty("--wave-c1", lastWavePalette.c1);
+    else stage.style.removeProperty("--wave-c1");
+    if (lastWavePalette.c2) stage.style.setProperty("--wave-c2", lastWavePalette.c2);
+    else stage.style.removeProperty("--wave-c2");
+  }
+
+  function applyWaveAmbientFromCurrent() {
+    const stage = document.getElementById("waveStage");
+    if (!stage) return;
+    // Apply last known palette immediately so re-renders never flash back to default
+    if (lastWavePalette.c1 || lastWavePalette.c2) {
+      applyWaveStagePalette(lastWavePalette.c1, lastWavePalette.c2);
+    }
+    const url = getWaveAmbientArtworkUrl();
+    if (!url) return;
+    stage.dataset.ambientUrl = url;
+    const cached = state.avatarPaletteCache.get(url);
+    if (cached) {
+      applyWaveStagePalette(cached.c1, cached.c2);
+      return;
+    }
+    if (!pendingPaletteUrls.has(url)) {
+      pendingPaletteUrls.add(url);
+      send("loadImagePalette", { url });
+    }
   }
 
   function applyPageAmbientFromImage(imgUrl) {
@@ -2287,6 +2373,8 @@
     if (waveBanner) {
       const waveActive = Boolean(state.playbackContext && state.playbackContext.kind === "wave");
       waveBanner.classList.toggle("is-playing", waveActive);
+      const waveStage = waveBanner.closest(".wave-stage");
+      if (waveStage) waveStage.classList.toggle("is-playing", waveActive);
       const kickerText = document.getElementById("waveKickerText");
       if (kickerText) {
         kickerText.textContent = waveActive ? t("wavePlayingTag") : t("waveKicker");
@@ -4054,7 +4142,6 @@
                 <div class="section-head-left">
                   <h2 class="section-title">${escapeHtml(t("spectrumTitle"))}</h2>
                   <span class="section-meta" id="nowSpectrumBandBadge">${state.spectrumCount || 24}-band</span>
-                  <span class="section-meta${state.codecLabel ? "" : " hidden"}" id="nowCodecLabel">${state.codecLabel ? escapeHtml(`· ${state.codecLabel}`) : ""}</span>
                 </div>
                 <button class="spectrum-chain-btn ${isDspModified() ? "active" : ""}" id="nowSpectrumChainBtn" type="button">${escapeHtml(getDspChainSummary())}</button>
               </div>
@@ -4324,8 +4411,14 @@
         state.wave.basis === "following" ? "waveBasisFollowing" :
         state.wave.basis === "mixes" ? "waveBasisMixes" : "waveBasisCharts";
 
+      if (isWaveTab) {
+        const initWaveStyle = lastWavePalette.c1
+          ? ` style="--wave-c1:${escapeHtml(lastWavePalette.c1)};--wave-c2:${escapeHtml(lastWavePalette.c2 || lastWavePalette.c1)}"`
+          : "";
+        html += `<div class="wave-stage ${waveActive ? "is-playing" : ""}" id="waveStage"${initWaveStyle}>`;
+      }
       html += `
-        <div class="stream-top-row">
+        <div class="stream-top-row ${isWaveTab ? "is-on-wave" : ""}">
           <div class="tab-row">
             <button class="tab-btn ${isWaveTab ? "active" : ""}" data-stream-tab="wave" type="button">${escapeHtml(t("waveTab"))}</button>
             <button class="tab-btn ${!isWaveTab ? "active" : ""}" data-stream-tab="following" type="button">${escapeHtml(t("followingTab"))}</button>
@@ -4338,10 +4431,6 @@
         const tp = state.tasteProfile || {};
         const tasteArtists = (state.wave.tasteArtists && state.wave.tasteArtists.length > 0) ? state.wave.tasteArtists : (tp.artists || []);
         const tasteGenres = (state.wave.tasteGenres && state.wave.tasteGenres.length > 0) ? state.wave.tasteGenres : (tp.genres || []);
-        const tasteTokens = [
-          ...tasteArtists.slice(0, 4).map((a) => escapeHtml(a)),
-          ...tasteGenres.slice(0, 3).map((g) => `#${escapeHtml(g)}`),
-        ];
         const syncTimeStr = tp.updatedAtSec
           ? new Date(Number(tp.updatedAtSec) * 1000).toLocaleTimeString(state.lang === "ru" ? "ru-RU" : "en-US", { hour: "2-digit", minute: "2-digit" })
           : "—";
@@ -4375,109 +4464,39 @@
         if (minPlaysBadge) {
           waveSubText = `${waveSubText} · ${minPlaysBadge}`;
         }
-        const draft = state.tasteDraft || {
-          tasteUseLikes: state.settings.tasteUseLikes !== false,
-          tasteUseHistory: state.settings.tasteUseHistory !== false,
-          tasteUseStats: state.settings.tasteUseStats !== false,
-          tasteUseMixes: state.settings.tasteUseMixes !== false,
-          waveMinPlays: minPlaysVal,
-        };
-        const draftMinPlays = Number(draft.waveMinPlays ?? minPlaysVal);
-        const tasteChipsHtml = tasteTokens.length > 0
-          ? `<div class="wave-taste-row">
-              <span class="wave-taste-label">${escapeHtml(t("tasteBasedOn"))}</span>
-              <span class="wave-taste-items">
-                ${tasteArtists.slice(0, 4).map((a) => `<span class="wave-taste-item">${escapeHtml(a)}</span>`).join("")}
-                ${tasteGenres.slice(0, 3).map((g) => `<span class="wave-taste-item is-genre">#${escapeHtml(g)}</span>`).join("")}
-              </span>
-            </div>`
-          : `<div class="wave-taste-row"><span class="wave-taste-label">${escapeHtml(waveSubText)}</span></div>`;
-        const syncMetaHtml = `<div class="wave-taste-meta"><span>${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span></div>`;
+        const syncMetaText = t("tasteSyncFmt").replace("{time}", syncTimeStr);
         const hasCustomTasteFilter = !allSourcesActive || minPlaysVal > 0;
-        const tasteConfigPanelHtml = state.tasteConfigOpen ? `
-          <div class="taste-config-panel" id="tasteConfigPanel">
-            <div class="taste-config-grid">
-              <div class="taste-config-col">
-                <div class="taste-config-head">
-                  <span class="taste-filter-label">${escapeHtml(t("tasteSourcesGroupLabel"))}</span>
-                  <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
-                </div>
-                <div class="taste-source-pills">
-                  ${tasteSourceDefs.map((item) => {
-                    const on = draft[item.key] !== false;
-                    return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
-                  }).join("")}
-                </div>
-              </div>
-              <div class="taste-config-col">
-                <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
-                <div class="taste-source-pills">
-                  ${minPlaysOpts.map((opt) => {
-                    const active = draftMinPlays === opt.val;
-                    return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
-                  }).join("")}
-                </div>
-              </div>
-            </div>
-            <div class="taste-config-footer">
-              <span class="taste-config-hint">${escapeHtml(t("tasteSourcesHint"))}</span>
-              <div class="taste-config-actions">
-                <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
-              </div>
-            </div>
-          </div>
-        ` : "";
-
-        const waveArts = [];
-        const seenArts = new Set();
-        for (const tr of (state.wave.tracks || [])) {
-          const url = tr && tr.artworkUrl ? String(tr.artworkUrl).trim() : "";
-          if (url && !seenArts.has(url)) {
-            seenArts.add(url);
-            waveArts.push(url);
-            if (waveArts.length >= 3) break;
-          }
-        }
-        const renderArtSlot = (idx, slotNum) => {
-          const url = waveArts[idx] || "";
-          if (url) {
-            return `<div class="wave-art-card slot-${slotNum}"><img src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer" /></div>`;
-          }
-          return `<div class="wave-art-card slot-${slotNum} is-empty">${renderIcon("disc", slotNum === 1 ? 38 : 26)}</div>`;
-        };
+        const shortRefreshLabel = state.wave.loading ? t("refreshing") : t("refresh");
 
         html += `
           <section class="wave-banner ${waveActive ? "is-playing" : ""}" id="waveBanner">
-            <div class="wave-copy">
-              <div class="wave-kicker">
-                <span class="wave-live-dot"></span>
-                <span id="waveKickerText">${escapeHtml(waveActive ? t("wavePlayingTag") : t("waveKicker"))}</span>
+            <div class="wave-hero-row">
+              <div class="wave-copy">
+                <div class="wave-kicker">
+                  <span class="wave-live-dot"></span>
+                  <span id="waveKickerText">${escapeHtml(waveActive ? t("wavePlayingTag") : t("waveKicker"))}</span>
+                </div>
+                <h1 class="wave-title">${escapeHtml(t("waveTitle"))}</h1>
+                <p class="wave-sub">${escapeHtml(waveSubText)}</p>
               </div>
-              <h1 class="wave-title">${escapeHtml(t("waveTitle"))}</h1>
-              <p class="wave-sub">${escapeHtml(waveSubText)}</p>
-              <div class="wave-controls">
-                <button class="btn-accent wave-play-btn" id="btnStartWave" type="button">
+              <div class="wave-hero-actions">
+                <button class="btn-primary wave-play-btn" id="btnStartWave" type="button">
                   ${showWavePause ? PAUSE_SVG : PLAY_SVG}<span>${escapeHtml(waveBtnLabel)}</span>
                 </button>
                 <button class="btn-secondary wave-sec-btn" id="btnSyncTasteNow" type="button" ${state.wave.loading ? "disabled" : ""}>
-                  ${REFRESH_SVG}<span>${escapeHtml(state.wave.loading ? t("refreshing") : t("tasteSyncBtn"))}</span>
-                </button>
-                <button class="btn-secondary wave-sec-btn ${(state.tasteConfigOpen || hasCustomTasteFilter) ? "active" : ""}" id="btnToggleTasteConfig" type="button">
-                  ${renderIcon("settings", 13)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span>
+                  ${REFRESH_SVG}<span>${escapeHtml(shortRefreshLabel)}</span>
                 </button>
               </div>
             </div>
-            <div class="wave-art-collage" aria-hidden="true">
-              ${renderArtSlot(2, 3)}
-              ${renderArtSlot(1, 2)}
-              ${renderArtSlot(0, 1)}
+            <div class="wave-sub-bar">
+              <button class="btn-secondary btn-compact wave-taste-btn ${hasCustomTasteFilter ? "has-filter" : ""}" id="btnToggleTasteConfig" type="button">
+                ${renderIcon("settings", 14)}<span>${escapeHtml(t("tasteSourcesBtn"))}</span>
+                ${hasCustomTasteFilter ? `<span class="wave-filter-dot" aria-hidden="true"></span>` : ""}
+              </button>
+              <span class="wave-taste-meta">${escapeHtml(syncMetaText)}</span>
             </div>
           </section>
-          <div class="wave-taste-bar">
-            ${tasteChipsHtml}
-            ${syncMetaHtml}
-          </div>
-          ${tasteConfigPanelHtml}
+        </div>
         `;
         if (state.wave.loading && state.wave.tracks.length === 0) {
           html += renderTrackSkeletons(7);
@@ -4657,93 +4676,13 @@
       const btnToggleTasteCfg = document.getElementById("btnToggleTasteConfig");
       if (btnToggleTasteCfg) {
         btnToggleTasteCfg.addEventListener("click", () => {
-          state.tasteConfigOpen = !state.tasteConfigOpen;
-          if (state.tasteConfigOpen) {
-            state.tasteDraft = {
-              tasteUseLikes: state.settings.tasteUseLikes !== false,
-              tasteUseHistory: state.settings.tasteUseHistory !== false,
-              tasteUseStats: state.settings.tasteUseStats !== false,
-              tasteUseMixes: state.settings.tasteUseMixes !== false,
-              waveMinPlays: Number(state.settings.waveMinPlays || 0),
-            };
-          } else {
-            state.tasteDraft = null;
-          }
-          renderMain();
-        });
-      }
-      const applyTasteConfigAndRebuild = (nextCfg) => {
-        state.settings = { ...state.settings, ...nextCfg };
-        state.tasteDraft = null;
-        state.tasteConfigOpen = false;
-        state.tasteSyncPending = true;
-        state.wave.tasteArtists = [];
-        state.wave.tasteGenres = [];
-        send("updateSettings", { ...nextCfg, refreshTaste: false });
-        refreshActiveTabFn();
-      };
-      root.querySelectorAll("[data-taste-source]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.dataset.tasteSource;
-          if (!key) return;
-          const cur = state.tasteDraft || {
-            tasteUseLikes: state.settings.tasteUseLikes !== false,
-            tasteUseHistory: state.settings.tasteUseHistory !== false,
-            tasteUseStats: state.settings.tasteUseStats !== false,
-            tasteUseMixes: state.settings.tasteUseMixes !== false,
-            waveMinPlays: Number(state.settings.waveMinPlays || 0),
-          };
-          const nextVal = !(cur[key] !== false);
-          const candidate = { ...cur, [key]: nextVal };
-          if (!candidate.tasteUseLikes && !candidate.tasteUseHistory && !candidate.tasteUseStats && !candidate.tasteUseMixes) {
-            showToast("info", t("tasteMinOneToast"));
-            return;
-          }
-          state.tasteDraft = candidate;
-          renderMain();
-        });
-      });
-      root.querySelectorAll("[data-taste-min-plays]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const val = Number(btn.dataset.tasteMinPlays || 0);
-          const cur = state.tasteDraft || {
-            tasteUseLikes: state.settings.tasteUseLikes !== false,
-            tasteUseHistory: state.settings.tasteUseHistory !== false,
-            tasteUseStats: state.settings.tasteUseStats !== false,
-            tasteUseMixes: state.settings.tasteUseMixes !== false,
-            waveMinPlays: Number(state.settings.waveMinPlays || 0),
-          };
-          state.tasteDraft = { ...cur, waveMinPlays: val };
-          renderMain();
-        });
-      });
-      const btnPresetLikes = document.getElementById("btnTastePresetLikesOnly");
-      if (btnPresetLikes) {
-        btnPresetLikes.addEventListener("click", () => {
-          const minPlays = Number((state.tasteDraft && state.tasteDraft.waveMinPlays) ?? state.settings.waveMinPlays ?? 0);
-          applyTasteConfigAndRebuild({
-            tasteUseLikes: true,
-            tasteUseHistory: false,
-            tasteUseStats: false,
-            tasteUseMixes: false,
-            waveMinPlays: minPlays,
-          });
-        });
-      }
-      const btnApplyTaste = document.getElementById("btnApplyTasteSources");
-      if (btnApplyTaste) {
-        btnApplyTaste.addEventListener("click", () => {
-          const cur = state.tasteDraft || {
-            tasteUseLikes: state.settings.tasteUseLikes !== false,
-            tasteUseHistory: state.settings.tasteUseHistory !== false,
-            tasteUseStats: state.settings.tasteUseStats !== false,
-            tasteUseMixes: state.settings.tasteUseMixes !== false,
-            waveMinPlays: Number(state.settings.waveMinPlays || 0),
-          };
-          applyTasteConfigAndRebuild(cur);
+          openTasteModal();
         });
       }
 
+      if (isWaveTab) {
+        applyWaveAmbientFromCurrent();
+      }
       bindTrackListEvents(document.getElementById("waveTrackList"), state.wave.tracks, { kind: "wave", id: 0, urn: "", title: t("waveTitle"), permalinkUrl: "" });
       const moreWave = document.getElementById("btnLoadMoreWave");
       if (moreWave) {
@@ -6249,30 +6188,41 @@
         <div class="settings-stack">
           <section class="settings-section settings-tab-panel" data-settings-panel="appearance" role="tabpanel" ${activeTab === "appearance" ? "" : "hidden"}>
             <h2 class="settings-section-title">${escapeHtml(t("settingsAppearance"))}</h2>
-            <div class="field-copy" style="margin-bottom:4px">
-              <div class="field-label">${escapeHtml(t("themeLabel"))}</div>
-              <div class="field-hint">${escapeHtml(t("themeHint"))}</div>
-            </div>
-            <div class="theme-grid">
-              ${THEMES.map((th) => {
-                const active = (s.theme || "studio-warm") === th.id;
-                const thName = state.lang === "ru" ? th.nameRu : th.nameEn;
-                const thSub = state.lang === "ru" ? th.subRu : th.subEn;
-                return `
-                  <button class="theme-card ${active ? "active" : ""}" data-theme-id="${th.id}" type="button">
-                    <div class="theme-swatch" style="background:${th.swatch[0]}">
-                      <div class="theme-swatch-bars">
-                        <span class="theme-swatch-bar" style="background:${th.swatch[1]}"></span>
-                        <span class="theme-swatch-bar" style="background:${th.swatch[2]}"></span>
-                        <span class="theme-swatch-bar" style="background:${th.swatch[3]}"></span>
-                      </div>
-                      <span class="theme-swatch-dot" style="background:${th.swatch[2]}"></span>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("themeLabel"))}</div>
+                <div class="field-hint">${escapeHtml(t("themeHint"))}</div>
+              </div>
+              <div class="theme-dropdown" id="themeDropdown">
+                ${(() => {
+                  const curTh = THEMES.find((x) => x.id === (s.theme || "studio-warm")) || THEMES[0];
+                  const curName = state.lang === "ru" ? curTh.nameRu : curTh.nameEn;
+                  return `
+                    <button class="theme-dropdown-btn" id="themeDropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="theme-dot" style="--dot-bg:${curTh.swatch[0]};--dot-acc:${curTh.swatch[2]}" aria-hidden="true"></span>
+                      <span class="theme-dropdown-label">${escapeHtml(curName)}</span>
+                      <svg class="theme-dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="theme-dropdown-menu hidden" id="themeDropdownMenu" role="listbox" aria-label="${escapeHtml(t("themeLabel"))}">
+                      ${THEMES.map((th) => {
+                        const active = th.id === curTh.id;
+                        const thName = state.lang === "ru" ? th.nameRu : th.nameEn;
+                        const thSub = state.lang === "ru" ? th.subRu : th.subEn;
+                        return `
+                          <button class="theme-option ${active ? "active" : ""}" data-theme-id="${th.id}" type="button" role="option" aria-selected="${active ? "true" : "false"}">
+                            <span class="theme-dot" style="--dot-bg:${th.swatch[0]};--dot-acc:${th.swatch[2]}" aria-hidden="true"></span>
+                            <span class="theme-option-copy">
+                              <span class="theme-option-name">${escapeHtml(thName)}</span>
+                              <span class="theme-option-sub">${escapeHtml(thSub)}</span>
+                            </span>
+                            ${active ? `<svg class="theme-option-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                          </button>
+                        `;
+                      }).join("")}
                     </div>
-                    <div class="theme-card-name">${escapeHtml(thName)}</div>
-                    <div class="theme-card-sub">${escapeHtml(thSub)}</div>
-                  </button>
-                `;
-              }).join("")}
+                  `;
+                })()}
+              </div>
             </div>
             <div class="field-row">
               <div class="field-copy">
@@ -6298,13 +6248,37 @@
                 <div class="field-label">${escapeHtml(t("fontLabel"))}</div>
                 <div class="field-hint">${escapeHtml(t("fontHint"))}</div>
               </div>
-              <div class="field-control">
-                <select id="selFontFamily" class="select-input">
-                  ${Object.entries(FONT_PRESETS).map(([k, fp]) => {
-                    const label = state.lang === "ru" ? fp.labelRu : fp.labelEn;
-                    return `<option value="${k}" ${(s.fontFamily || "segoe") === k ? "selected" : ""}>${escapeHtml(label)}</option>`;
-                  }).join("")}
-                </select>
+              <div class="theme-dropdown" id="fontDropdown">
+                ${(() => {
+                  const curFontKey = s.fontFamily && FONT_PRESETS[s.fontFamily] ? s.fontFamily : "segoe";
+                  const curFp = FONT_PRESETS[curFontKey];
+                  const curLabel = state.lang === "ru" ? curFp.labelRu : curFp.labelEn;
+                  const customClean = String(s.customFontName || "").replace(/["';{}]/g, "").trim();
+                  const fontCssFor = (k, fp) => {
+                    if (k === "custom" && customClean) return `"${customClean}", "Segoe UI", sans-serif`;
+                    return fp.sans || '"Segoe UI", sans-serif';
+                  };
+                  return `
+                    <button class="theme-dropdown-btn font-dropdown-btn" id="fontDropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="theme-dropdown-label" style="font-family:${escapeHtml(fontCssFor(curFontKey, curFp))}">${escapeHtml(curLabel)}</span>
+                      <svg class="theme-dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="theme-dropdown-menu hidden" id="fontDropdownMenu" role="listbox" aria-label="${escapeHtml(t("fontLabel"))}">
+                      ${Object.entries(FONT_PRESETS).map(([k, fp]) => {
+                        const active = k === curFontKey;
+                        const label = state.lang === "ru" ? fp.labelRu : fp.labelEn;
+                        const cssFam = fontCssFor(k, fp);
+                        return `
+                          <button class="theme-option ${active ? "active" : ""}" data-font-key="${k}" type="button" role="option" aria-selected="${active ? "true" : "false"}">
+                            <span class="font-option-glyph" style="font-family:${escapeHtml(cssFam)}" aria-hidden="true">Aa</span>
+                            <span class="font-option-name" style="font-family:${escapeHtml(cssFam)}">${escapeHtml(label)}</span>
+                            ${active ? `<svg class="theme-option-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                  `;
+                })()}
               </div>
             </div>
             ${(s.fontFamily || "segoe") === "custom" ? `
@@ -6315,10 +6289,6 @@
                 </div>
               </div>
             ` : ""}
-            <div class="font-preview-strip">
-              <span>${escapeHtml(t("fontLabel"))}</span>
-              <span class="font-preview-sample">${escapeHtml(t("fontSample"))}</span>
-            </div>
             <div class="field-row">
               <div class="field-copy">
                 <div class="field-label">${escapeHtml(t("fpsLimitLabel"))}</div>
@@ -6539,10 +6509,54 @@
                   { key: "tasteUseMixes", label: t("tasteSourceMixes") },
                 ].map((item) => {
                   const on = s[item.key] !== false;
-                  return `<button class="taste-source-chip ${on ? "active" : ""}" data-settings-taste-source="${item.key}" type="button"><span class="taste-source-check">${on ? "✓" : "+"}</span><span>${escapeHtml(item.label)}</span></button>`;
+                  return `<button class="taste-source-chip ${on ? "active" : ""}" data-settings-taste-source="${item.key}" type="button"><span class="taste-source-dot" aria-hidden="true"></span><span>${escapeHtml(item.label)}</span></button>`;
                 }).join("")}
               </div>
             </div>
+            <div class="field-row">
+              <div class="field-copy">
+                <div class="field-label">${escapeHtml(t("overlayTitle"))}</div>
+                <div class="field-hint">${escapeHtml(t("overlayHint"))}</div>
+              </div>
+              <div class="field-control overlay-head-ctrl">
+                <span class="online-pill ${s.streamOverlayRunning ? "is-live" : ""}">
+                  <span class="online-dot"></span>
+                  ${escapeHtml(s.streamOverlayRunning ? t("overlayRunning") : t("overlayStopped"))}
+                </span>
+                <label class="switch">
+                  <input id="chkStreamOverlay" type="checkbox" ${s.streamOverlayEnabled === true ? "checked" : ""} />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+            ${s.streamOverlayEnabled === true ? (() => {
+              const oPort = Number(s.streamOverlayPort || 47890);
+              const urlNormal = `http://127.0.0.1:${oPort}/`;
+              const urlCompact = `http://127.0.0.1:${oPort}/compact`;
+              return `
+                <div class="overlay-box">
+                  <div class="overlay-url-row">
+                    <span class="overlay-url-tag">${escapeHtml(t("overlayNormalLabel"))}</span>
+                    <code class="overlay-url-code">${escapeHtml(urlNormal)}</code>
+                    <button class="btn-ghost btn-compact" data-copy-overlay="${escapeHtml(urlNormal)}" type="button">${escapeHtml(t("overlayCopyBtn"))}</button>
+                    <button class="btn-secondary btn-compact" data-open-overlay="${escapeHtml(urlNormal)}" type="button">${escapeHtml(t("overlayOpenBtn"))}</button>
+                  </div>
+                  <div class="overlay-url-row">
+                    <span class="overlay-url-tag">${escapeHtml(t("overlayCompactLabel"))}</span>
+                    <code class="overlay-url-code">${escapeHtml(urlCompact)}</code>
+                    <button class="btn-ghost btn-compact" data-copy-overlay="${escapeHtml(urlCompact)}" type="button">${escapeHtml(t("overlayCopyBtn"))}</button>
+                    <button class="btn-secondary btn-compact" data-open-overlay="${escapeHtml(urlCompact)}" type="button">${escapeHtml(t("overlayOpenBtn"))}</button>
+                  </div>
+                  <div class="overlay-foot-row">
+                    <span class="field-hint">${escapeHtml(t("overlayParamsHint"))}</span>
+                    <label class="overlay-port-wrap">
+                      <span>${escapeHtml(t("overlayPortLabel"))}</span>
+                      <input id="inpStreamOverlayPort" class="text-input overlay-port-input" type="number" min="1024" max="65535" value="${oPort}" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            })() : ""}
             <div class="field-row">
               <div class="field-copy">
                 <div class="field-label">${escapeHtml(t("account"))}</div>
@@ -6606,6 +6620,7 @@
                 }</div>
               </div>
               <div class="field-control update-actions">
+                <button class="btn-ghost btn-compact" id="btnWhatsNew" type="button">${escapeHtml(t("whatsNewBtn"))}</button>
                 ${state.update.available
                   ? `<button class="btn-primary btn-compact" id="btnInstallUpdate" type="button" ${state.update.installing ? "disabled" : ""}>${
                       state.update.installing
@@ -6736,16 +6751,40 @@
         });
       });
 
-      root.querySelectorAll(".theme-card[data-theme-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const th = btn.dataset.themeId;
-          if (!th) return;
-          state.settings.theme = th;
-          applyAppearance();
-          send("updateSettings", { theme: th });
-          renderMain();
+      const themeDd = document.getElementById("themeDropdown");
+      const themeDdBtn = document.getElementById("themeDropdownBtn");
+      const themeDdMenu = document.getElementById("themeDropdownMenu");
+      if (themeDd && themeDdBtn && themeDdMenu) {
+        const setThemeMenuOpen = (open) => {
+          themeDdMenu.classList.toggle("hidden", !open);
+          themeDdBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          themeDd.classList.toggle("is-open", open);
+        };
+        themeDdBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const fnMenu = document.getElementById("fontDropdownMenu");
+          const fnBtn = document.getElementById("fontDropdownBtn");
+          const fnWrap = document.getElementById("fontDropdown");
+          if (fnMenu && !fnMenu.classList.contains("hidden")) {
+            fnMenu.classList.add("hidden");
+            if (fnBtn) fnBtn.setAttribute("aria-expanded", "false");
+            if (fnWrap) fnWrap.classList.remove("is-open");
+          }
+          setThemeMenuOpen(themeDdMenu.classList.contains("hidden"));
         });
-      });
+        themeDdMenu.querySelectorAll(".theme-option[data-theme-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const th = btn.dataset.themeId;
+            setThemeMenuOpen(false);
+            if (!th || th === (state.settings.theme || "studio-warm")) return;
+            state.settings.theme = th;
+            applyAppearance();
+            send("updateSettings", { theme: th });
+            renderMain();
+          });
+        });
+      }
       const selIconPack = document.getElementById("selIconPack");
       if (selIconPack) {
         selIconPack.addEventListener("change", (e) => {
@@ -6755,13 +6794,38 @@
           renderMain();
         });
       }
-      const selFontFamily = document.getElementById("selFontFamily");
-      if (selFontFamily) {
-        selFontFamily.addEventListener("change", (e) => {
-          state.settings.fontFamily = e.target.value;
-          applyAppearance();
-          send("updateSettings", { fontFamily: e.target.value });
-          renderMain();
+      const fontDd = document.getElementById("fontDropdown");
+      const fontDdBtn = document.getElementById("fontDropdownBtn");
+      const fontDdMenu = document.getElementById("fontDropdownMenu");
+      if (fontDd && fontDdBtn && fontDdMenu) {
+        const setFontMenuOpen = (open) => {
+          fontDdMenu.classList.toggle("hidden", !open);
+          fontDdBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          fontDd.classList.toggle("is-open", open);
+        };
+        fontDdBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const thMenu = document.getElementById("themeDropdownMenu");
+          const thBtn = document.getElementById("themeDropdownBtn");
+          const thWrap = document.getElementById("themeDropdown");
+          if (thMenu && !thMenu.classList.contains("hidden")) {
+            thMenu.classList.add("hidden");
+            if (thBtn) thBtn.setAttribute("aria-expanded", "false");
+            if (thWrap) thWrap.classList.remove("is-open");
+          }
+          setFontMenuOpen(fontDdMenu.classList.contains("hidden"));
+        });
+        fontDdMenu.querySelectorAll(".theme-option[data-font-key]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fk = btn.dataset.fontKey;
+            setFontMenuOpen(false);
+            if (!fk || fk === (state.settings.fontFamily || "segoe")) return;
+            state.settings.fontFamily = fk;
+            applyAppearance();
+            send("updateSettings", { fontFamily: fk });
+            renderMain();
+          });
         });
       }
       const inpCustomFont = document.getElementById("inpCustomFont");
@@ -6895,6 +6959,20 @@
       document.getElementById("chkMinimizeToTray").addEventListener("change", (e) => send("updateSettings", { minimizeToTray: e.target.checked }));
       document.getElementById("chkCustomHotkeys").addEventListener("change", (e) => send("updateSettings", { customHotkeysEnabled: e.target.checked }));
       document.getElementById("chkDiscordRpc").addEventListener("change", (e) => send("updateSettings", { discordRpc: e.target.checked }));
+      const chkOverlay = document.getElementById("chkStreamOverlay");
+      if (chkOverlay) chkOverlay.addEventListener("change", (e) => send("updateSettings", { streamOverlayEnabled: e.target.checked }));
+      const inpOverlayPort = document.getElementById("inpStreamOverlayPort");
+      if (inpOverlayPort) inpOverlayPort.addEventListener("change", (e) => {
+        const val = Math.max(1024, Math.min(65535, Number(e.target.value) || 47890));
+        e.target.value = String(val);
+        send("updateSettings", { streamOverlayPort: val });
+      });
+      root.querySelectorAll("[data-copy-overlay]").forEach((btn) => {
+        btn.addEventListener("click", () => send("copyText", { text: btn.dataset.copyOverlay, notify: true }));
+      });
+      root.querySelectorAll("[data-open-overlay]").forEach((btn) => {
+        btn.addEventListener("click", () => send("openExternal", { url: btn.dataset.openOverlay }));
+      });
       const chkAutoUpd = document.getElementById("chkAutoCheckUpdates");
       if (chkAutoUpd) chkAutoUpd.addEventListener("change", (e) => send("updateSettings", { autoCheckUpdates: e.target.checked }));
       const chkAutoInst = document.getElementById("chkAutoInstallUpdates");
@@ -6911,6 +6989,8 @@
       if (btnChkUpd) btnChkUpd.addEventListener("click", () => send("checkUpdates"));
       const btnInstUpd = document.getElementById("btnInstallUpdate");
       if (btnInstUpd) btnInstUpd.addEventListener("click", () => send("installUpdate"));
+      const btnWhatsNew = document.getElementById("btnWhatsNew");
+      if (btnWhatsNew) btnWhatsNew.addEventListener("click", openChangelogModal);
       document.getElementById("selLang").addEventListener("change", (e) => send("updateSettings", { language: e.target.value }));
       document.getElementById("selNetworkMode").addEventListener("change", (e) => send("updateSettings", { networkMode: e.target.value }));
       const cpInp = document.getElementById("inpCustomProxy");
@@ -6977,7 +7057,7 @@
     if (state.view === "about") {
       const repoUrl = "https://github.com/flirrder/SoundLine";
       const siteUrl = "https://flirrder.github.io/SoundLine/";
-      const appVersion = state.appVersion || "1.0.0";
+      const appVersion = state.appVersion || "1.2.0";
       const buildMeta = "Win64 Release · C++20 / MSVC";
       const authorsText = "flirrder";
       const iconWave = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-6 4 12 3-8 2 4H22"/></svg>`;
@@ -7361,13 +7441,6 @@
     }
 
     document.getElementById("playerSnipTag").classList.toggle("hidden", !(tr && (state.isSnipped || tr.isSnipped)));
-    document.getElementById("codecLabel").textContent = tr ? state.codecLabel : "";
-    const nowCodecEl = document.getElementById("nowCodecLabel");
-    if (nowCodecEl) {
-      const nextCodec = tr && state.codecLabel ? `· ${state.codecLabel}` : "";
-      nowCodecEl.textContent = nextCodec;
-      nowCodecEl.classList.toggle("hidden", !nextCodec);
-    }
 
     const likeBtn = document.getElementById("btnPlayerLike");
     const dislikeBtn = document.getElementById("btnPlayerDislike");
@@ -7446,6 +7519,15 @@
 
   let ambientCacheUrl = "";
   let ambientCacheCanvas = null;
+  let cachedAmbientEl = null;
+  let lastAmbientOp = "";
+  let lastAmbientScale = "";
+  let ambientPulse = 0;
+  let ambientBeatImpulse = 0;
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
 
   function renderNowAmbient(artworkUrl) {
     const canvas = document.getElementById("nowAmbientCanvas");
@@ -7748,9 +7830,9 @@
     }
     const barW = Math.max(4, (w - gap * (count - 1)) / count);
     const dtScale = Math.min(2.5, Math.max(0.12, (dtMs || 16.67) / 16.67));
-    const attackRate = 1 - Math.pow(1 - 0.55, dtScale);
-    const decayRate = 1 - Math.pow(1 - 0.32, dtScale);
-    const peakDrop = 0.009 * dtScale;
+    const attackRate = 1 - Math.pow(1 - 0.38, dtScale);
+    const decayRate = 1 - Math.pow(1 - 0.19, dtScale);
+    const peakDrop = 0.0065 * dtScale;
     let moving = false;
 
     for (let i = 0; i < count; i++) {
@@ -7787,6 +7869,40 @@
       ctx.setTransform(dpr, 0, 0, dpr * barH, 0, y * dpr);
       ctx.fillStyle = amp >= 0.62 ? cachedSpectrumGrads.hotGrad : amp > 0.04 ? cachedSpectrumGrads.midGrad : cachedSpectrumGrads.lowGrad;
       ctx.fillRect(x, 0, barW, 1);
+    }
+
+    const dtSec = Math.min(0.05, Math.max(0.001, (dtMs || 16.67) / 1000));
+    ambientBeatImpulse *= Math.exp(-dtSec * 4.8);
+    if (ambientBeatImpulse < 0.003) ambientBeatImpulse = 0;
+    const beatTarget = Math.min(1, Math.max(Math.max(0, Math.min(1, state.beatLevel || 0)) * 0.65, ambientBeatImpulse));
+    const beatAttack = 1 - Math.exp(-dtSec * 20);
+    const beatDecay = 1 - Math.exp(-dtSec * 5.2);
+    ambientPulse += (beatTarget - ambientPulse) * (beatTarget > ambientPulse ? beatAttack : beatDecay);
+    if (ambientPulse < 0.002) ambientPulse = 0;
+
+    if (!cachedAmbientEl || !cachedAmbientEl.isConnected) {
+      cachedAmbientEl = document.getElementById("nowAmbientCanvas");
+      lastAmbientOp = "";
+      lastAmbientScale = "";
+    }
+    if (cachedAmbientEl && !cachedAmbientEl.classList.contains("is-empty") && !prefersReducedMotion()) {
+      const isLight = document.documentElement.dataset.theme === "daylight";
+      const baseOp = isLight ? 0.46 : 0.52;
+      const opRange = isLight ? 0.40 : 0.48;
+      const scaleRange = isLight ? 0.038 : 0.050;
+      const nextOp = Math.min(1, baseOp + ambientPulse * opRange).toFixed(3);
+      const nextScale = `scale(${(1.05 + ambientPulse * scaleRange).toFixed(4)})`;
+      if (nextOp !== lastAmbientOp) {
+        lastAmbientOp = nextOp;
+        cachedAmbientEl.style.opacity = nextOp;
+      }
+      if (nextScale !== lastAmbientScale) {
+        lastAmbientScale = nextScale;
+        cachedAmbientEl.style.transform = nextScale;
+      }
+    }
+    if (ambientPulse > 0.004 || ambientBeatImpulse > 0.004 || (state.beatLevel || 0) > 0.004) {
+      moving = true;
     }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8379,6 +8495,10 @@
             if (mainEl && mainEl.dataset.ambientUrl === u) {
               applyPageAmbientPalette(mainEl, p.c1 || "", p.c2 || p.c1 || "");
             }
+            const waveStage = document.getElementById("waveStage");
+            if (waveStage && waveStage.dataset.ambientUrl === u) {
+              applyWaveStagePalette(p.c1 || "", p.c2 || p.c1 || "");
+            }
           }
           break;
         }
@@ -8734,6 +8854,11 @@
             if (state.comments.trackId !== p.trackId) {
               state.comments = { trackId: p.trackId, items: [], nextHref: "", loading: false, error: "" };
             }
+            const cInp = document.getElementById("commentComposeInput");
+            if (cInp && cInp.value.trim() && cInp.value.trim() === (p.comment.body || "").trim()) {
+              cInp.value = "";
+            }
+            state.lastCommentDraft = "";
             state.comments.items = [p.comment, ...state.comments.items];
             state.nowPlaying.commentCount = (state.nowPlaying.commentCount || 0) + 1;
             if (state.view === "now") renderMain();
@@ -8776,6 +8901,9 @@
           renderQueue();
           renderPlayerBar();
           updateTopWaveBtn();
+          if (state.view === "stream" && state.streamTab === "wave") {
+            applyWaveAmbientFromCurrent();
+          }
           if (state.view === "discover" || state.view === "playlist" || state.view === "library") {
             syncPlayingStateInDom();
           }
@@ -8810,6 +8938,9 @@
           }
           renderPlayerBar();
           updateTopWaveBtn();
+          if (state.view === "stream" && state.streamTab === "wave") {
+            applyWaveAmbientFromCurrent();
+          }
           if (state.view === "now" && state.nowPlaying && prevId !== state.nowPlaying.id) {
             state.related = { trackId: state.nowPlaying.id, tracks: [], loading: true };
             state.comments = { trackId: state.nowPlaying.id, items: [], nextHref: "", loading: true, error: "" };
@@ -8895,8 +9026,18 @@
         case "spectrumUpdated":
           if (Array.isArray(p.bars) && p.bars.length > 0) {
             state.spectrumTarget = p.bars;
-            if (state.view === "now") scheduleSpectrumDraw();
           }
+          if (typeof p.beat === "number") {
+            state.beatLevel = Math.max(0, Math.min(1, p.beat));
+          }
+          if (typeof p.beatSeq === "number" && p.beatSeq !== state.lastBeatSeq) {
+            const firstSync = state.lastBeatSeq === 0;
+            state.lastBeatSeq = p.beatSeq;
+            if (!firstSync && state.beatLevel > 0.06) {
+              ambientBeatImpulse = Math.max(ambientBeatImpulse, Math.min(1, Math.max(0.75, state.beatLevel)));
+            }
+          }
+          if (state.view === "now") scheduleSpectrumDraw();
           break;
 
         case "settingsUpdated":
@@ -8969,6 +9110,10 @@
             };
           }
           if (state.view === "settings") renderMain();
+          break;
+
+        case "changelogLoaded":
+          renderChangelogContent(p);
           break;
 
         case "toast":
@@ -9349,6 +9494,22 @@
     if (!dspPopover.classList.contains("hidden") && !e.target.closest("#dspPopover") && !e.target.closest("#btnDsp")) {
       dspPopover.classList.add("hidden");
     }
+    const thDd = document.getElementById("themeDropdown");
+    const thMenu = document.getElementById("themeDropdownMenu");
+    const thBtn = document.getElementById("themeDropdownBtn");
+    if (thDd && thMenu && !thMenu.classList.contains("hidden") && !e.target.closest("#themeDropdown")) {
+      thMenu.classList.add("hidden");
+      thDd.classList.remove("is-open");
+      if (thBtn) thBtn.setAttribute("aria-expanded", "false");
+    }
+    const fnDd = document.getElementById("fontDropdown");
+    const fnMenu = document.getElementById("fontDropdownMenu");
+    const fnBtn = document.getElementById("fontDropdownBtn");
+    if (fnDd && fnMenu && !fnMenu.classList.contains("hidden") && !e.target.closest("#fontDropdown")) {
+      fnMenu.classList.add("hidden");
+      fnDd.classList.remove("is-open");
+      if (fnBtn) fnBtn.setAttribute("aria-expanded", "false");
+    }
     if (!e.target.closest("#trackContextMenu") && !e.target.closest('[data-act="more"]')) {
       closeTrackContextMenu();
     }
@@ -9516,6 +9677,76 @@
   document.getElementById("tokenModal").addEventListener("click", (e) => {
     if (e.target.id === "tokenModal") closeTokenModal();
   });
+  function openChangelogModal() {
+    const modal = document.getElementById("changelogModal");
+    const body = document.getElementById("changelogBody");
+    const titleEl = document.getElementById("changelogModalTitle");
+    if (!modal || !body) return;
+    if (titleEl) titleEl.textContent = t("whatsNewTitle");
+    body.innerHTML = `<div class="changelog-empty">${escapeHtml(t("whatsNewLoading"))}</div>`;
+    modal.classList.remove("hidden");
+    send("loadChangelog", { force: false });
+  }
+
+  function closeChangelogModal() {
+    const modal = document.getElementById("changelogModal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function renderChangelogContent(payload) {
+    const body = document.getElementById("changelogBody");
+    if (!body) return;
+    const items = Array.isArray(payload && payload.items) ? payload.items : [];
+    let out = "";
+    if (state.update && state.update.available && state.update.notes) {
+      const tag = state.update.commit
+        ? `${state.update.version || ""} · ${String(state.update.commit).slice(0, 7)}`
+        : (state.update.version || "");
+      out += `<div class="changelog-highlight">
+        <div class="changelog-highlight-head">${escapeHtml(t("whatsNewPendingTag"))} ${escapeHtml(tag)}</div>
+        <div class="changelog-msg">${escapeHtml(state.update.notes)}</div>
+      </div>`;
+    }
+    if (items.length > 0) {
+      out += `<div class="changelog-list">` + items.map((it) => {
+        const curSha = String(state.appCommit || "").slice(0, 7).toLowerCase();
+        const isCurrent = curSha && String(it.sha || "").toLowerCase() === curSha;
+        return `<button class="changelog-item ${isCurrent ? "is-current" : ""}" data-cl-url="${escapeHtml(it.url || "")}" type="button">
+          <div class="changelog-item-top">
+            <code class="changelog-sha">${escapeHtml(it.sha || "")}</code>
+            ${it.date ? `<span class="changelog-date">${escapeHtml(it.date)}</span>` : ""}
+          </div>
+          <div class="changelog-msg">${escapeHtml(it.message || "")}</div>
+        </button>`;
+      }).join("") + `</div>`;
+    } else if (!out) {
+      const errTxt = (payload && payload.error) ? ` (${payload.error})` : "";
+      out = `<div class="changelog-empty">${escapeHtml(t("whatsNewEmpty") + errTxt)}</div>`;
+    }
+    body.innerHTML = out;
+    body.querySelectorAll("[data-cl-url]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const url = btn.dataset.clUrl;
+        if (url) send("openExternal", { url });
+      });
+    });
+  }
+
+  const changelogModalEl = document.getElementById("changelogModal");
+  if (changelogModalEl) {
+    changelogModalEl.addEventListener("click", (e) => {
+      if (e.target === changelogModalEl) closeChangelogModal();
+    });
+  }
+  const btnCloseCl = document.getElementById("btnCloseChangelogModal");
+  if (btnCloseCl) btnCloseCl.addEventListener("click", closeChangelogModal);
+  const btnCloseClFoot = document.getElementById("btnChangelogCloseFooter");
+  if (btnCloseClFoot) btnCloseClFoot.addEventListener("click", closeChangelogModal);
+  const btnClGithub = document.getElementById("btnChangelogGithub");
+  if (btnClGithub) btnClGithub.addEventListener("click", () => {
+    send("openExternal", { url: "https://github.com/flirrder/SoundLine/releases" });
+  });
+
   document.getElementById("tokenForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const token = document.getElementById("tokenInput").value.trim();
@@ -9583,11 +9814,185 @@
     drawSpectrum();
   });
 
+  // Wave taste configuration modal helpers
+  function closeTasteModal() {
+    const modal = document.getElementById("tasteConfigModal");
+    if (modal) modal.classList.add("hidden");
+    state.tasteConfigOpen = false;
+    state.tasteDraft = null;
+  }
+
+  function renderTasteModal() {
+    const bodyEl = document.getElementById("tasteModalBody");
+    const titleEl = document.getElementById("tasteModalTitle");
+    if (!bodyEl) return;
+    if (titleEl) titleEl.textContent = t("tasteSourcesBtn");
+
+    const tp = state.tasteProfile || {};
+    const tasteArtists = (state.wave.tasteArtists && state.wave.tasteArtists.length > 0) ? state.wave.tasteArtists : (tp.artists || []);
+    const tasteGenres = (state.wave.tasteGenres && state.wave.tasteGenres.length > 0) ? state.wave.tasteGenres : (tp.genres || []);
+    const syncTimeStr = tp.updatedAtSec
+      ? new Date(Number(tp.updatedAtSec) * 1000).toLocaleTimeString(state.lang === "ru" ? "ru-RU" : "en-US", { hour: "2-digit", minute: "2-digit" })
+      : "—";
+    const tasteSourceDefs = [
+      { key: "tasteUseLikes", label: t("tasteSourceLikes") },
+      { key: "tasteUseHistory", label: t("tasteSourceHistory") },
+      { key: "tasteUseStats", label: t("tasteSourceStats") },
+      { key: "tasteUseMixes", label: t("tasteSourceMixes") },
+    ];
+    const minPlaysOpts = [
+      { val: 0, label: t("waveMinPlaysAny") },
+      { val: 1000, label: t("waveMinPlays1k") },
+      { val: 5000, label: t("waveMinPlays5k") },
+      { val: 25000, label: t("waveMinPlays25k") },
+    ];
+    const draft = state.tasteDraft || {
+      tasteUseLikes: state.settings.tasteUseLikes !== false,
+      tasteUseHistory: state.settings.tasteUseHistory !== false,
+      tasteUseStats: state.settings.tasteUseStats !== false,
+      tasteUseMixes: state.settings.tasteUseMixes !== false,
+      waveMinPlays: Number(state.settings.waveMinPlays || 0),
+    };
+    const draftMinPlays = Number(draft.waveMinPlays ?? 0);
+
+    const profileSummaryHtml = (tasteArtists.length > 0 || tasteGenres.length > 0) ? `
+      <div class="taste-modal-summary">
+        <div class="taste-modal-summary-head">
+          <span class="taste-filter-label">${escapeHtml(t("tasteBasedOn"))}</span>
+          <span class="wave-taste-meta">${escapeHtml(t("tasteSyncFmt").replace("{time}", syncTimeStr))}</span>
+        </div>
+        <div class="wave-taste-items">
+          ${tasteArtists.slice(0, 4).map((a) => `<span class="wave-taste-item">${escapeHtml(a)}</span>`).join("")}
+          ${tasteGenres.slice(0, 3).map((g) => `<span class="wave-taste-item is-genre"><span class="wave-taste-hash">#</span>${escapeHtml(g)}</span>`).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    bodyEl.innerHTML = `
+      ${profileSummaryHtml}
+      <div class="taste-modal-section">
+        <div class="taste-config-head">
+          <span class="taste-filter-label">${escapeHtml(t("tasteSourcesGroupLabel"))}</span>
+          <button class="btn-ghost btn-compact" id="btnTastePresetLikesOnly" type="button">${escapeHtml(t("tastePresetOnlyLikes"))}</button>
+        </div>
+        <div class="taste-source-pills">
+          ${tasteSourceDefs.map((item) => {
+            const on = draft[item.key] !== false;
+            return `<button class="taste-source-chip ${on ? "active" : ""}" data-taste-source="${item.key}" type="button"><span class="taste-source-dot" aria-hidden="true"></span><span>${escapeHtml(item.label)}</span></button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="taste-modal-section">
+        <span class="taste-filter-label">${escapeHtml(t("waveMinPlaysLabel"))}</span>
+        <div class="taste-source-pills">
+          ${minPlaysOpts.map((opt) => {
+            const active = draftMinPlays === opt.val;
+            return `<button class="taste-source-chip ${active ? "active" : ""}" data-taste-min-plays="${opt.val}" type="button">${escapeHtml(opt.label)}</button>`;
+          }).join("")}
+        </div>
+      </div>
+      <p class="taste-config-hint taste-modal-hint">${escapeHtml(t("tasteSourcesHint"))}</p>
+      <div class="modal-actions taste-modal-actions">
+        <button class="btn-secondary btn-compact" id="btnCancelTasteModal" type="button">${escapeHtml(t("cancel"))}</button>
+        <button class="btn-accent btn-compact" id="btnApplyTasteSources" type="button">${escapeHtml(t("tasteApplyBtn"))}</button>
+      </div>
+    `;
+
+    const applyTasteConfig = (nextCfg) => {
+      state.settings = { ...state.settings, ...nextCfg };
+      closeTasteModal();
+      state.tasteSyncPending = true;
+      state.wave.tasteArtists = [];
+      state.wave.tasteGenres = [];
+      const prevIds = (state.wave.tracks || []).map((tr) => tr.id).filter(Boolean);
+      state.wave.tracks = [];
+      state.wave.loading = true;
+      state.wave.error = "";
+      state.tasteDirty = false;
+      send("updateSettings", { ...nextCfg, refreshTaste: false });
+      if (state.view === "stream" && state.streamTab === "wave") renderMain();
+      send("loadWave", {
+        append: false,
+        forceRefresh: true,
+        seedTrackId: state.nowPlaying ? state.nowPlaying.id : 0,
+        excludeIds: prevIds,
+      });
+    };
+
+    bodyEl.querySelectorAll("[data-taste-source]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.tasteSource;
+        if (!key) return;
+        const nextVal = !(draft[key] !== false);
+        const candidate = { ...draft, [key]: nextVal };
+        if (!candidate.tasteUseLikes && !candidate.tasteUseHistory && !candidate.tasteUseStats && !candidate.tasteUseMixes) {
+          showToast("info", t("tasteMinOneToast"));
+          return;
+        }
+        state.tasteDraft = candidate;
+        renderTasteModal();
+      });
+    });
+
+    bodyEl.querySelectorAll("[data-taste-min-plays]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.tasteMinPlays || 0);
+        state.tasteDraft = { ...draft, waveMinPlays: val };
+        renderTasteModal();
+      });
+    });
+
+    const btnPresetLikes = document.getElementById("btnTastePresetLikesOnly");
+    if (btnPresetLikes) {
+      btnPresetLikes.addEventListener("click", () => {
+        applyTasteConfig({
+          tasteUseLikes: true,
+          tasteUseHistory: false,
+          tasteUseStats: false,
+          tasteUseMixes: false,
+          waveMinPlays: draftMinPlays,
+        });
+      });
+    }
+
+    const btnCancel = document.getElementById("btnCancelTasteModal");
+    if (btnCancel) btnCancel.addEventListener("click", closeTasteModal);
+
+    const btnApply = document.getElementById("btnApplyTasteSources");
+    if (btnApply) {
+      btnApply.addEventListener("click", () => {
+        applyTasteConfig(draft);
+      });
+    }
+  }
+
+  function openTasteModal() {
+    state.tasteConfigOpen = true;
+    state.tasteDraft = {
+      tasteUseLikes: state.settings.tasteUseLikes !== false,
+      tasteUseHistory: state.settings.tasteUseHistory !== false,
+      tasteUseStats: state.settings.tasteUseStats !== false,
+      tasteUseMixes: state.settings.tasteUseMixes !== false,
+      waveMinPlays: Number(state.settings.waveMinPlays || 0),
+    };
+    renderTasteModal();
+    const modal = document.getElementById("tasteConfigModal");
+    if (modal) modal.classList.remove("hidden");
+  }
+
   // Playlist picker & creator modal handlers
   document.getElementById("btnClosePlaylistModal").addEventListener("click", closePlaylistModal);
   document.getElementById("playlistModal").addEventListener("click", (e) => {
     if (e.target.id === "playlistModal") closePlaylistModal();
   });
+  const btnCloseTasteModalEl = document.getElementById("btnCloseTasteModal");
+  if (btnCloseTasteModalEl) btnCloseTasteModalEl.addEventListener("click", closeTasteModal);
+  const tasteModalBackdrop = document.getElementById("tasteConfigModal");
+  if (tasteModalBackdrop) {
+    tasteModalBackdrop.addEventListener("click", (e) => {
+      if (e.target.id === "tasteConfigModal") closeTasteModal();
+    });
+  }
   document.getElementById("createPlaylistForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("newPlaylistTitle").value.trim();
@@ -9625,7 +10030,24 @@
     if (e.key === "Escape") {
       closeTokenModal();
       closePlaylistModal();
+      closeTasteModal();
       closeTrackContextMenu();
+      const thMenu = document.getElementById("themeDropdownMenu");
+      const thBtn = document.getElementById("themeDropdownBtn");
+      const thWrap = document.getElementById("themeDropdown");
+      if (thMenu && !thMenu.classList.contains("hidden")) {
+        thMenu.classList.add("hidden");
+        if (thBtn) thBtn.setAttribute("aria-expanded", "false");
+        if (thWrap) thWrap.classList.remove("is-open");
+      }
+      const fnMenu = document.getElementById("fontDropdownMenu");
+      const fnBtn = document.getElementById("fontDropdownBtn");
+      const fnWrap = document.getElementById("fontDropdown");
+      if (fnMenu && !fnMenu.classList.contains("hidden")) {
+        fnMenu.classList.add("hidden");
+        if (fnBtn) fnBtn.setAttribute("aria-expanded", "false");
+        if (fnWrap) fnWrap.classList.remove("is-open");
+      }
       dspPopover.classList.add("hidden");
     }
     if (e.altKey && e.key === "ArrowLeft") {

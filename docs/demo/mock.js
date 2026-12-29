@@ -10,6 +10,7 @@
 
   /* ---------- fictional catalogue ---------- */
   const PAL = [["#ff5a1f", "#1b1030"], ["#2740d8", "#f2d5c4"], ["#0f766e", "#f5c542"], ["#d6336c", "#1d1a39"], ["#111111", "#e8e4dc"], ["#7c3aed", "#ffd6a5"], ["#e8590c", "#0b3954"], ["#14532d", "#c7f9cc"], ["#9d174d", "#fbbf24"], ["#1e3a8a", "#93c5fd"]];
+  const PAL_BY_ART = new Map();
   const art = (i) => {
     const [a, b] = PAL[i % PAL.length];
     const k = i % 5;
@@ -18,7 +19,9 @@
       `<path d="M0 300L150 40L300 300Z" fill="${b}"/><circle cx="150" cy="200" r="34" fill="${a}"/>`,
       [20, 50, 80, 110, 140, 170].map((r) => `<circle cx="150" cy="150" r="${r}" fill="none" stroke="${b}" stroke-width="9"/>`).join(""),
       `<rect x="60" y="0" width="70" height="300" fill="${b}"/><circle cx="200" cy="90" r="50" fill="${b}"/>`][k];
-    return "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${a}"/>${s}</svg>`);
+    const url = "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${a}"/>${s}</svg>`);
+    PAL_BY_ART.set(url, { c1: a, c2: b });
+    return url;
   };
   const NAMES = [["Ночной трамвай", "mira.wav", "Ambient"], ["Low Tide Memory", "Oslo Parade", "Lo-Fi"], ["Стеклянный двор", "тихий сектор", "House"], ["Paper Satellites", "Juno Vale", "Phonk"], ["После дождя", "kvartal 9", "Indie"], ["Soft Static", "nera", "Ambient"], ["Маяк на крыше", "Полутон", "Lo-Fi"], ["Amber Hours", "Field Radio", "House"], ["Спальный район", "лёша в наушниках", "Indie"], ["Cold Brew Loop", "marlow.fm", "Lo-Fi"], ["Первый снег", "ASTRA NOVA", "Ambient"], ["Weightless", "Hollow Coast", "House"]];
   const mk = (i) => {
@@ -104,11 +107,23 @@
     if (S.pos >= dur()) { if (S.repeat === "one") S.pos = 0; else step(1); }
     progress();
   }, 500);
+  let demoBeatSeq = 0, lastDemoBeatMs = 0;
   setInterval(() => {
     const b = synth.bars(64);
-    if (S.playing && b) emit("spectrumUpdated", { bars: b });
-    else emit("spectrumUpdated", { bars: new Array(64).fill(0.02) });
-  }, 70);
+    if (S.playing && b) {
+      const bass = (b[0] + b[1] + b[2] + b[3] + b[4]) / 5;
+      const now = performance.now();
+      let beat = Math.min(1, bass * 0.45);
+      if (bass > 0.58 && (now - lastDemoBeatMs) > 220) {
+        lastDemoBeatMs = now;
+        demoBeatSeq++;
+        beat = Math.min(1, 0.72 + bass * 0.28);
+      }
+      emit("spectrumUpdated", { bars: b, beat, beatSeq: demoBeatSeq });
+    } else {
+      emit("spectrumUpdated", { bars: new Array(64).fill(0.02), beat: 0, beatSeq: demoBeatSeq });
+    }
+  }, 42);
 
   /* ---------- action router ---------- */
   const dspKeys = ["boostPercent", "eqPreset", "eqBands", "playbackSpeed", "preservePitch", "reverbPercent", "normalizeVolume", "crossfadeSeconds"];
@@ -180,7 +195,22 @@
       case "openExternal":
         if (p.url && /^https?:\/\//i.test(p.url)) window.open(p.url, "_blank", "noopener,noreferrer");
         break;
-      case "loadImagePalette": break;
+      case "loadImagePalette": {
+        const pal = PAL_BY_ART.get(p.url) || { c1: PAL[0][0], c2: PAL[0][1] };
+        emit("imagePaletteLoaded", { url: p.url || "", c1: pal.c1, c2: pal.c2 });
+        break;
+      }
+      case "loadChangelog":
+        emit("changelogLoaded", {
+          entries: [
+            { sha: "e0ee008", date: "2026-12-29", message: "Soundline 1.2.0: новая «Моя волна» с градиентом под трек, окно настройки вкуса, компактные списки тем и шрифтов" },
+            { sha: "66cd1ff", date: "2026-12-27", message: "Soundline 1.1.2: исправлены плейлисты, плавный спектр, отдельный детектор битов" },
+            { sha: "5442f3e", date: "2026-12-27", message: "Soundline 1.1.1: исправлен 403 в комментариях, дыхание фона под бас" },
+            { sha: "4b50882", date: "2026-12-26", message: "Soundline 1.1.0: мини-плеер для OBS, окно «Что нового»" },
+          ],
+          error: "",
+        });
+        break;
       default: break;
     }
   }
